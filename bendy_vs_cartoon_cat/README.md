@@ -6,6 +6,8 @@ captured with headless Chromium and encoded with ffmpeg.
 
 **Finished video:** `out/bendy_vs_cartoon_cat.mp4` (1280×720, 24 fps)
 
+![overview](out/overview.jpg)
+
 ## The arc
 
 | Time (video) | Section | Look |
@@ -51,8 +53,10 @@ Needs Node with Playwright (Chromium), ffmpeg, and Python 3 with numpy/scipy/Pil
 ```bash
 python3 tools/make_audio.py assets/audio/song.mp3 out/audio_full.wav
 node tools/render.js --out out/master.mp4 --scale 0.6666667 --workers 4 --crf 14 --preset veryfast --grain 0.5
-ffmpeg -i out/master.mp4 -i out/audio_full.wav -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
-       -c:a aac -b:a 160k -movflags +faststart out/bendy_vs_cartoon_cat.mp4
+# two-pass to stay under GitHub's 100 MB file limit (use -crf 23 instead for a ~210 MB higher-quality file)
+ffmpeg -i out/master.mp4 -c:v libx264 -preset medium -b:v 1950k -aq-mode 3 -pix_fmt yuv420p -pass 1 -an -f null /dev/null
+ffmpeg -i out/master.mp4 -i out/audio_full.wav -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 1950k -aq-mode 3 \
+       -pix_fmt yuv420p -pass 2 -c:a aac -b:a 128k -movflags +faststart -shortest out/bendy_vs_cartoon_cat.mp4
 
 # review helpers (times are song seconds)
 node tools/render.js --sheet sheet.jpg --times "30,95,160,250,340" --scale 0.4

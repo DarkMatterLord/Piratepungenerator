@@ -43,7 +43,7 @@ for k in rng.integers(int(.4 * SR), n - 400, 46):
 # the leader's 2-pop: one frame of 1 kHz on the "2"
 k = int(1.717 * SR); L = int(SR / 24); p[k:k + L] += np.sin(2 * np.pi * 1000 * np.arange(L) / SR) * .22 * np.hanning(L) ** .25
 env = np.clip((t - .2) * 8, 0, 1) * np.interp(t, [0, PRE - .3, dur], [1, 1, 0]) ** 1.5
-p = (p * env).astype(np.float32)
+p = (p * env * 1.6).astype(np.float32)
 out[:n, 0] += p; out[:n, 1] += np.roll(p, 37) * .96
 out = np.clip(out, -1, 1)
 wavfile.write(dst, SR, (out * 32767).astype(np.int16))

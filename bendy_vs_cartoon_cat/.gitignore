@@ -2,3 +2,4 @@ out/*.wav
 out/.seg-*
 out/*master*
 node_modules/
+out/*_hq.mp4
