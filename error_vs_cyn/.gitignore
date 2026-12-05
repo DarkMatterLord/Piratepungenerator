@@ -1,0 +1,10 @@
+# reference art is used only to build the rigs; it is not part of the film and is not redistributed
+assets/ref/
+out/*.wav
+out/.seg-*
+out/*master*
+out/*_hq.mp4
+out/*.log
+out/ffmpeg2pass*
+node_modules/
+out/*.sh

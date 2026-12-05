@@ -1,0 +1,8088 @@
+[
+{
+"round": 1,
+"who": "error",
+"text": "H-h-heh-heh\u2014 HEL-hello?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "H-h-heh-heh\u2014",
+"t": 0.8
+},
+{
+"w": "HEL-hello?",
+"t": 2.0
+}
+],
+"start": 0.8,
+"anch": 1,
+"end": 3.3
+},
+{
+"round": 1,
+"who": "error",
+"text": "Wh-wh-what the hell is THIS?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Wh-wh-what",
+"t": 3.37
+},
+{
+"w": "the",
+"t": 4.16
+},
+{
+"w": "hell",
+"t": 4.32
+},
+{
+"w": "is",
+"t": 4.56
+},
+{
+"w": "THIS?",
+"t": 4.72
+}
+],
+"start": 3.37,
+"anch": 5,
+"end": 4.97
+},
+{
+"round": 1,
+"who": "error",
+"text": "A b-b-busted little maid?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 4.97
+},
+{
+"w": "b-b-busted",
+"t": 5.22
+},
+{
+"w": "little",
+"t": 5.92
+},
+{
+"w": "maid?",
+"t": 6.08
+}
+],
+"start": 4.97,
+"anch": 3,
+"end": 6.4
+},
+{
+"round": 1,
+"who": "error",
+"text": "Another ab-ab-abomination",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Another",
+"t": 6.4
+},
+{
+"w": "ab-ab-abomination",
+"t": 6.914
+}
+],
+"start": 6.4,
+"anch": 2,
+"end": 7.68
+},
+{
+"round": 1,
+"who": "error",
+"text": "That the humans threw away?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 7.68
+},
+{
+"w": "the",
+"t": 7.84
+},
+{
+"w": "humans",
+"t": 7.92
+},
+{
+"w": "threw",
+"t": 8.24
+},
+{
+"w": "away?",
+"t": 8.48
+}
+],
+"start": 7.68,
+"anch": 5,
+"end": 8.788
+},
+{
+"round": 1,
+"who": "error",
+"text": "D-did the junk-junk-junkyard",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "D-did",
+"t": 8.788
+},
+{
+"w": "the",
+"t": 9.04
+},
+{
+"w": "junk-junk-junkyard",
+"t": 9.12
+}
+],
+"start": 8.788,
+"anch": 3,
+"end": 10.16
+},
+{
+"round": 1,
+"who": "error",
+"text": "Have a clearance sale today?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Have",
+"t": 10.16
+},
+{
+"w": "a",
+"t": 10.24
+},
+{
+"w": "clearance",
+"t": 10.32
+},
+{
+"w": "sale",
+"t": 10.704
+},
+{
+"w": "today?",
+"t": 10.96
+}
+],
+"start": 10.16,
+"anch": 4,
+"end": 11.28
+},
+{
+"round": 1,
+"who": "error",
+"text": "Or did some idiot forget",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Or",
+"t": 11.28
+},
+{
+"w": "did",
+"t": 11.44
+},
+{
+"w": "some",
+"t": 11.6
+},
+{
+"w": "idiot",
+"t": 11.76
+},
+{
+"w": "forget",
+"t": 12.16
+}
+],
+"start": 11.28,
+"anch": 5,
+"end": 12.4
+},
+{
+"round": 1,
+"who": "error",
+"text": "To throw your batteries away?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "To",
+"t": 12.4
+},
+{
+"w": "throw",
+"t": 12.56
+},
+{
+"w": "your",
+"t": 12.72
+},
+{
+"w": "batteries",
+"t": 12.88
+},
+{
+"w": "away?",
+"t": 13.36
+}
+],
+"start": 12.4,
+"anch": 5,
+"end": 13.674
+},
+{
+"round": 1,
+"who": "error",
+"text": "O-o-one-zero-zero-one!",
+"pre": [
+"Brief Vocal Loop"
+],
+"post": [],
+"words": [
+{
+"w": "O-o-one-zero-zero-one!",
+"t": 13.674
+}
+],
+"start": 13.674,
+"anch": 0,
+"end": 15.12
+},
+{
+"round": 1,
+"who": "error",
+"text": "One-zero-zero\u2014 ONE!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "One-zero-zero\u2014",
+"t": 15.12
+},
+{
+"w": "ONE!",
+"t": 16.0
+}
+],
+"start": 15.12,
+"anch": 2,
+"end": 16.24
+},
+{
+"round": 1,
+"who": "error",
+"text": "Oh, g-goodie! You've been numbered!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Oh,",
+"t": 16.24
+},
+{
+"w": "g-goodie!",
+"t": 16.462
+},
+{
+"w": "You've",
+"t": 17.04
+},
+{
+"w": "been",
+"t": 17.12
+},
+{
+"w": "numbered!",
+"t": 17.2
+}
+],
+"start": 16.24,
+"anch": 4,
+"end": 17.6
+},
+{
+"round": 1,
+"who": "error",
+"text": "Half my freaking work is done!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Half",
+"t": 17.6
+},
+{
+"w": "my",
+"t": 17.76
+},
+{
+"w": "freaking",
+"t": 17.92
+},
+{
+"w": "work",
+"t": 18.16
+},
+{
+"w": "is",
+"t": 18.32
+},
+{
+"w": "done!",
+"t": 18.4
+}
+],
+"start": 17.6,
+"anch": 6,
+"end": 18.691
+},
+{
+"round": 1,
+"who": "error",
+"text": "I've s-seen your kind be-be-before,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I've",
+"t": 18.691
+},
+{
+"w": "s-seen",
+"t": 18.982
+},
+{
+"w": "your",
+"t": 19.215
+},
+{
+"w": "kind",
+"t": 19.36
+},
+{
+"w": "be-be-before,",
+"t": 19.651
+}
+],
+"start": 18.691,
+"anch": 2,
+"end": 20.261
+},
+{
+"round": 1,
+"who": "error",
+"text": "A p-parasite inside a shell,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 20.261
+},
+{
+"w": "p-parasite",
+"t": 20.348
+},
+{
+"w": "inside",
+"t": 20.96
+},
+{
+"w": "a",
+"t": 21.12
+},
+{
+"w": "shell,",
+"t": 21.2
+}
+],
+"start": 20.261,
+"anch": 4,
+"end": 21.52
+},
+{
+"round": 1,
+"who": "error",
+"text": "Fresh was bad enough,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Fresh",
+"t": 21.52
+},
+{
+"w": "was",
+"t": 21.84
+},
+{
+"w": "bad",
+"t": 21.92
+},
+{
+"w": "enough,",
+"t": 22.08
+}
+],
+"start": 21.52,
+"anch": 4,
+"end": 22.24
+},
+{
+"round": 1,
+"who": "error",
+"text": "But Y-Y-YOU?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 22.24
+},
+{
+"w": "Y-Y-YOU?",
+"t": 22.415
+}
+],
+"start": 22.24,
+"anch": 1,
+"end": 22.8
+},
+{
+"round": 1,
+"who": "error",
+"text": "You're something else from hell!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You're",
+"t": 22.8
+},
+{
+"w": "something",
+"t": 23.2
+},
+{
+"w": "else",
+"t": 23.36
+},
+{
+"w": "from",
+"t": 23.52
+},
+{
+"w": "hell!",
+"t": 23.68
+}
+],
+"start": 22.8,
+"anch": 5,
+"end": 23.93
+},
+{
+"round": 1,
+"who": "error",
+"text": "B-borrowed skin and yellow eyes,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "B-borrowed",
+"t": 23.93
+},
+{
+"w": "skin",
+"t": 24.464
+},
+{
+"w": "and",
+"t": 24.592
+},
+{
+"w": "yellow",
+"t": 24.72
+},
+{
+"w": "eyes,",
+"t": 24.96
+}
+],
+"start": 23.93,
+"anch": 3,
+"end": 25.12
+},
+{
+"round": 1,
+"who": "error",
+"text": "A stupid little bow,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 25.12
+},
+{
+"w": "stupid",
+"t": 25.28
+},
+{
+"w": "little",
+"t": 25.6
+},
+{
+"w": "bow,",
+"t": 25.76
+}
+],
+"start": 25.12,
+"anch": 3,
+"end": 26.16
+},
+{
+"round": 1,
+"who": "error",
+"text": "A malfunctioning appliance",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 26.16
+},
+{
+"w": "malfunctioning",
+"t": 26.24
+},
+{
+"w": "appliance",
+"t": 27.04
+}
+],
+"start": 26.16,
+"anch": 3,
+"end": 27.36
+},
+{
+"round": 1,
+"who": "error",
+"text": "That won't\u2014 won't\u2014 WON'T LET GO!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 27.36
+},
+{
+"w": "won't\u2014",
+"t": 27.58
+},
+{
+"w": "won't\u2014",
+"t": 27.8
+},
+{
+"w": "WON'T",
+"t": 28.02
+},
+{
+"w": "LET",
+"t": 28.24
+},
+{
+"w": "GO!",
+"t": 28.4
+}
+],
+"start": 27.36,
+"anch": 3,
+"end": 28.8
+},
+{
+"round": 1,
+"who": "error",
+"text": "C-Classic is the only one",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "C-Classic",
+"t": 28.8
+},
+{
+"w": "is",
+"t": 29.44
+},
+{
+"w": "the",
+"t": 29.6
+},
+{
+"w": "only",
+"t": 29.68
+},
+{
+"w": "one",
+"t": 29.92
+}
+],
+"start": 28.8,
+"anch": 5,
+"end": 30.08
+},
+{
+"round": 1,
+"who": "error",
+"text": "That has a right to stay!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 30.08
+},
+{
+"w": "has",
+"t": 30.24
+},
+{
+"w": "a",
+"t": 30.4
+},
+{
+"w": "right",
+"t": 30.48
+},
+{
+"w": "to",
+"t": 30.64
+},
+{
+"w": "stay!",
+"t": 30.72
+}
+],
+"start": 30.08,
+"anch": 6,
+"end": 30.92
+},
+{
+"round": 1,
+"who": "error",
+"text": "The rest are cheap, defective copies",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "The",
+"t": 30.92
+},
+{
+"w": "rest",
+"t": 31.12
+},
+{
+"w": "are",
+"t": 31.227
+},
+{
+"w": "cheap,",
+"t": 31.44
+},
+{
+"w": "defective",
+"t": 31.68
+},
+{
+"w": "copies",
+"t": 32.213
+}
+],
+"start": 30.92,
+"anch": 3,
+"end": 32.48
+},
+{
+"round": 1,
+"who": "error",
+"text": "Getting in my freaking way!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Getting",
+"t": 32.48
+},
+{
+"w": "in",
+"t": 32.72
+},
+{
+"w": "my",
+"t": 32.88
+},
+{
+"w": "freaking",
+"t": 32.96
+},
+{
+"w": "way!",
+"t": 33.36
+}
+],
+"start": 32.48,
+"anch": 5,
+"end": 34.0
+},
+{
+"round": 1,
+"who": "error",
+"text": "Underswap?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Underswap?",
+"t": 34.0
+}
+],
+"start": 34.0,
+"anch": 1,
+"end": 34.64
+},
+{
+"round": 1,
+"who": "error",
+"text": "One in nine b-billion!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "One",
+"t": 34.64
+},
+{
+"w": "in",
+"t": 34.869
+},
+{
+"w": "nine",
+"t": 34.983
+},
+{
+"w": "b-billion!",
+"t": 35.211
+}
+],
+"start": 34.64,
+"anch": 2,
+"end": 36.0
+},
+{
+"round": 1,
+"who": "error",
+"text": "And you think YOU belong?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 36.0
+},
+{
+"w": "you",
+"t": 36.16
+},
+{
+"w": "think",
+"t": 36.32
+},
+{
+"w": "YOU",
+"t": 36.56
+},
+{
+"w": "belong?",
+"t": 36.96
+}
+],
+"start": 36.0,
+"anch": 5,
+"end": 37.504
+},
+{
+"round": 1,
+"who": "error",
+"text": "Heh-heh-heh\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Heh-heh-heh\u2014",
+"t": 37.504
+}
+],
+"start": 37.504,
+"anch": 0,
+"end": 38.32
+},
+{
+"round": 1,
+"who": "error",
+"text": "That's adorable.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That's",
+"t": 38.32
+},
+{
+"w": "adorable.",
+"t": 38.64
+}
+],
+"start": 38.32,
+"anch": 2,
+"end": 39.84
+},
+{
+"round": 1,
+"who": "error",
+"text": "You're WRONG-WRONG-WRONG!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You're",
+"t": 39.84
+},
+{
+"w": "WRONG-WRONG-WRONG!",
+"t": 40.053
+}
+],
+"start": 39.84,
+"anch": 2,
+"end": 41.553
+},
+{
+"round": 1,
+"who": "error",
+"text": "Some little human picked you up,",
+"pre": [
+"Descending Vocal Distortion"
+],
+"post": [],
+"words": [
+{
+"w": "Some",
+"t": 50.32
+},
+{
+"w": "little",
+"t": 50.72
+},
+{
+"w": "human",
+"t": 51.12
+},
+{
+"w": "picked",
+"t": 51.84
+},
+{
+"w": "you",
+"t": 52.24
+},
+{
+"w": "up,",
+"t": 52.48
+}
+],
+"start": 50.32,
+"anch": 6,
+"end": 52.88
+},
+{
+"round": 1,
+"who": "error",
+"text": "Gave garbage somewhere warm,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Gave",
+"t": 52.88
+},
+{
+"w": "garbage",
+"t": 53.12
+},
+{
+"w": "somewhere",
+"t": 53.84
+},
+{
+"w": "warm,",
+"t": 55.173
+}
+],
+"start": 52.88,
+"anch": 3,
+"end": 55.507
+},
+{
+"round": 1,
+"who": "error",
+"text": "You th-th-thanked her by deciding",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 55.507
+},
+{
+"w": "th-th-thanked",
+"t": 55.84
+},
+{
+"w": "her",
+"t": 56.64
+},
+{
+"w": "by",
+"t": 56.88
+},
+{
+"w": "deciding",
+"t": 57.28
+}
+],
+"start": 55.507,
+"anch": 4,
+"end": 58.0
+},
+{
+"round": 1,
+"who": "error",
+"text": "That her corpse should be your form!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 58.0
+},
+{
+"w": "her",
+"t": 58.32
+},
+{
+"w": "corpse",
+"t": 58.56
+},
+{
+"w": "should",
+"t": 59.04
+},
+{
+"w": "be",
+"t": 59.28
+},
+{
+"w": "your",
+"t": 59.52
+},
+{
+"w": "form!",
+"t": 59.695
+}
+],
+"start": 58.0,
+"anch": 6,
+"end": 59.871
+},
+{
+"round": 1,
+"who": "error",
+"text": "N-n-nice!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "N-n-nice!",
+"t": 59.871
+}
+],
+"start": 59.871,
+"anch": 0,
+"end": 60.432
+},
+{
+"round": 1,
+"who": "error",
+"text": "Real nice!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Real",
+"t": 60.432
+},
+{
+"w": "nice!",
+"t": 60.607
+}
+],
+"start": 60.432,
+"anch": 0,
+"end": 60.958
+},
+{
+"round": 1,
+"who": "error",
+"text": "What a lovely little maid!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 60.958
+},
+{
+"w": "a",
+"t": 61.133
+},
+{
+"w": "lovely",
+"t": 61.308
+},
+{
+"w": "little",
+"t": 61.835
+},
+{
+"w": "maid!",
+"t": 62.185
+}
+],
+"start": 60.958,
+"anch": 0,
+"end": 62.361
+},
+{
+"round": 1,
+"who": "error",
+"text": "Guess nobody ever taught you",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Guess",
+"t": 62.361
+},
+{
+"w": "nobody",
+"t": 62.536
+},
+{
+"w": "ever",
+"t": 63.062
+},
+{
+"w": "taught",
+"t": 63.413
+},
+{
+"w": "you",
+"t": 63.588
+}
+],
+"start": 62.361,
+"anch": 0,
+"end": 63.763
+},
+{
+"round": 1,
+"who": "error",
+"text": "How to properly behave!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "How",
+"t": 63.763
+},
+{
+"w": "to",
+"t": 63.939
+},
+{
+"w": "properly",
+"t": 64.114
+},
+{
+"w": "behave!",
+"t": 64.64
+}
+],
+"start": 63.763,
+"anch": 1,
+"end": 65.12
+},
+{
+"round": 1,
+"who": "error",
+"text": "You broke a couple p-p-planets?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 65.12
+},
+{
+"w": "broke",
+"t": 65.28
+},
+{
+"w": "a",
+"t": 65.44
+},
+{
+"w": "couple",
+"t": 65.52
+},
+{
+"w": "p-p-planets?",
+"t": 65.951
+}
+],
+"start": 65.12,
+"anch": 4,
+"end": 66.64
+},
+{
+"round": 1,
+"who": "error",
+"text": "Oh, congratulations!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Oh,",
+"t": 66.64
+},
+{
+"w": "congratulations!",
+"t": 66.88
+}
+],
+"start": 66.64,
+"anch": 2,
+"end": 67.76
+},
+{
+"round": 1,
+"who": "error",
+"text": "I can step between entire",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 67.76
+},
+{
+"w": "can",
+"t": 67.84
+},
+{
+"w": "step",
+"t": 67.92
+},
+{
+"w": "between",
+"t": 68.16
+},
+{
+"w": "entire",
+"t": 68.48
+}
+],
+"start": 67.76,
+"anch": 5,
+"end": 68.88
+},
+{
+"round": 1,
+"who": "error",
+"text": "Alternate cre-cre-creations!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Alternate",
+"t": 68.88
+},
+{
+"w": "cre-cre-creations!",
+"t": 69.52
+}
+],
+"start": 68.88,
+"anch": 2,
+"end": 70.32
+},
+{
+"round": 1,
+"who": "error",
+"text": "You eat the world\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 70.32
+},
+{
+"w": "eat",
+"t": 70.48
+},
+{
+"w": "the",
+"t": 70.64
+},
+{
+"w": "world\u2014",
+"t": 70.72
+}
+],
+"start": 70.32,
+"anch": 4,
+"end": 70.96
+},
+{
+"round": 1,
+"who": "error",
+"text": "I d-delete the world!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 70.96
+},
+{
+"w": "d-delete",
+"t": 71.11
+},
+{
+"w": "the",
+"t": 72.448
+},
+{
+"w": "world!",
+"t": 72.864
+}
+],
+"start": 70.96,
+"anch": 2,
+"end": 73.28
+},
+{
+"round": 1,
+"who": "error",
+"text": "There's a difference, little pest!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "There's",
+"t": 73.28
+},
+{
+"w": "a",
+"t": 73.44
+},
+{
+"w": "difference,",
+"t": 73.52
+},
+{
+"w": "little",
+"t": 73.84
+},
+{
+"w": "pest!",
+"t": 74.08
+}
+],
+"start": 73.28,
+"anch": 5,
+"end": 74.56
+},
+{
+"round": 1,
+"who": "error",
+"text": "I don't need to wear my victims",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 74.56
+},
+{
+"w": "don't",
+"t": 74.64
+},
+{
+"w": "need",
+"t": 74.8
+},
+{
+"w": "to",
+"t": 74.88
+},
+{
+"w": "wear",
+"t": 74.96
+},
+{
+"w": "my",
+"t": 75.2
+},
+{
+"w": "victims",
+"t": 75.36
+}
+],
+"start": 74.56,
+"anch": 7,
+"end": 75.76
+},
+{
+"round": 1,
+"who": "error",
+"text": "Just to feel like I exist!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Just",
+"t": 75.76
+},
+{
+"w": "to",
+"t": 75.92
+},
+{
+"w": "feel",
+"t": 76.08
+},
+{
+"w": "like",
+"t": 76.32
+},
+{
+"w": "I",
+"t": 76.64
+},
+{
+"w": "exist!",
+"t": 76.88
+}
+],
+"start": 75.76,
+"anch": 6,
+"end": 77.53
+},
+{
+"round": 1,
+"who": "error",
+"text": "S-S-Solver of the what?",
+"pre": [
+"Rapid Glitch Flow"
+],
+"post": [],
+"words": [
+{
+"w": "S-S-Solver",
+"t": 77.53
+},
+{
+"w": "of",
+"t": 78.24
+},
+{
+"w": "the",
+"t": 78.32
+},
+{
+"w": "what?",
+"t": 78.507
+}
+],
+"start": 77.53,
+"anch": 3,
+"end": 78.693
+},
+{
+"round": 1,
+"who": "error",
+"text": "The absolute?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "The",
+"t": 78.693
+},
+{
+"w": "absolute?",
+"t": 78.88
+}
+],
+"start": 78.693,
+"anch": 1,
+"end": 79.44
+},
+{
+"round": 1,
+"who": "error",
+"text": "The fabric?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "The",
+"t": 79.44
+},
+{
+"w": "fabric?",
+"t": 79.52
+}
+],
+"start": 79.44,
+"anch": 2,
+"end": 80.0
+},
+{
+"round": 1,
+"who": "error",
+"text": "You're a walking system failure",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You're",
+"t": 80.0
+},
+{
+"w": "a",
+"t": 80.267
+},
+{
+"w": "walking",
+"t": 80.4
+},
+{
+"w": "system",
+"t": 80.64
+},
+{
+"w": "failure",
+"t": 80.96
+}
+],
+"start": 80.0,
+"anch": 4,
+"end": 81.36
+},
+{
+"round": 1,
+"who": "error",
+"text": "Calling indigestion magic!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Calling",
+"t": 81.36
+},
+{
+"w": "indigestion",
+"t": 81.6
+},
+{
+"w": "magic!",
+"t": 82.16
+}
+],
+"start": 81.36,
+"anch": 3,
+"end": 82.64
+},
+{
+"round": 1,
+"who": "error",
+"text": "So take your stupid h-h-hairbow!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "So",
+"t": 82.64
+},
+{
+"w": "take",
+"t": 82.8
+},
+{
+"w": "your",
+"t": 82.96
+},
+{
+"w": "stupid",
+"t": 83.12
+},
+{
+"w": "h-h-hairbow!",
+"t": 83.52
+}
+],
+"start": 82.64,
+"anch": 4,
+"end": 84.16
+},
+{
+"round": 1,
+"who": "error",
+"text": "Take your flesh off of my floor!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Take",
+"t": 84.16
+},
+{
+"w": "your",
+"t": 84.24
+},
+{
+"w": "flesh",
+"t": 84.32
+},
+{
+"w": "off",
+"t": 84.56
+},
+{
+"w": "of",
+"t": 84.72
+},
+{
+"w": "my",
+"t": 84.8
+},
+{
+"w": "floor!",
+"t": 84.88
+}
+],
+"start": 84.16,
+"anch": 7,
+"end": 85.054
+},
+{
+"round": 1,
+"who": "error",
+"text": "I've got a sh-sh-show to catch!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I've",
+"t": 85.054
+},
+{
+"w": "got",
+"t": 85.402
+},
+{
+"w": "a",
+"t": 85.576
+},
+{
+"w": "sh-sh-show",
+"t": 85.75
+},
+{
+"w": "to",
+"t": 86.132
+},
+{
+"w": "catch!",
+"t": 86.306
+}
+],
+"start": 85.054,
+"anch": 0,
+"end": 86.48
+},
+{
+"round": 1,
+"who": "error",
+"text": "AND YOU'RE THE AD-AD-AD\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "AND",
+"t": 86.48
+},
+{
+"w": "YOU'RE",
+"t": 86.56
+},
+{
+"w": "THE",
+"t": 86.72
+},
+{
+"w": "AD-AD-AD\u2014",
+"t": 87.491
+}
+],
+"start": 86.48,
+"anch": 3,
+"end": 87.5
+},
+{
+"round": 1,
+"who": "error",
+"text": "THE AD BEFORE!",
+"pre": [],
+"post": [
+"Violent Audio Corruption"
+],
+"words": [
+{
+"w": "THE",
+"t": 87.5
+},
+{
+"w": "AD",
+"t": 87.72
+},
+{
+"w": "BEFORE!",
+"t": 87.95
+}
+],
+"start": 87.5,
+"anch": 0,
+"end": 89.2
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "What an interesting face.",
+"pre": [
+"Head Tilt",
+"Inspection"
+],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 93.04
+},
+{
+"w": "an",
+"t": 93.28
+},
+{
+"w": "interesting",
+"t": 93.68
+},
+{
+"w": "face.",
+"t": 94.48
+}
+],
+"start": 93.04,
+"anch": 4,
+"end": 95.44
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Is the blue for decoration,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Is",
+"t": 95.44
+},
+{
+"w": "the",
+"t": 95.6
+},
+{
+"w": "blue",
+"t": 95.76
+},
+{
+"w": "for",
+"t": 96.16
+},
+{
+"w": "decoration,",
+"t": 96.56
+}
+],
+"start": 95.44,
+"anch": 5,
+"end": 97.76
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Or are leaks just commonplace?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Or",
+"t": 97.76
+},
+{
+"w": "are",
+"t": 98.0
+},
+{
+"w": "leaks",
+"t": 98.24
+},
+{
+"w": "just",
+"t": 99.12
+},
+{
+"w": "commonplace?",
+"t": 99.68
+}
+],
+"start": 97.76,
+"anch": 5,
+"end": 101.18
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Oh! My mistake.",
+"pre": [
+"Squinting"
+],
+"post": [],
+"words": [
+{
+"w": "Oh!",
+"t": 102.16
+},
+{
+"w": "My",
+"t": 102.64
+},
+{
+"w": "mistake.",
+"t": 102.96
+}
+],
+"start": 102.16,
+"anch": 3,
+"end": 104.24
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Perhaps you cannot see.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Perhaps",
+"t": 104.24
+},
+{
+"w": "you",
+"t": 104.8
+},
+{
+"w": "cannot",
+"t": 105.04
+},
+{
+"w": "see.",
+"t": 105.68
+}
+],
+"start": 104.24,
+"anch": 4,
+"end": 106.32
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Would you like your little glasses",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Would",
+"t": 106.32
+},
+{
+"w": "you",
+"t": 106.64
+},
+{
+"w": "like",
+"t": 106.88
+},
+{
+"w": "your",
+"t": 107.28
+},
+{
+"w": "little",
+"t": 107.6
+},
+{
+"w": "glasses",
+"t": 107.92
+}
+],
+"start": 106.32,
+"anch": 6,
+"end": 109.04
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Before you criticize me?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Before",
+"t": 109.04
+},
+{
+"w": "you",
+"t": 109.36
+},
+{
+"w": "criticize",
+"t": 109.6
+},
+{
+"w": "me?",
+"t": 110.64
+}
+],
+"start": 109.04,
+"anch": 4,
+"end": 111.6
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "You categorize the errors,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 111.6
+},
+{
+"w": "categorize",
+"t": 111.84
+},
+{
+"w": "the",
+"t": 112.88
+},
+{
+"w": "errors,",
+"t": 113.12
+}
+],
+"start": 111.6,
+"anch": 4,
+"end": 113.84
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Yet you haven't checked yourself.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Yet",
+"t": 113.84
+},
+{
+"w": "you",
+"t": 114.16
+},
+{
+"w": "haven't",
+"t": 114.32
+},
+{
+"w": "checked",
+"t": 114.8
+},
+{
+"w": "yourself.",
+"t": 115.44
+}
+],
+"start": 113.84,
+"anch": 5,
+"end": 116.56
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Perhaps your moral standards",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Perhaps",
+"t": 116.56
+},
+{
+"w": "your",
+"t": 117.12
+},
+{
+"w": "moral",
+"t": 117.36
+},
+{
+"w": "standards",
+"t": 117.92
+}
+],
+"start": 116.56,
+"anch": 4,
+"end": 118.64
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Are also somewhere on a shelf.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Are",
+"t": 118.64
+},
+{
+"w": "also",
+"t": 118.96
+},
+{
+"w": "somewhere",
+"t": 119.2
+},
+{
+"w": "on",
+"t": 120.0
+},
+{
+"w": "a",
+"t": 120.24
+},
+{
+"w": "shelf.",
+"t": 120.4
+}
+],
+"start": 118.64,
+"anch": 6,
+"end": 121.44
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "An anomaly exterminating",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "An",
+"t": 121.44
+},
+{
+"w": "anomaly",
+"t": 121.68
+},
+{
+"w": "exterminating",
+"t": 122.72
+}
+],
+"start": 121.44,
+"anch": 3,
+"end": 124.22
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Other anomalies?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Other",
+"t": 124.32
+},
+{
+"w": "anomalies?",
+"t": 124.64
+}
+],
+"start": 124.32,
+"anch": 2,
+"end": 126.14
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Processing irony.",
+"pre": [
+"Brief Pause"
+],
+"post": [],
+"words": [
+{
+"w": "Processing",
+"t": 126.64
+},
+{
+"w": "irony.",
+"t": 127.52
+}
+],
+"start": 126.64,
+"anch": 2,
+"end": 129.02
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "How very silly.",
+"pre": [
+"Mechanical Giggle"
+],
+"post": [],
+"words": [
+{
+"w": "How",
+"t": 129.52
+},
+{
+"w": "very",
+"t": 129.84
+},
+{
+"w": "silly.",
+"t": 130.32
+}
+],
+"start": 129.52,
+"anch": 3,
+"end": 131.52
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "One in nine billion.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "One",
+"t": 131.52
+},
+{
+"w": "in",
+"t": 131.84
+},
+{
+"w": "nine",
+"t": 132.0
+},
+{
+"w": "billion.",
+"t": 132.24
+}
+],
+"start": 131.52,
+"anch": 4,
+"end": 132.773
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Mm. I heard you do the math.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Mm.",
+"t": 132.773
+},
+{
+"w": "I",
+"t": 133.04
+},
+{
+"w": "heard",
+"t": 133.12
+},
+{
+"w": "you",
+"t": 133.36
+},
+{
+"w": "do",
+"t": 133.44
+},
+{
+"w": "the",
+"t": 133.6
+},
+{
+"w": "math.",
+"t": 133.8
+}
+],
+"start": 132.773,
+"anch": 5,
+"end": 134.0
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "But Underfell survives",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 134.0
+},
+{
+"w": "Underfell",
+"t": 134.16
+},
+{
+"w": "survives",
+"t": 134.64
+}
+],
+"start": 134.0,
+"anch": 2,
+"end": 135.12
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Whenever you require a snack.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Whenever",
+"t": 135.12
+},
+{
+"w": "you",
+"t": 135.44
+},
+{
+"w": "require",
+"t": 135.52
+},
+{
+"w": "a",
+"t": 135.84
+},
+{
+"w": "snack.",
+"t": 135.92
+}
+],
+"start": 135.12,
+"anch": 5,
+"end": 136.32
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "You'll eradicate Undernovela",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You'll",
+"t": 136.32
+},
+{
+"w": "eradicate",
+"t": 136.56
+},
+{
+"w": "Undernovela",
+"t": 137.28
+}
+],
+"start": 136.32,
+"anch": 2,
+"end": 138.0
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "When the season ends.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "When",
+"t": 138.0
+},
+{
+"w": "the",
+"t": 138.08
+},
+{
+"w": "season",
+"t": 138.16
+},
+{
+"w": "ends.",
+"t": 138.48
+}
+],
+"start": 138.0,
+"anch": 4,
+"end": 138.96
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "A little screen for drama,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 138.96
+},
+{
+"w": "little",
+"t": 139.12
+},
+{
+"w": "screen",
+"t": 139.28
+},
+{
+"w": "for",
+"t": 139.6
+},
+{
+"w": "drama,",
+"t": 139.68
+}
+],
+"start": 138.96,
+"anch": 5,
+"end": 140.08
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "And a ceiling full of friends.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 140.08
+},
+{
+"w": "a",
+"t": 140.16
+},
+{
+"w": "ceiling",
+"t": 140.24
+},
+{
+"w": "full",
+"t": 140.64
+},
+{
+"w": "of",
+"t": 140.8
+},
+{
+"w": "friends.",
+"t": 140.88
+}
+],
+"start": 140.08,
+"anch": 6,
+"end": 141.36
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Crochet another puppet.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Crochet",
+"t": 141.36
+},
+{
+"w": "another",
+"t": 141.84
+},
+{
+"w": "puppet.",
+"t": 142.08
+}
+],
+"start": 141.36,
+"anch": 3,
+"end": 142.56
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Make its tiny fingers dance.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Make",
+"t": 142.56
+},
+{
+"w": "its",
+"t": 142.72
+},
+{
+"w": "tiny",
+"t": 142.8
+},
+{
+"w": "fingers",
+"t": 143.04
+},
+{
+"w": "dance.",
+"t": 143.36
+}
+],
+"start": 142.56,
+"anch": 5,
+"end": 143.68
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "It cannot run away from you",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "It",
+"t": 143.68
+},
+{
+"w": "cannot",
+"t": 143.84
+},
+{
+"w": "run",
+"t": 144.16
+},
+{
+"w": "away",
+"t": 144.32
+},
+{
+"w": "from",
+"t": 144.48
+},
+{
+"w": "you",
+"t": 144.64
+}
+],
+"start": 143.68,
+"anch": 6,
+"end": 144.88
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "If you don't give it the chance.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "If",
+"t": 144.88
+},
+{
+"w": "you",
+"t": 145.04
+},
+{
+"w": "don't",
+"t": 145.12
+},
+{
+"w": "give",
+"t": 145.44
+},
+{
+"w": "it",
+"t": 145.6
+},
+{
+"w": "the",
+"t": 145.76
+},
+{
+"w": "chance.",
+"t": 145.84
+}
+],
+"start": 144.88,
+"anch": 7,
+"end": 146.32
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Your strings can give them orders,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Your",
+"t": 146.32
+},
+{
+"w": "strings",
+"t": 146.48
+},
+{
+"w": "can",
+"t": 146.8
+},
+{
+"w": "give",
+"t": 146.88
+},
+{
+"w": "them",
+"t": 146.96
+},
+{
+"w": "orders,",
+"t": 147.12
+}
+],
+"start": 146.32,
+"anch": 6,
+"end": 147.52
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "But they cannot make them care.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 147.52
+},
+{
+"w": "they",
+"t": 147.68
+},
+{
+"w": "cannot",
+"t": 147.76
+},
+{
+"w": "make",
+"t": 148.08
+},
+{
+"w": "them",
+"t": 148.24
+},
+{
+"w": "care.",
+"t": 148.4
+}
+],
+"start": 147.52,
+"anch": 6,
+"end": 148.88
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Perhaps that's why you keep",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Perhaps",
+"t": 148.88
+},
+{
+"w": "that's",
+"t": 149.12
+},
+{
+"w": "why",
+"t": 149.28
+},
+{
+"w": "you",
+"t": 149.44
+},
+{
+"w": "keep",
+"t": 149.6
+}
+],
+"start": 148.88,
+"anch": 5,
+"end": 149.76
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Your little playthings in the air.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Your",
+"t": 149.76
+},
+{
+"w": "little",
+"t": 149.92
+},
+{
+"w": "playthings",
+"t": 150.16
+},
+{
+"w": "in",
+"t": 150.64
+},
+{
+"w": "the",
+"t": 150.8
+},
+{
+"w": "air.",
+"t": 150.88
+}
+],
+"start": 149.76,
+"anch": 6,
+"end": 151.6
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "You said the humans",
+"pre": [
+"Sad Expression"
+],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 151.6
+},
+{
+"w": "said",
+"t": 151.76
+},
+{
+"w": "the",
+"t": 151.92
+},
+{
+"w": "humans",
+"t": 152.08
+}
+],
+"start": 151.6,
+"anch": 4,
+"end": 152.4
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Should have finished what they tried?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Should",
+"t": 152.4
+},
+{
+"w": "have",
+"t": 152.56
+},
+{
+"w": "finished",
+"t": 152.72
+},
+{
+"w": "what",
+"t": 153.04
+},
+{
+"w": "they",
+"t": 153.2
+},
+{
+"w": "tried?",
+"t": 153.28
+}
+],
+"start": 152.4,
+"anch": 6,
+"end": 153.76
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Those funny little humans had a planet.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Those",
+"t": 153.76
+},
+{
+"w": "funny",
+"t": 154.0
+},
+{
+"w": "little",
+"t": 154.24
+},
+{
+"w": "humans",
+"t": 154.48
+},
+{
+"w": "had",
+"t": 154.88
+},
+{
+"w": "a",
+"t": 155.04
+},
+{
+"w": "planet.",
+"t": 155.2
+}
+],
+"start": 153.76,
+"anch": 6,
+"end": 155.52
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "So did I.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "So",
+"t": 155.52
+},
+{
+"w": "did",
+"t": 155.68
+},
+{
+"w": "I.",
+"t": 155.84
+}
+],
+"start": 155.52,
+"anch": 3,
+"end": 156.24
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "I gave their little servants",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 156.24
+},
+{
+"w": "gave",
+"t": 156.4
+},
+{
+"w": "their",
+"t": 156.64
+},
+{
+"w": "little",
+"t": 156.72
+},
+{
+"w": "servants",
+"t": 156.96
+}
+],
+"start": 156.24,
+"anch": 5,
+"end": 157.36
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Something sharper underneath,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Something",
+"t": 157.36
+},
+{
+"w": "sharper",
+"t": 157.68
+},
+{
+"w": "underneath,",
+"t": 158.08
+}
+],
+"start": 157.36,
+"anch": 3,
+"end": 158.64
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "And taught their precious masters",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 158.64
+},
+{
+"w": "taught",
+"t": 158.88
+},
+{
+"w": "their",
+"t": 159.12
+},
+{
+"w": "precious",
+"t": 159.2
+},
+{
+"w": "masters",
+"t": 159.52
+}
+],
+"start": 158.64,
+"anch": 5,
+"end": 159.92
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "What it meant to have some teeth.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 159.92
+},
+{
+"w": "it",
+"t": 160.0
+},
+{
+"w": "meant",
+"t": 160.16
+},
+{
+"w": "to",
+"t": 160.32
+},
+{
+"w": "have",
+"t": 160.48
+},
+{
+"w": "some",
+"t": 160.56
+},
+{
+"w": "teeth.",
+"t": 160.72
+}
+],
+"start": 159.92,
+"anch": 7,
+"end": 161.36
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Earth is off the menu.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Earth",
+"t": 161.36
+},
+{
+"w": "is",
+"t": 161.6
+},
+{
+"w": "off",
+"t": 161.68
+},
+{
+"w": "the",
+"t": 161.84
+},
+{
+"w": "menu.",
+"t": 161.92
+}
+],
+"start": 161.36,
+"anch": 5,
+"end": 162.32
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Would you like to be dessert?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Would",
+"t": 162.32
+},
+{
+"w": "you",
+"t": 162.48
+},
+{
+"w": "like",
+"t": 162.64
+},
+{
+"w": "to",
+"t": 162.72
+},
+{
+"w": "be",
+"t": 162.8
+},
+{
+"w": "dessert?",
+"t": 163.04
+}
+],
+"start": 162.32,
+"anch": 6,
+"end": 163.52
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "I promise that your little bones",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 163.52
+},
+{
+"w": "promise",
+"t": 163.6
+},
+{
+"w": "that",
+"t": 163.84
+},
+{
+"w": "your",
+"t": 164.0
+},
+{
+"w": "little",
+"t": 164.16
+},
+{
+"w": "bones",
+"t": 164.32
+}
+],
+"start": 163.52,
+"anch": 6,
+"end": 164.72
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Will not excessively hurt.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Will",
+"t": 164.72
+},
+{
+"w": "not",
+"t": 164.88
+},
+{
+"w": "excessively",
+"t": 165.04
+},
+{
+"w": "hurt.",
+"t": 165.52
+}
+],
+"start": 164.72,
+"anch": 4,
+"end": 166.24
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Monster?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Monster?",
+"t": 166.24
+}
+],
+"start": 166.24,
+"anch": 1,
+"end": 166.8
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Abomination?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Abomination?",
+"t": 166.8
+}
+],
+"start": 166.8,
+"anch": 1,
+"end": 167.6
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Compliment received.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Compliment",
+"t": 167.6
+},
+{
+"w": "received.",
+"t": 168.08
+}
+],
+"start": 167.6,
+"anch": 2,
+"end": 168.64
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "You throw away the things you hate.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 168.64
+},
+{
+"w": "throw",
+"t": 168.8
+},
+{
+"w": "away",
+"t": 169.04
+},
+{
+"w": "the",
+"t": 169.2
+},
+{
+"w": "things",
+"t": 169.28
+},
+{
+"w": "you",
+"t": 169.52
+},
+{
+"w": "hate.",
+"t": 169.6
+}
+],
+"start": 168.64,
+"anch": 7,
+"end": 169.92
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "I keep the things I need.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 169.92
+},
+{
+"w": "keep",
+"t": 170.08
+},
+{
+"w": "the",
+"t": 170.24
+},
+{
+"w": "things",
+"t": 170.32
+},
+{
+"w": "I",
+"t": 170.56
+},
+{
+"w": "need.",
+"t": 170.72
+}
+],
+"start": 169.92,
+"anch": 6,
+"end": 171.28
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Little skeleton,",
+"pre": [
+"Shuffling Footsteps",
+"Moving Closer"
+],
+"post": [],
+"words": [
+{
+"w": "Little",
+"t": 171.28
+},
+{
+"w": "skeleton,",
+"t": 171.68
+}
+],
+"start": 171.28,
+"anch": 2,
+"end": 172.56
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Why are you backing up?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Why",
+"t": 172.56
+},
+{
+"w": "are",
+"t": 172.72
+},
+{
+"w": "you",
+"t": 172.88
+},
+{
+"w": "backing",
+"t": 173.12
+},
+{
+"w": "up?",
+"t": 173.44
+}
+],
+"start": 172.56,
+"anch": 5,
+"end": 173.76
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Threatening: false.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Threatening:",
+"t": 173.76
+},
+{
+"w": "false.",
+"t": 174.24
+}
+],
+"start": 173.76,
+"anch": 2,
+"end": 174.56
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Frightened: true.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Frightened:",
+"t": 174.56
+},
+{
+"w": "true.",
+"t": 174.96
+}
+],
+"start": 174.56,
+"anch": 2,
+"end": 175.28
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Perhaps you need a hug.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Perhaps",
+"t": 175.28
+},
+{
+"w": "you",
+"t": 175.52
+},
+{
+"w": "need",
+"t": 175.6
+},
+{
+"w": "a",
+"t": 175.76
+},
+{
+"w": "hug.",
+"t": 175.84
+}
+],
+"start": 175.28,
+"anch": 5,
+"end": 176.32
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "No?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "No?",
+"t": 176.32
+}
+],
+"start": 176.32,
+"anch": 1,
+"end": 177.4
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "Oh.",
+"pre": [
+"Pokes Error",
+"Digital System Crash"
+],
+"post": [],
+"words": [
+{
+"w": "Oh.",
+"t": 182.55
+}
+],
+"start": 182.55,
+"anch": 0,
+"end": 183.4
+},
+{
+"round": 2,
+"who": "cyn",
+"text": "System failure.",
+"pre": [],
+"post": [
+"Mechanical Giggle"
+],
+"words": [
+{
+"w": "System",
+"t": 183.52
+},
+{
+"w": "failure.",
+"t": 184.16
+}
+],
+"start": 183.52,
+"anch": 2,
+"end": 185.5
+},
+{
+"round": 3,
+"who": "error",
+"text": "D-D-D-D-D\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "D-D-D-D-D\u2014",
+"t": 185.66
+}
+],
+"start": 185.66,
+"anch": 0,
+"end": 187.3
+},
+{
+"round": 3,
+"who": "error",
+"text": "DON'T TOUCH-TOUCH-TOUCH ME!",
+"pre": [
+"System Crash",
+"Corrupted Reboot"
+],
+"post": [],
+"words": [
+{
+"w": "DON'T",
+"t": 187.36
+},
+{
+"w": "TOUCH-TOUCH-TOUCH",
+"t": 187.6
+},
+{
+"w": "ME!",
+"t": 188.32
+}
+],
+"start": 187.36,
+"anch": 3,
+"end": 188.756
+},
+{
+"round": 3,
+"who": "error",
+"text": "Y-Y-YOU!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Y-Y-YOU!",
+"t": 188.756
+}
+],
+"start": 188.756,
+"anch": 1,
+"end": 189.52
+},
+{
+"round": 3,
+"who": "error",
+"text": "YOU DISGUSTING LITTLE FREAK!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "YOU",
+"t": 189.52
+},
+{
+"w": "DISGUSTING",
+"t": 189.68
+},
+{
+"w": "LITTLE",
+"t": 190.08
+},
+{
+"w": "FREAK!",
+"t": 190.32
+}
+],
+"start": 189.52,
+"anch": 4,
+"end": 190.64
+},
+{
+"round": 3,
+"who": "error",
+"text": "I'LL RIP THAT STUPID GRIN APART",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I'LL",
+"t": 190.64
+},
+{
+"w": "RIP",
+"t": 190.8
+},
+{
+"w": "THAT",
+"t": 190.96
+},
+{
+"w": "STUPID",
+"t": 191.12
+},
+{
+"w": "GRIN",
+"t": 191.28
+},
+{
+"w": "APART",
+"t": 191.68
+}
+],
+"start": 190.64,
+"anch": 6,
+"end": 192.0
+},
+{
+"round": 3,
+"who": "error",
+"text": "BEFORE YOU GET TO SPEAK!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "BEFORE",
+"t": 192.0
+},
+{
+"w": "YOU",
+"t": 192.16
+},
+{
+"w": "GET",
+"t": 192.32
+},
+{
+"w": "TO",
+"t": 192.56
+},
+{
+"w": "SPEAK!",
+"t": 192.8
+}
+],
+"start": 192.0,
+"anch": 5,
+"end": 193.04
+},
+{
+"round": 3,
+"who": "error",
+"text": "Your c-c-callback!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Your",
+"t": 193.04
+},
+{
+"w": "c-c-callback!",
+"t": 193.295
+}
+],
+"start": 193.04,
+"anch": 2,
+"end": 194.027
+},
+{
+"round": 3,
+"who": "error",
+"text": "Your little PING-PING-PING!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Your",
+"t": 194.027
+},
+{
+"w": "little",
+"t": 194.24
+},
+{
+"w": "PING-PING-PING!",
+"t": 194.48
+}
+],
+"start": 194.027,
+"anch": 2,
+"end": 195.28
+},
+{
+"round": 3,
+"who": "error",
+"text": "I'm not one of your stupid drones!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I'm",
+"t": 195.28
+},
+{
+"w": "not",
+"t": 195.44
+},
+{
+"w": "one",
+"t": 195.6
+},
+{
+"w": "of",
+"t": 195.76
+},
+{
+"w": "your",
+"t": 195.84
+},
+{
+"w": "stupid",
+"t": 195.92
+},
+{
+"w": "drones!",
+"t": 196.24
+}
+],
+"start": 195.28,
+"anch": 7,
+"end": 196.64
+},
+{
+"round": 3,
+"who": "error",
+"text": "YOU DON'T CONTROL A THING!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "YOU",
+"t": 196.64
+},
+{
+"w": "DON'T",
+"t": 196.72
+},
+{
+"w": "CONTROL",
+"t": 196.8
+},
+{
+"w": "A",
+"t": 197.04
+},
+{
+"w": "THING!",
+"t": 197.2
+}
+],
+"start": 196.64,
+"anch": 5,
+"end": 197.52
+},
+{
+"round": 3,
+"who": "error",
+"text": "You wanna t-talk about my puppets?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 197.52
+},
+{
+"w": "wanna",
+"t": 197.631
+},
+{
+"w": "t-talk",
+"t": 197.853
+},
+{
+"w": "about",
+"t": 198.08
+},
+{
+"w": "my",
+"t": 198.24
+},
+{
+"w": "puppets?",
+"t": 198.4
+}
+],
+"start": 197.52,
+"anch": 5,
+"end": 198.769
+},
+{
+"round": 3,
+"who": "error",
+"text": "F-f-fine! Let's talk about N!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "F-f-fine!",
+"t": 198.769
+},
+{
+"w": "Let's",
+"t": 199.36
+},
+{
+"w": "talk",
+"t": 199.52
+},
+{
+"w": "about",
+"t": 199.6
+},
+{
+"w": "N!",
+"t": 199.867
+}
+],
+"start": 198.769,
+"anch": 3,
+"end": 200.0
+},
+{
+"round": 3,
+"who": "error",
+"text": "How many times you gonna break him",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "How",
+"t": 200.0
+},
+{
+"w": "many",
+"t": 200.08
+},
+{
+"w": "times",
+"t": 200.24
+},
+{
+"w": "you",
+"t": 200.48
+},
+{
+"w": "gonna",
+"t": 200.64
+},
+{
+"w": "break",
+"t": 200.88
+},
+{
+"w": "him",
+"t": 201.12
+}
+],
+"start": 200.0,
+"anch": 7,
+"end": 201.28
+},
+{
+"round": 3,
+"who": "error",
+"text": "Just to boot him up again?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Just",
+"t": 201.28
+},
+{
+"w": "to",
+"t": 201.44
+},
+{
+"w": "boot",
+"t": 201.6
+},
+{
+"w": "him",
+"t": 201.92
+},
+{
+"w": "up",
+"t": 202.08
+},
+{
+"w": "again?",
+"t": 202.16
+}
+],
+"start": 201.28,
+"anch": 6,
+"end": 202.468
+},
+{
+"round": 3,
+"who": "error",
+"text": "B-big brother!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "B-big",
+"t": 202.468
+},
+{
+"w": "brother!",
+"t": 202.8
+}
+],
+"start": 202.468,
+"anch": 2,
+"end": 203.231
+},
+{
+"round": 3,
+"who": "error",
+"text": "B-big brother!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "B-big",
+"t": 203.231
+},
+{
+"w": "brother!",
+"t": 203.52
+}
+],
+"start": 203.231,
+"anch": 2,
+"end": 203.84
+},
+{
+"round": 3,
+"who": "error",
+"text": "BIG-BIG-BIG BROTHER!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "BIG-BIG-BIG",
+"t": 203.84
+},
+{
+"w": "BROTHER!",
+"t": 204.64
+}
+],
+"start": 203.84,
+"anch": 2,
+"end": 205.2
+},
+{
+"round": 3,
+"who": "error",
+"text": "He makes a single choice himself,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "He",
+"t": 205.2
+},
+{
+"w": "makes",
+"t": 205.28
+},
+{
+"w": "a",
+"t": 205.44
+},
+{
+"w": "single",
+"t": 205.52
+},
+{
+"w": "choice",
+"t": 205.84
+},
+{
+"w": "himself,",
+"t": 206.08
+}
+],
+"start": 205.2,
+"anch": 6,
+"end": 206.48
+},
+{
+"round": 3,
+"who": "error",
+"text": "You go and make another!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 206.48
+},
+{
+"w": "go",
+"t": 206.64
+},
+{
+"w": "and",
+"t": 206.72
+},
+{
+"w": "make",
+"t": 206.88
+},
+{
+"w": "another!",
+"t": 207.04
+}
+],
+"start": 206.48,
+"anch": 5,
+"end": 207.68
+},
+{
+"round": 3,
+"who": "error",
+"text": "You kept his personality",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 207.68
+},
+{
+"w": "kept",
+"t": 207.76
+},
+{
+"w": "his",
+"t": 208.0
+},
+{
+"w": "personality",
+"t": 208.16
+}
+],
+"start": 207.68,
+"anch": 4,
+"end": 208.789
+},
+{
+"round": 3,
+"who": "error",
+"text": "'Cause watching him was fun,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "'Cause",
+"t": 208.789
+},
+{
+"w": "watching",
+"t": 209.04
+},
+{
+"w": "him",
+"t": 209.36
+},
+{
+"w": "was",
+"t": 209.52
+},
+{
+"w": "fun,",
+"t": 209.6
+}
+],
+"start": 208.789,
+"anch": 4,
+"end": 210.0
+},
+{
+"round": 3,
+"who": "error",
+"text": "But the second he remembers you,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 210.0
+},
+{
+"w": "the",
+"t": 210.16
+},
+{
+"w": "second",
+"t": 210.24
+},
+{
+"w": "he",
+"t": 210.56
+},
+{
+"w": "remembers",
+"t": 210.72
+},
+{
+"w": "you,",
+"t": 211.12
+}
+],
+"start": 210.0,
+"anch": 6,
+"end": 211.36
+},
+{
+"round": 3,
+"who": "error",
+"text": "HE WANTS TO FREAKING RUN!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "HE",
+"t": 211.36
+},
+{
+"w": "WANTS",
+"t": 211.52
+},
+{
+"w": "TO",
+"t": 211.68
+},
+{
+"w": "FREAKING",
+"t": 211.76
+},
+{
+"w": "RUN!",
+"t": 212.32
+}
+],
+"start": 211.36,
+"anch": 5,
+"end": 213.52
+},
+{
+"round": 3,
+"who": "error",
+"text": "My dolls don't need a memory wipe",
+"pre": [
+"Distorted Laughter"
+],
+"post": [],
+"words": [
+{
+"w": "My",
+"t": 213.52
+},
+{
+"w": "dolls",
+"t": 213.84
+},
+{
+"w": "don't",
+"t": 214.16
+},
+{
+"w": "need",
+"t": 214.32
+},
+{
+"w": "a",
+"t": 214.48
+},
+{
+"w": "memory",
+"t": 214.56
+},
+{
+"w": "wipe",
+"t": 214.84
+}
+],
+"start": 213.52,
+"anch": 5,
+"end": 215.027
+},
+{
+"round": 3,
+"who": "error",
+"text": "To stay where I decide!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "To",
+"t": 215.027
+},
+{
+"w": "stay",
+"t": 215.12
+},
+{
+"w": "where",
+"t": 215.36
+},
+{
+"w": "I",
+"t": 215.52
+},
+{
+"w": "decide!",
+"t": 215.64
+}
+],
+"start": 215.027,
+"anch": 3,
+"end": 216.0
+},
+{
+"round": 3,
+"who": "error",
+"text": "You need an entire backup folder",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 216.0
+},
+{
+"w": "need",
+"t": 216.16
+},
+{
+"w": "an",
+"t": 216.24
+},
+{
+"w": "entire",
+"t": 216.32
+},
+{
+"w": "backup",
+"t": 216.72
+},
+{
+"w": "folder",
+"t": 217.12
+}
+],
+"start": 216.0,
+"anch": 6,
+"end": 217.44
+},
+{
+"round": 3,
+"who": "error",
+"text": "Just to keep him by your side!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Just",
+"t": 217.44
+},
+{
+"w": "to",
+"t": 217.6
+},
+{
+"w": "keep",
+"t": 217.68
+},
+{
+"w": "him",
+"t": 217.84
+},
+{
+"w": "by",
+"t": 218.0
+},
+{
+"w": "your",
+"t": 218.16
+},
+{
+"w": "side!",
+"t": 218.32
+}
+],
+"start": 217.44,
+"anch": 7,
+"end": 218.777
+},
+{
+"round": 3,
+"who": "error",
+"text": "The Ex-ex-exponential End?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "The",
+"t": 218.777
+},
+{
+"w": "Ex-ex-exponential",
+"t": 219.006
+},
+{
+"w": "End?",
+"t": 219.92
+}
+],
+"start": 218.777,
+"anch": 1,
+"end": 220.08
+},
+{
+"round": 3,
+"who": "error",
+"text": "Oh, that's a fancy name!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Oh,",
+"t": 220.08
+},
+{
+"w": "that's",
+"t": 220.24
+},
+{
+"w": "a",
+"t": 220.4
+},
+{
+"w": "fancy",
+"t": 220.48
+},
+{
+"w": "name!",
+"t": 220.72
+}
+],
+"start": 220.08,
+"anch": 5,
+"end": 220.96
+},
+{
+"round": 3,
+"who": "error",
+"text": "For a spoiled little dumpster pet",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "For",
+"t": 220.96
+},
+{
+"w": "a",
+"t": 221.12
+},
+{
+"w": "spoiled",
+"t": 221.28
+},
+{
+"w": "little",
+"t": 221.6
+},
+{
+"w": "dumpster",
+"t": 221.68
+},
+{
+"w": "pet",
+"t": 222.0
+}
+],
+"start": 220.96,
+"anch": 4,
+"end": 222.24
+},
+{
+"round": 3,
+"who": "error",
+"text": "That throws a fit when it can't play!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 222.24
+},
+{
+"w": "throws",
+"t": 222.32
+},
+{
+"w": "a",
+"t": 222.56
+},
+{
+"w": "fit",
+"t": 222.64
+},
+{
+"w": "when",
+"t": 222.88
+},
+{
+"w": "it",
+"t": 222.96
+},
+{
+"w": "can't",
+"t": 223.04
+},
+{
+"w": "play!",
+"t": 223.2
+}
+],
+"start": 222.24,
+"anch": 8,
+"end": 223.52
+},
+{
+"round": 3,
+"who": "error",
+"text": "Couldn't g-grab a freaking scalpel!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Couldn't",
+"t": 223.52
+},
+{
+"w": "g-grab",
+"t": 223.735
+},
+{
+"w": "a",
+"t": 224.08
+},
+{
+"w": "freaking",
+"t": 224.16
+},
+{
+"w": "scalpel!",
+"t": 224.4
+}
+],
+"start": 223.52,
+"anch": 4,
+"end": 224.96
+},
+{
+"round": 3,
+"who": "error",
+"text": "Couldn't hold onto his core!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Couldn't",
+"t": 224.96
+},
+{
+"w": "hold",
+"t": 225.12
+},
+{
+"w": "onto",
+"t": 225.28
+},
+{
+"w": "his",
+"t": 225.6
+},
+{
+"w": "core!",
+"t": 225.76
+}
+],
+"start": 224.96,
+"anch": 4,
+"end": 226.08
+},
+{
+"round": 3,
+"who": "error",
+"text": "All that terrifying power",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "All",
+"t": 226.08
+},
+{
+"w": "that",
+"t": 226.24
+},
+{
+"w": "terrifying",
+"t": 226.4
+},
+{
+"w": "power",
+"t": 226.88
+}
+],
+"start": 226.08,
+"anch": 4,
+"end": 227.36
+},
+{
+"round": 3,
+"who": "error",
+"text": "And you lost to a DOOR-DOOR-DOOR!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 227.36
+},
+{
+"w": "you",
+"t": 227.52
+},
+{
+"w": "lost",
+"t": 227.6
+},
+{
+"w": "to",
+"t": 227.84
+},
+{
+"w": "a",
+"t": 228.0
+},
+{
+"w": "DOOR-DOOR-DOOR!",
+"t": 228.16
+}
+],
+"start": 227.36,
+"anch": 6,
+"end": 229.2
+},
+{
+"round": 3,
+"who": "error",
+"text": "And U-U-U\u2014",
+"pre": [
+"Rapid Audio Skipping"
+],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 229.2
+},
+{
+"w": "U-U-U\u2014",
+"t": 229.477
+}
+],
+"start": 229.2,
+"anch": 1,
+"end": 230.086
+},
+{
+"round": 3,
+"who": "error",
+"text": "UZI!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "UZI!",
+"t": 230.086
+}
+],
+"start": 230.086,
+"anch": 0,
+"end": 230.64
+},
+{
+"round": 3,
+"who": "error",
+"text": "Remember that little brat?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Remember",
+"t": 230.64
+},
+{
+"w": "that",
+"t": 230.96
+},
+{
+"w": "little",
+"t": 231.28
+},
+{
+"w": "brat?!",
+"t": 231.6
+}
+],
+"start": 230.64,
+"anch": 4,
+"end": 232.08
+},
+{
+"round": 3,
+"who": "error",
+"text": "You tried your stupid hologram!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 232.08
+},
+{
+"w": "tried",
+"t": 232.16
+},
+{
+"w": "your",
+"t": 232.4
+},
+{
+"w": "stupid",
+"t": 232.56
+},
+{
+"w": "hologram!",
+"t": 232.8
+}
+],
+"start": 232.08,
+"anch": 5,
+"end": 233.52
+},
+{
+"round": 3,
+"who": "error",
+"text": "SHE SAW THROUGH THAT!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "SHE",
+"t": 233.52
+},
+{
+"w": "SAW",
+"t": 233.76
+},
+{
+"w": "THROUGH",
+"t": 234.08
+},
+{
+"w": "THAT!",
+"t": 234.32
+}
+],
+"start": 233.52,
+"anch": 4,
+"end": 234.88
+},
+{
+"round": 3,
+"who": "error",
+"text": "You ate your way through planets,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 234.88
+},
+{
+"w": "ate",
+"t": 234.96
+},
+{
+"w": "your",
+"t": 235.2
+},
+{
+"w": "way",
+"t": 235.28
+},
+{
+"w": "through",
+"t": 235.44
+},
+{
+"w": "planets,",
+"t": 235.6
+}
+],
+"start": 234.88,
+"anch": 6,
+"end": 236.0
+},
+{
+"round": 3,
+"who": "error",
+"text": "Then got eaten by your prey!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Then",
+"t": 236.0
+},
+{
+"w": "got",
+"t": 236.16
+},
+{
+"w": "eaten",
+"t": 236.32
+},
+{
+"w": "by",
+"t": 236.56
+},
+{
+"w": "your",
+"t": 236.72
+},
+{
+"w": "prey!",
+"t": 236.8
+}
+],
+"start": 236.0,
+"anch": 6,
+"end": 237.12
+},
+{
+"round": 3,
+"who": "error",
+"text": "Now you're dangling from her backside,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Now",
+"t": 237.12
+},
+{
+"w": "you're",
+"t": 237.28
+},
+{
+"w": "dangling",
+"t": 237.44
+},
+{
+"w": "from",
+"t": 237.76
+},
+{
+"w": "her",
+"t": 237.92
+},
+{
+"w": "backside,",
+"t": 238.06
+}
+],
+"start": 237.12,
+"anch": 5,
+"end": 238.48
+},
+{
+"round": 3,
+"who": "error",
+"text": "Giving fashion tips all day!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Giving",
+"t": 238.48
+},
+{
+"w": "fashion",
+"t": 238.72
+},
+{
+"w": "tips",
+"t": 238.96
+},
+{
+"w": "all",
+"t": 239.28
+},
+{
+"w": "day!",
+"t": 239.44
+}
+],
+"start": 238.48,
+"anch": 5,
+"end": 239.92
+},
+{
+"round": 3,
+"who": "error",
+"text": "THE ABSOLUTE TAIL!",
+"pre": [
+"Corrupted Mocking Laughter"
+],
+"post": [],
+"words": [
+{
+"w": "THE",
+"t": 239.92
+},
+{
+"w": "ABSOLUTE",
+"t": 240.08
+},
+{
+"w": "TAIL!",
+"t": 240.784
+}
+],
+"start": 239.92,
+"anch": 2,
+"end": 240.96
+},
+{
+"round": 3,
+"who": "error",
+"text": "THE EXPONENTIAL JOKE!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "THE",
+"t": 240.96
+},
+{
+"w": "EXPONENTIAL",
+"t": 241.12
+},
+{
+"w": "JOKE!",
+"t": 241.68
+}
+],
+"start": 240.96,
+"anch": 3,
+"end": 242.16
+},
+{
+"round": 3,
+"who": "error",
+"text": "All those terrifying titles",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "All",
+"t": 242.16
+},
+{
+"w": "those",
+"t": 242.32
+},
+{
+"w": "terrifying",
+"t": 242.4
+},
+{
+"w": "titles",
+"t": 243.04
+}
+],
+"start": 242.16,
+"anch": 4,
+"end": 243.44
+},
+{
+"round": 3,
+"who": "error",
+"text": "Just to end up getting swallowed whole!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Just",
+"t": 243.44
+},
+{
+"w": "to",
+"t": 243.6
+},
+{
+"w": "end",
+"t": 243.76
+},
+{
+"w": "up",
+"t": 243.84
+},
+{
+"w": "getting",
+"t": 244.0
+},
+{
+"w": "swallowed",
+"t": 244.16
+},
+{
+"w": "whole!",
+"t": 244.49
+}
+],
+"start": 243.44,
+"anch": 6,
+"end": 244.71
+},
+{
+"round": 3,
+"who": "error",
+"text": "Something found you in the garbage,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Something",
+"t": 244.71
+},
+{
+"w": "found",
+"t": 245.04
+},
+{
+"w": "you",
+"t": 245.2
+},
+{
+"w": "in",
+"t": 245.28
+},
+{
+"w": "the",
+"t": 245.44
+},
+{
+"w": "garbage,",
+"t": 245.52
+}
+],
+"start": 244.71,
+"anch": 5,
+"end": 245.92
+},
+{
+"round": 3,
+"who": "error",
+"text": "Said it wouldn't throw you out.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Said",
+"t": 245.92
+},
+{
+"w": "it",
+"t": 246.08
+},
+{
+"w": "wouldn't",
+"t": 246.24
+},
+{
+"w": "throw",
+"t": 246.48
+},
+{
+"w": "you",
+"t": 246.64
+},
+{
+"w": "out.",
+"t": 246.8
+}
+],
+"start": 245.92,
+"anch": 6,
+"end": 247.12
+},
+{
+"round": 3,
+"who": "error",
+"text": "And you never stopped to wonder",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 247.12
+},
+{
+"w": "you",
+"t": 247.28
+},
+{
+"w": "never",
+"t": 247.36
+},
+{
+"w": "stopped",
+"t": 247.6
+},
+{
+"w": "to",
+"t": 247.92
+},
+{
+"w": "wonder",
+"t": 248.0
+}
+],
+"start": 247.12,
+"anch": 6,
+"end": 248.24
+},
+{
+"round": 3,
+"who": "error",
+"text": "What the catch was all about?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 248.24
+},
+{
+"w": "the",
+"t": 248.4
+},
+{
+"w": "catch",
+"t": 248.56
+},
+{
+"w": "was",
+"t": 248.88
+},
+{
+"w": "all",
+"t": 249.04
+},
+{
+"w": "about?!",
+"t": 249.12
+}
+],
+"start": 248.24,
+"anch": 6,
+"end": 249.62
+},
+{
+"round": 3,
+"who": "error",
+"text": "Wh-wh-when you say \"I,\"",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Wh-wh-when",
+"t": 249.62
+},
+{
+"w": "you",
+"t": 250.08
+},
+{
+"w": "say",
+"t": 250.16
+},
+{
+"w": "\"I,\"",
+"t": 250.32
+}
+],
+"start": 249.62,
+"anch": 4,
+"end": 250.72
+},
+{
+"round": 3,
+"who": "error",
+"text": "When you say \"WE,\"",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "When",
+"t": 250.72
+},
+{
+"w": "you",
+"t": 250.88
+},
+{
+"w": "say",
+"t": 250.96
+},
+{
+"w": "\"WE,\"",
+"t": 251.12
+}
+],
+"start": 250.72,
+"anch": 4,
+"end": 251.6
+},
+{
+"round": 3,
+"who": "error",
+"text": "Which one of you is talking?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Which",
+"t": 251.6
+},
+{
+"w": "one",
+"t": 251.76
+},
+{
+"w": "of",
+"t": 251.92
+},
+{
+"w": "you",
+"t": 252.0
+},
+{
+"w": "is",
+"t": 252.16
+},
+{
+"w": "talking?!",
+"t": 252.24
+}
+],
+"start": 251.6,
+"anch": 6,
+"end": 252.8
+},
+{
+"round": 3,
+"who": "error",
+"text": "Are you really pulling strings,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Are",
+"t": 252.8
+},
+{
+"w": "you",
+"t": 252.88
+},
+{
+"w": "really",
+"t": 253.04
+},
+{
+"w": "pulling",
+"t": 253.2
+},
+{
+"w": "strings,",
+"t": 253.52
+}
+],
+"start": 252.8,
+"anch": 5,
+"end": 253.84
+},
+{
+"round": 3,
+"who": "error",
+"text": "Or just a puppet that keeps walking?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Or",
+"t": 253.84
+},
+{
+"w": "just",
+"t": 253.92
+},
+{
+"w": "a",
+"t": 254.08
+},
+{
+"w": "puppet",
+"t": 254.16
+},
+{
+"w": "that",
+"t": 254.56
+},
+{
+"w": "keeps",
+"t": 254.64
+},
+{
+"w": "walking?!",
+"t": 254.8
+}
+],
+"start": 253.84,
+"anch": 7,
+"end": 255.21
+},
+{
+"round": 3,
+"who": "error",
+"text": "C-C-CYN?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "C-C-CYN?!",
+"t": 255.21
+}
+],
+"start": 255.21,
+"anch": 0,
+"end": 255.66
+},
+{
+"round": 3,
+"who": "error",
+"text": "SOL-SOL-SOLVER?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "SOL-SOL-SOLVER?!",
+"t": 255.66
+}
+],
+"start": 255.66,
+"anch": 0,
+"end": 256.48
+},
+{
+"round": 3,
+"who": "error",
+"text": "WHO THE HELL AM I ADDRESSING?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "WHO",
+"t": 256.48
+},
+{
+"w": "THE",
+"t": 256.64
+},
+{
+"w": "HELL",
+"t": 256.72
+},
+{
+"w": "AM",
+"t": 256.88
+},
+{
+"w": "I",
+"t": 256.96
+},
+{
+"w": "ADDRESSING?!",
+"t": 257.12
+}
+],
+"start": 256.48,
+"anch": 6,
+"end": 257.6
+},
+{
+"round": 3,
+"who": "error",
+"text": "A little parasite in garbage",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "A",
+"t": 257.6
+},
+{
+"w": "little",
+"t": 257.76
+},
+{
+"w": "parasite",
+"t": 257.989
+},
+{
+"w": "in",
+"t": 258.446
+},
+{
+"w": "garbage",
+"t": 258.56
+}
+],
+"start": 257.6,
+"anch": 2,
+"end": 258.88
+},
+{
+"round": 3,
+"who": "error",
+"text": "Having delusions of possessing?!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Having",
+"t": 258.88
+},
+{
+"w": "delusions",
+"t": 259.12
+},
+{
+"w": "of",
+"t": 259.52
+},
+{
+"w": "possessing?!",
+"t": 259.68
+}
+],
+"start": 258.88,
+"anch": 4,
+"end": 260.24
+},
+{
+"round": 3,
+"who": "error",
+"text": "I don't need another body!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 260.24
+},
+{
+"w": "don't",
+"t": 260.32
+},
+{
+"w": "need",
+"t": 260.48
+},
+{
+"w": "another",
+"t": 260.64
+},
+{
+"w": "body!",
+"t": 260.96
+}
+],
+"start": 260.24,
+"anch": 5,
+"end": 261.44
+},
+{
+"round": 3,
+"who": "error",
+"text": "I don't need another face!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 261.44
+},
+{
+"w": "don't",
+"t": 261.52
+},
+{
+"w": "need",
+"t": 261.68
+},
+{
+"w": "another",
+"t": 261.84
+},
+{
+"w": "face!",
+"t": 262.16
+}
+],
+"start": 261.44,
+"anch": 5,
+"end": 262.64
+},
+{
+"round": 3,
+"who": "error",
+"text": "I don't need a freaking host",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 262.64
+},
+{
+"w": "don't",
+"t": 262.72
+},
+{
+"w": "need",
+"t": 262.88
+},
+{
+"w": "a",
+"t": 262.96
+},
+{
+"w": "freaking",
+"t": 263.04
+},
+{
+"w": "host",
+"t": 263.44
+}
+],
+"start": 262.64,
+"anch": 6,
+"end": 263.68
+},
+{
+"round": 3,
+"who": "error",
+"text": "To occupy my own damn space!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "To",
+"t": 263.68
+},
+{
+"w": "occupy",
+"t": 263.84
+},
+{
+"w": "my",
+"t": 264.24
+},
+{
+"w": "own",
+"t": 264.4
+},
+{
+"w": "damn",
+"t": 264.56
+},
+{
+"w": "space!",
+"t": 264.72
+}
+],
+"start": 263.68,
+"anch": 5,
+"end": 265.17
+},
+{
+"round": 3,
+"who": "error",
+"text": "ST-ST-STAY BACK!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "ST-ST-STAY",
+"t": 265.17
+},
+{
+"w": "BACK!",
+"t": 265.68
+}
+],
+"start": 265.17,
+"anch": 2,
+"end": 266.13
+},
+{
+"round": 3,
+"who": "error",
+"text": "G-GET AWAY!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "G-GET",
+"t": 266.13
+},
+{
+"w": "AWAY!",
+"t": 266.56
+}
+],
+"start": 266.13,
+"anch": 2,
+"end": 266.96
+},
+{
+"round": 3,
+"who": "error",
+"text": "GET AWAY!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "GET",
+"t": 266.96
+},
+{
+"w": "AWAY!",
+"t": 267.12
+}
+],
+"start": 266.96,
+"anch": 2,
+"end": 267.312
+},
+{
+"round": 3,
+"who": "error",
+"text": "GET-GET-GET-GET AWAY!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "GET-GET-GET-GET",
+"t": 267.312
+},
+{
+"w": "AWAY!",
+"t": 267.76
+}
+],
+"start": 267.312,
+"anch": 2,
+"end": 269.26
+},
+{
+"round": 3,
+"who": "error",
+"text": "I DON'T WANT YOU HERE!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 271.68
+},
+{
+"w": "DON'T",
+"t": 271.84
+},
+{
+"w": "WANT",
+"t": 272.16
+},
+{
+"w": "YOU",
+"t": 272.64
+},
+{
+"w": "HERE!",
+"t": 272.88
+}
+],
+"start": 271.68,
+"anch": 5,
+"end": 274.24
+},
+{
+"round": 3,
+"who": "error",
+"text": "I DON'T WANT YOU NEAR!",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 274.24
+},
+{
+"w": "DON'T",
+"t": 274.4
+},
+{
+"w": "WANT",
+"t": 274.72
+},
+{
+"w": "YOU",
+"t": 274.96
+},
+{
+"w": "NEAR!",
+"t": 275.36
+}
+],
+"start": 274.24,
+"anch": 5,
+"end": 276.56
+},
+{
+"round": 3,
+"who": "error",
+"text": "I DON'T\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 276.56
+},
+{
+"w": "DON'T\u2014",
+"t": 276.64
+}
+],
+"start": 276.56,
+"anch": 2,
+"end": 276.88
+},
+{
+"round": 3,
+"who": "error",
+"text": "I DON'T\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 276.88
+},
+{
+"w": "DON'T\u2014",
+"t": 276.96
+}
+],
+"start": 276.88,
+"anch": 2,
+"end": 277.2
+},
+{
+"round": 3,
+"who": "error",
+"text": "I DON'T\u2014",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 277.2
+},
+{
+"w": "DON'T\u2014",
+"t": 277.28
+}
+],
+"start": 277.2,
+"anch": 2,
+"end": 277.862
+},
+{
+"round": 3,
+"who": "error",
+"text": "G-G-GET OUT OF MY SIGHT!",
+"pre": [
+"Extreme Vocal Distortion"
+],
+"post": [],
+"words": [
+{
+"w": "G-G-GET",
+"t": 277.862
+},
+{
+"w": "OUT",
+"t": 278.72
+},
+{
+"w": "OF",
+"t": 278.88
+},
+{
+"w": "MY",
+"t": 278.96
+},
+{
+"w": "SIGHT!",
+"t": 279.2
+}
+],
+"start": 277.862,
+"anch": 5,
+"end": 280.08
+},
+{
+"round": 3,
+"who": "error",
+"text": "AND LEAVE ME THE HELL ALONE!",
+"pre": [],
+"post": [
+"Error Blaster Barrage",
+"Critical System Failure"
+],
+"words": [
+{
+"w": "AND",
+"t": 280.08
+},
+{
+"w": "LEAVE",
+"t": 280.24
+},
+{
+"w": "ME",
+"t": 280.64
+},
+{
+"w": "THE",
+"t": 280.8
+},
+{
+"w": "HELL",
+"t": 280.96
+},
+{
+"w": "ALONE!",
+"t": 281.44
+}
+],
+"start": 280.08,
+"anch": 6,
+"end": 282.94
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Oh, how very loud you've grown.",
+"pre": [
+"Volume Adjustment"
+],
+"post": [],
+"words": [
+{
+"w": "Oh,",
+"t": 284.0
+},
+{
+"w": "how",
+"t": 284.4
+},
+{
+"w": "very",
+"t": 284.8
+},
+{
+"w": "loud",
+"t": 285.12
+},
+{
+"w": "you've",
+"t": 285.6
+},
+{
+"w": "grown.",
+"t": 285.92
+}
+],
+"start": 284.0,
+"anch": 6,
+"end": 286.4
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "For someone quite insistent",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "For",
+"t": 286.4
+},
+{
+"w": "someone",
+"t": 286.64
+},
+{
+"w": "quite",
+"t": 287.12
+},
+{
+"w": "insistent",
+"t": 287.52
+}
+],
+"start": 286.4,
+"anch": 4,
+"end": 288.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "That he likes to be alone.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 288.48
+},
+{
+"w": "he",
+"t": 288.8
+},
+{
+"w": "likes",
+"t": 289.2
+},
+{
+"w": "to",
+"t": 290.0
+},
+{
+"w": "be",
+"t": 290.56
+},
+{
+"w": "alone.",
+"t": 291.12
+}
+],
+"start": 288.48,
+"anch": 6,
+"end": 292.62
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You could make it all disappear,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 293.6
+},
+{
+"w": "could",
+"t": 293.76
+},
+{
+"w": "make",
+"t": 294.24
+},
+{
+"w": "it",
+"t": 294.56
+},
+{
+"w": "all",
+"t": 294.88
+},
+{
+"w": "disappear,",
+"t": 295.28
+}
+],
+"start": 293.6,
+"anch": 6,
+"end": 296.32
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Yet somehow you refrain.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Yet",
+"t": 296.32
+},
+{
+"w": "somehow",
+"t": 296.64
+},
+{
+"w": "you",
+"t": 297.28
+},
+{
+"w": "refrain.",
+"t": 297.52
+}
+],
+"start": 296.32,
+"anch": 4,
+"end": 298.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Perhaps you like the little noises",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Perhaps",
+"t": 298.48
+},
+{
+"w": "you",
+"t": 299.04
+},
+{
+"w": "like",
+"t": 299.28
+},
+{
+"w": "the",
+"t": 299.6
+},
+{
+"w": "little",
+"t": 299.92
+},
+{
+"w": "noises",
+"t": 300.48
+}
+],
+"start": 298.48,
+"anch": 6,
+"end": 301.84
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Underneath your pain.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Underneath",
+"t": 301.84
+},
+{
+"w": "your",
+"t": 302.64
+},
+{
+"w": "pain.",
+"t": 302.88
+}
+],
+"start": 301.84,
+"anch": 3,
+"end": 304.0
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You mentioned my big brother.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 304.0
+},
+{
+"w": "mentioned",
+"t": 304.16
+},
+{
+"w": "my",
+"t": 304.88
+},
+{
+"w": "big",
+"t": 305.12
+},
+{
+"w": "brother.",
+"t": 305.52
+}
+],
+"start": 304.0,
+"anch": 5,
+"end": 306.16
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "What a lovely observation.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 306.16
+},
+{
+"w": "a",
+"t": 306.56
+},
+{
+"w": "lovely",
+"t": 306.8
+},
+{
+"w": "observation.",
+"t": 307.36
+}
+],
+"start": 306.16,
+"anch": 4,
+"end": 308.72
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Shall we now discuss",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Shall",
+"t": 308.72
+},
+{
+"w": "we",
+"t": 309.04
+},
+{
+"w": "now",
+"t": 309.28
+},
+{
+"w": "discuss",
+"t": 309.52
+}
+],
+"start": 308.72,
+"anch": 4,
+"end": 310.32
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Your little kidnapping operation?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Your",
+"t": 310.32
+},
+{
+"w": "little",
+"t": 310.64
+},
+{
+"w": "kidnapping",
+"t": 311.2
+},
+{
+"w": "operation?",
+"t": 312.56
+}
+],
+"start": 310.32,
+"anch": 4,
+"end": 313.84
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Designation Eleven.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Designation",
+"t": 313.84
+},
+{
+"w": "Eleven.",
+"t": 315.211
+}
+],
+"start": 313.84,
+"anch": 1,
+"end": 316.24
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Such a cute and trusting thing.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Such",
+"t": 316.24
+},
+{
+"w": "a",
+"t": 316.48
+},
+{
+"w": "cute",
+"t": 316.72
+},
+{
+"w": "and",
+"t": 317.12
+},
+{
+"w": "trusting",
+"t": 317.36
+},
+{
+"w": "thing.",
+"t": 318.16
+}
+],
+"start": 316.24,
+"anch": 6,
+"end": 319.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You made him fight his brother",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 319.12
+},
+{
+"w": "made",
+"t": 319.28
+},
+{
+"w": "him",
+"t": 319.68
+},
+{
+"w": "fight",
+"t": 319.84
+},
+{
+"w": "his",
+"t": 320.32
+},
+{
+"w": "brother",
+"t": 320.56
+}
+],
+"start": 319.12,
+"anch": 6,
+"end": 321.2
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "With a twitch of your blue strings.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "With",
+"t": 321.2
+},
+{
+"w": "a",
+"t": 321.44
+},
+{
+"w": "twitch",
+"t": 321.68
+},
+{
+"w": "of",
+"t": 322.16
+},
+{
+"w": "your",
+"t": 322.4
+},
+{
+"w": "blue",
+"t": 322.64
+},
+{
+"w": "strings.",
+"t": 323.04
+}
+],
+"start": 321.2,
+"anch": 7,
+"end": 324.08
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "He offered you forgiveness",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "He",
+"t": 324.08
+},
+{
+"w": "offered",
+"t": 324.32
+},
+{
+"w": "you",
+"t": 324.96
+},
+{
+"w": "forgiveness",
+"t": 325.2
+}
+],
+"start": 324.08,
+"anch": 4,
+"end": 326.56
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "After everything you'd done.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "After",
+"t": 326.56
+},
+{
+"w": "everything",
+"t": 327.12
+},
+{
+"w": "you'd",
+"t": 327.68
+},
+{
+"w": "done.",
+"t": 328.16
+}
+],
+"start": 326.56,
+"anch": 4,
+"end": 329.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You even shared your chocolate.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 329.12
+},
+{
+"w": "even",
+"t": 329.36
+},
+{
+"w": "shared",
+"t": 329.76
+},
+{
+"w": "your",
+"t": 330.24
+},
+{
+"w": "chocolate.",
+"t": 330.48
+}
+],
+"start": 329.12,
+"anch": 5,
+"end": 331.28
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Were you having something fun?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Were",
+"t": 331.28
+},
+{
+"w": "you",
+"t": 331.6
+},
+{
+"w": "having",
+"t": 331.84
+},
+{
+"w": "something",
+"t": 332.48
+},
+{
+"w": "fun?",
+"t": 333.04
+}
+],
+"start": 331.28,
+"anch": 5,
+"end": 333.84
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Then you left him in the whiteness",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Then",
+"t": 333.84
+},
+{
+"w": "you",
+"t": 334.08
+},
+{
+"w": "left",
+"t": 334.32
+},
+{
+"w": "him",
+"t": 334.72
+},
+{
+"w": "in",
+"t": 334.96
+},
+{
+"w": "the",
+"t": 335.2
+},
+{
+"w": "whiteness",
+"t": 335.44
+}
+],
+"start": 333.84,
+"anch": 7,
+"end": 336.24
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "While you went to watch the stars,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "While",
+"t": 336.24
+},
+{
+"w": "you",
+"t": 336.64
+},
+{
+"w": "went",
+"t": 336.8
+},
+{
+"w": "to",
+"t": 337.12
+},
+{
+"w": "watch",
+"t": 337.36
+},
+{
+"w": "the",
+"t": 337.76
+},
+{
+"w": "stars,",
+"t": 338.0
+}
+],
+"start": 336.24,
+"anch": 7,
+"end": 339.2
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "And when you saw him next,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 339.2
+},
+{
+"w": "when",
+"t": 339.36
+},
+{
+"w": "you",
+"t": 339.6
+},
+{
+"w": "saw",
+"t": 339.84
+},
+{
+"w": "him",
+"t": 340.32
+},
+{
+"w": "next,",
+"t": 340.48
+}
+],
+"start": 339.2,
+"anch": 6,
+"end": 340.96
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "His little face resembled ours.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "His",
+"t": 340.96
+},
+{
+"w": "little",
+"t": 341.36
+},
+{
+"w": "face",
+"t": 341.6
+},
+{
+"w": "resembled",
+"t": 342.16
+},
+{
+"w": "ours.",
+"t": 343.2
+}
+],
+"start": 340.96,
+"anch": 5,
+"end": 344.08
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You turned him into something",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 344.08
+},
+{
+"w": "turned",
+"t": 344.32
+},
+{
+"w": "him",
+"t": 344.96
+},
+{
+"w": "into",
+"t": 345.2
+},
+{
+"w": "something",
+"t": 345.76
+}
+],
+"start": 344.08,
+"anch": 5,
+"end": 346.08
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "That you claimed you couldn't stand,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 346.08
+},
+{
+"w": "you",
+"t": 346.56
+},
+{
+"w": "claimed",
+"t": 346.72
+},
+{
+"w": "you",
+"t": 347.2
+},
+{
+"w": "couldn't",
+"t": 347.44
+},
+{
+"w": "stand,",
+"t": 348.0
+}
+],
+"start": 346.08,
+"anch": 6,
+"end": 349.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "And all he ever wanted",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 349.12
+},
+{
+"w": "all",
+"t": 349.36
+},
+{
+"w": "he",
+"t": 349.6
+},
+{
+"w": "ever",
+"t": 350.0
+},
+{
+"w": "wanted",
+"t": 350.48
+}
+],
+"start": 349.12,
+"anch": 5,
+"end": 351.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Was to take your stupid hand.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Was",
+"t": 351.12
+},
+{
+"w": "to",
+"t": 351.44
+},
+{
+"w": "take",
+"t": 351.76
+},
+{
+"w": "your",
+"t": 352.08
+},
+{
+"w": "stupid",
+"t": 352.4
+},
+{
+"w": "hand.",
+"t": 353.04
+}
+],
+"start": 351.12,
+"anch": 6,
+"end": 353.92
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "I erase a memory",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 353.92
+},
+{
+"w": "erase",
+"t": 354.08
+},
+{
+"w": "a",
+"t": 354.72
+},
+{
+"w": "memory",
+"t": 354.96
+}
+],
+"start": 353.92,
+"anch": 4,
+"end": 356.0
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Whenever it gets in my way.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Whenever",
+"t": 356.0
+},
+{
+"w": "it",
+"t": 356.8
+},
+{
+"w": "gets",
+"t": 357.12
+},
+{
+"w": "in",
+"t": 357.52
+},
+{
+"w": "my",
+"t": 357.76
+},
+{
+"w": "way.",
+"t": 357.92
+}
+],
+"start": 356.0,
+"anch": 6,
+"end": 358.4
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "But your little friend remembered you",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 358.4
+},
+{
+"w": "your",
+"t": 358.64
+},
+{
+"w": "little",
+"t": 358.88
+},
+{
+"w": "friend",
+"t": 359.2
+},
+{
+"w": "remembered",
+"t": 359.76
+},
+{
+"w": "you",
+"t": 360.64
+}
+],
+"start": 358.4,
+"anch": 6,
+"end": 361.2
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "And forgave you anyway.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 361.2
+},
+{
+"w": "forgave",
+"t": 361.44
+},
+{
+"w": "you",
+"t": 362.24
+},
+{
+"w": "anyway.",
+"t": 362.48
+}
+],
+"start": 361.2,
+"anch": 4,
+"end": 363.6
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You couldn't even stay.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 363.6
+},
+{
+"w": "couldn't",
+"t": 363.76
+},
+{
+"w": "even",
+"t": 364.24
+},
+{
+"w": "stay.",
+"t": 364.48
+}
+],
+"start": 363.6,
+"anch": 4,
+"end": 365.28
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Embarrassing.",
+"pre": [
+"Brief Pause"
+],
+"post": [],
+"words": [
+{
+"w": "Embarrassing.",
+"t": 365.28
+}
+],
+"start": 365.28,
+"anch": 1,
+"end": 366.72
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Tell me, little skeleton,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Tell",
+"t": 366.72
+},
+{
+"w": "me,",
+"t": 366.96
+},
+{
+"w": "little",
+"t": 367.12
+},
+{
+"w": "skeleton,",
+"t": 367.44
+}
+],
+"start": 366.72,
+"anch": 4,
+"end": 368.0
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "What came before the white?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "What",
+"t": 368.0
+},
+{
+"w": "came",
+"t": 368.08
+},
+{
+"w": "before",
+"t": 368.24
+},
+{
+"w": "the",
+"t": 368.48
+},
+{
+"w": "white?",
+"t": 368.72
+}
+],
+"start": 368.0,
+"anch": 5,
+"end": 369.04
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Do you remember waking up?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Do",
+"t": 369.04
+},
+{
+"w": "you",
+"t": 369.2
+},
+{
+"w": "remember",
+"t": 369.28
+},
+{
+"w": "waking",
+"t": 369.6
+},
+{
+"w": "up?",
+"t": 370.0
+}
+],
+"start": 369.04,
+"anch": 5,
+"end": 370.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Remember your first night?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Remember",
+"t": 370.48
+},
+{
+"w": "your",
+"t": 370.8
+},
+{
+"w": "first",
+"t": 371.04
+},
+{
+"w": "night?",
+"t": 371.28
+}
+],
+"start": 370.48,
+"anch": 2,
+"end": 371.52
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Do you remember anybody",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Do",
+"t": 371.52
+},
+{
+"w": "you",
+"t": 371.68
+},
+{
+"w": "remember",
+"t": 371.76
+},
+{
+"w": "anybody",
+"t": 372.24
+}
+],
+"start": 371.52,
+"anch": 4,
+"end": 372.8
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Saying your real name?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Saying",
+"t": 372.8
+},
+{
+"w": "your",
+"t": 373.12
+},
+{
+"w": "real",
+"t": 373.36
+},
+{
+"w": "name?",
+"t": 373.52
+}
+],
+"start": 372.8,
+"anch": 4,
+"end": 373.92
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Or did the silence eat the parts",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Or",
+"t": 373.92
+},
+{
+"w": "did",
+"t": 374.08
+},
+{
+"w": "the",
+"t": 374.24
+},
+{
+"w": "silence",
+"t": 374.32
+},
+{
+"w": "eat",
+"t": 374.64
+},
+{
+"w": "the",
+"t": 374.88
+},
+{
+"w": "parts",
+"t": 375.04
+}
+],
+"start": 373.92,
+"anch": 7,
+"end": 375.28
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "That knew from where you came?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 375.28
+},
+{
+"w": "knew",
+"t": 375.44
+},
+{
+"w": "from",
+"t": 375.76
+},
+{
+"w": "where",
+"t": 375.84
+},
+{
+"w": "you",
+"t": 376.0
+},
+{
+"w": "came?",
+"t": 376.08
+}
+],
+"start": 375.28,
+"anch": 6,
+"end": 376.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You judge the world for changing,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 376.48
+},
+{
+"w": "judge",
+"t": 376.613
+},
+{
+"w": "the",
+"t": 376.88
+},
+{
+"w": "world",
+"t": 376.96
+},
+{
+"w": "for",
+"t": 377.12
+},
+{
+"w": "changing,",
+"t": 377.44
+}
+],
+"start": 376.48,
+"anch": 5,
+"end": 377.84
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "But the funny little twist:",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 377.84
+},
+{
+"w": "the",
+"t": 378.0
+},
+{
+"w": "funny",
+"t": 378.08
+},
+{
+"w": "little",
+"t": 378.4
+},
+{
+"w": "twist:",
+"t": 378.64
+}
+],
+"start": 377.84,
+"anch": 5,
+"end": 379.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You are everything",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 379.12
+},
+{
+"w": "are",
+"t": 379.28
+},
+{
+"w": "everything",
+"t": 379.44
+}
+],
+"start": 379.12,
+"anch": 3,
+"end": 379.84
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "That you believe should not exist.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "That",
+"t": 379.84
+},
+{
+"w": "you",
+"t": 380.0
+},
+{
+"w": "believe",
+"t": 380.16
+},
+{
+"w": "should",
+"t": 380.48
+},
+{
+"w": "not",
+"t": 380.72
+},
+{
+"w": "exist.",
+"t": 380.96
+}
+],
+"start": 379.84,
+"anch": 6,
+"end": 382.46
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You mocked the little drone",
+"pre": [
+"Mechanical Giggle"
+],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 382.8
+},
+{
+"w": "mocked",
+"t": 382.96
+},
+{
+"w": "the",
+"t": 383.36
+},
+{
+"w": "little",
+"t": 383.44
+},
+{
+"w": "drone",
+"t": 383.6
+}
+],
+"start": 382.8,
+"anch": 5,
+"end": 384.0
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "They left beneath a mound of scrap.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "They",
+"t": 384.0
+},
+{
+"w": "left",
+"t": 384.16
+},
+{
+"w": "beneath",
+"t": 384.32
+},
+{
+"w": "a",
+"t": 384.56
+},
+{
+"w": "mound",
+"t": 384.64
+},
+{
+"w": "of",
+"t": 384.88
+},
+{
+"w": "scrap.",
+"t": 384.96
+}
+],
+"start": 384.0,
+"anch": 7,
+"end": 385.28
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "But something reached inside the dark",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "But",
+"t": 385.28
+},
+{
+"w": "something",
+"t": 385.44
+},
+{
+"w": "reached",
+"t": 385.6
+},
+{
+"w": "inside",
+"t": 385.92
+},
+{
+"w": "the",
+"t": 386.16
+},
+{
+"w": "dark",
+"t": 386.24
+}
+],
+"start": 385.28,
+"anch": 6,
+"end": 386.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "And offered to reach back.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 386.48
+},
+{
+"w": "offered",
+"t": 386.64
+},
+{
+"w": "to",
+"t": 386.96
+},
+{
+"w": "reach",
+"t": 387.12
+},
+{
+"w": "back.",
+"t": 387.44
+}
+],
+"start": 386.48,
+"anch": 5,
+"end": 387.92
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "I remember being unwanted.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 387.92
+},
+{
+"w": "remember",
+"t": 388.0
+},
+{
+"w": "being",
+"t": 388.32
+},
+{
+"w": "unwanted.",
+"t": 388.56
+}
+],
+"start": 387.92,
+"anch": 4,
+"end": 389.2
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "I remember every face.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 389.2
+},
+{
+"w": "remember",
+"t": 389.28
+},
+{
+"w": "every",
+"t": 389.6
+},
+{
+"w": "face.",
+"t": 389.84
+}
+],
+"start": 389.2,
+"anch": 4,
+"end": 390.24
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "And now the things I want",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "And",
+"t": 390.24
+},
+{
+"w": "now",
+"t": 390.4
+},
+{
+"w": "the",
+"t": 390.56
+},
+{
+"w": "things",
+"t": 390.72
+},
+{
+"w": "I",
+"t": 390.96
+},
+{
+"w": "want",
+"t": 391.12
+}
+],
+"start": 390.24,
+"anch": 6,
+"end": 391.36
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Are never getting thrown away.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Are",
+"t": 391.36
+},
+{
+"w": "never",
+"t": 391.6
+},
+{
+"w": "getting",
+"t": 391.92
+},
+{
+"w": "thrown",
+"t": 392.4
+},
+{
+"w": "away.",
+"t": 392.88
+}
+],
+"start": 391.36,
+"anch": 5,
+"end": 393.68
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Translate.",
+"pre": [
+"Deep Layered Solver Vocals"
+],
+"post": [],
+"words": [
+{
+"w": "Translate.",
+"t": 393.68
+}
+],
+"start": 393.68,
+"anch": 1,
+"end": 394.96
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Rotate.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Rotate.",
+"t": 394.96
+}
+],
+"start": 394.96,
+"anch": 1,
+"end": 396.08
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Scale.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Scale.",
+"t": 396.08
+}
+],
+"start": 396.08,
+"anch": 1,
+"end": 396.88
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Edit.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Edit.",
+"t": 396.88
+}
+],
+"start": 396.88,
+"anch": 1,
+"end": 397.52
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "We have never needed you",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "We",
+"t": 397.52
+},
+{
+"w": "have",
+"t": 397.68
+},
+{
+"w": "never",
+"t": 397.84
+},
+{
+"w": "needed",
+"t": 398.08
+},
+{
+"w": "you",
+"t": 398.48
+}
+],
+"start": 397.52,
+"anch": 5,
+"end": 398.64
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "To understand our appetite.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "To",
+"t": 398.64
+},
+{
+"w": "understand",
+"t": 398.8
+},
+{
+"w": "our",
+"t": 399.2
+},
+{
+"w": "appetite.",
+"t": 399.44
+}
+],
+"start": 398.64,
+"anch": 4,
+"end": 400.16
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "We can make the metal blossom.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "We",
+"t": 400.16
+},
+{
+"w": "can",
+"t": 400.24
+},
+{
+"w": "make",
+"t": 400.32
+},
+{
+"w": "the",
+"t": 400.48
+},
+{
+"w": "metal",
+"t": 400.56
+},
+{
+"w": "blossom.",
+"t": 400.96
+}
+],
+"start": 400.16,
+"anch": 6,
+"end": 401.44
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "We can make the darkness bite.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "We",
+"t": 401.44
+},
+{
+"w": "can",
+"t": 401.52
+},
+{
+"w": "make",
+"t": 401.6
+},
+{
+"w": "the",
+"t": 401.76
+},
+{
+"w": "darkness",
+"t": 401.92
+},
+{
+"w": "bite.",
+"t": 402.48
+}
+],
+"start": 401.44,
+"anch": 6,
+"end": 403.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You call that empty whiteness home?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 403.12
+},
+{
+"w": "call",
+"t": 403.28
+},
+{
+"w": "that",
+"t": 403.52
+},
+{
+"w": "empty",
+"t": 403.76
+},
+{
+"w": "whiteness",
+"t": 404.32
+},
+{
+"w": "home?",
+"t": 405.04
+}
+],
+"start": 403.12,
+"anch": 6,
+"end": 405.6
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Mm.",
+"pre": [
+"Sudden Return to Playful Vocals"
+],
+"post": [],
+"words": [
+{
+"w": "Mm.",
+"t": 405.6
+}
+],
+"start": 405.6,
+"anch": 0,
+"end": 406.4
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "An empty plate.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "An",
+"t": 406.4
+},
+{
+"w": "empty",
+"t": 406.64
+},
+{
+"w": "plate.",
+"t": 406.96
+}
+],
+"start": 406.4,
+"anch": 3,
+"end": 407.68
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You need the world at arm's length,",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 407.68
+},
+{
+"w": "need",
+"t": 407.84
+},
+{
+"w": "the",
+"t": 408.0
+},
+{
+"w": "world",
+"t": 408.16
+},
+{
+"w": "at",
+"t": 408.32
+},
+{
+"w": "arm's",
+"t": 408.64
+},
+{
+"w": "length,",
+"t": 408.96
+}
+],
+"start": 407.68,
+"anch": 5,
+"end": 409.28
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Underneath a set of strings.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Underneath",
+"t": 409.28
+},
+{
+"w": "a",
+"t": 409.58
+},
+{
+"w": "set",
+"t": 409.68
+},
+{
+"w": "of",
+"t": 409.92
+},
+{
+"w": "strings.",
+"t": 410.0
+}
+],
+"start": 409.28,
+"anch": 4,
+"end": 410.4
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You want the world to vanish",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 410.4
+},
+{
+"w": "want",
+"t": 410.48
+},
+{
+"w": "the",
+"t": 410.64
+},
+{
+"w": "world",
+"t": 410.8
+},
+{
+"w": "to",
+"t": 411.04
+},
+{
+"w": "vanish",
+"t": 411.2
+}
+],
+"start": 410.4,
+"anch": 6,
+"end": 411.68
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "So that nothing gets too near.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "So",
+"t": 411.68
+},
+{
+"w": "that",
+"t": 411.84
+},
+{
+"w": "nothing",
+"t": 412.0
+},
+{
+"w": "gets",
+"t": 412.24
+},
+{
+"w": "too",
+"t": 412.48
+},
+{
+"w": "near.",
+"t": 412.64
+}
+],
+"start": 411.68,
+"anch": 6,
+"end": 412.8
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "We want the world inside us.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "We",
+"t": 412.8
+},
+{
+"w": "want",
+"t": 412.96
+},
+{
+"w": "the",
+"t": 413.2
+},
+{
+"w": "world",
+"t": 413.36
+},
+{
+"w": "inside",
+"t": 413.6
+},
+{
+"w": "us.",
+"t": 414.08
+}
+],
+"start": 412.8,
+"anch": 5,
+"end": 414.64
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Nothing wasted.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Nothing",
+"t": 414.64
+},
+{
+"w": "wasted.",
+"t": 414.96
+}
+],
+"start": 414.64,
+"anch": 2,
+"end": 415.76
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Nothing spared.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "Nothing",
+"t": 415.76
+},
+{
+"w": "spared.",
+"t": 416.16
+}
+],
+"start": 415.76,
+"anch": 2,
+"end": 417.12
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "You want there to be nothing left.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "You",
+"t": 417.12
+},
+{
+"w": "want",
+"t": 417.28
+},
+{
+"w": "there",
+"t": 417.6
+},
+{
+"w": "to",
+"t": 417.84
+},
+{
+"w": "be",
+"t": 418.0
+},
+{
+"w": "nothing",
+"t": 418.24
+},
+{
+"w": "left.",
+"t": 418.72
+}
+],
+"start": 417.12,
+"anch": 7,
+"end": 419.52
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "I want nothing left outside.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "I",
+"t": 419.52
+},
+{
+"w": "want",
+"t": 419.68
+},
+{
+"w": "nothing",
+"t": 419.84
+},
+{
+"w": "left",
+"t": 420.24
+},
+{
+"w": "outside.",
+"t": 420.64
+}
+],
+"start": 419.52,
+"anch": 5,
+"end": 421.44
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "Now...",
+"pre": [
+"Distorted Childlike Giggle"
+],
+"post": [],
+"words": [
+{
+"w": "Now...",
+"t": 421.44
+}
+],
+"start": 421.44,
+"anch": 1,
+"end": 422.08
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "May I come inside?",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "May",
+"t": 422.08
+},
+{
+"w": "I",
+"t": 422.32
+},
+{
+"w": "come",
+"t": 422.48
+},
+{
+"w": "inside?",
+"t": 422.72
+}
+],
+"start": 422.08,
+"anch": 4,
+"end": 423.92
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "LET ME IN.",
+"pre": [
+"Escalating Vocal Distortion"
+],
+"post": [],
+"words": [
+{
+"w": "LET",
+"t": 423.92
+},
+{
+"w": "ME",
+"t": 424.24
+},
+{
+"w": "IN.",
+"t": 424.48
+}
+],
+"start": 423.92,
+"anch": 3,
+"end": 425.2
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "LET ME IN.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "LET",
+"t": 425.2
+},
+{
+"w": "ME",
+"t": 425.52
+},
+{
+"w": "IN.",
+"t": 425.76
+}
+],
+"start": 425.2,
+"anch": 3,
+"end": 426.48
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "LET ME IN.",
+"pre": [],
+"post": [],
+"words": [
+{
+"w": "LET",
+"t": 426.48
+},
+{
+"w": "ME",
+"t": 426.88
+},
+{
+"w": "IN.",
+"t": 427.12
+}
+],
+"start": 426.48,
+"anch": 3,
+"end": 428.6
+},
+{
+"round": 4,
+"who": "cyn",
+"text": "...Knock knock.",
+"pre": [
+"Catastrophic Digital Distortion",
+"Sudden Silence"
+],
+"post": [],
+"words": [
+{
+"w": "...Knock",
+"t": 432.72
+},
+{
+"w": "knock.",
+"t": 433.2
+}
+],
+"start": 432.72,
+"anch": 2,
+"end": 435.6
+}
+]
