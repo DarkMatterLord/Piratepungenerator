@@ -10,6 +10,7 @@ def setw(i, ts, end=None):
 def find(txt, k=0):
     return [i for i, l in enumerate(L) if l['text'].startswith(txt)][k]
 setw(find('H-h-heh-heh'), [0.8, 2.0], 3.3)
+setw(find('I d-delete t-t-ti-'), [70.96, 71.08, 71.70, 72.18], 73.28)   # the recogniser dropped the stutter; timed from the vocal envelope
 i = find("AND YOU'RE THE AD"); L[i]['end'] = 87.5
 setw(find('THE AD BEFORE'), [87.5, 87.72, 87.95], 89.2)
 i = find('No?'); L[i]['end'] = 177.4

@@ -1290,7 +1290,7 @@
 {
 "round": 1,
 "who": "error",
-"text": "I d-delete the world!",
+"text": "I d-delete t-t-ti-, timeline-ines!",
 "pre": [],
 "post": [],
 "words": [
@@ -1300,15 +1300,15 @@
 },
 {
 "w": "d-delete",
-"t": 71.11
+"t": 71.08
 },
 {
-"w": "the",
-"t": 72.448
+"w": "t-t-ti-,",
+"t": 71.7
 },
 {
-"w": "world!",
-"t": 72.864
+"w": "timeline-ines!",
+"t": 72.18
 }
 ],
 "start": 70.96,

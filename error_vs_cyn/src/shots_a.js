@@ -210,14 +210,22 @@ function shotsA() {
     const ex = lerp(-100, 2020, k); E(c, t, { x: ex, y: 900, s: 1.15, legs: 'walk', armL: 'pocket', armR: 'strings', smile: 1, look: [1, 0], lean: .06 }); for (let i = 0; i < 6; i++) if (ex > 180 + i * 312) stringLine(c, 180 + i * 312, 250, 180 + i * 312 + 40, -60, t, { seed: i });
     slam(c, 'ALTERNATE CRE-CRE-CREATIONS', W / 2, 130, 70, T(44), t, { jit: 8 }); fxE(t); }, 'creations');
 
-  /* ---------- 45-49  you eat the world, I delete the world / don't need to wear my victims ---------- */
+  /* ---------- 45-49  you eat the world, I delete timelines / don't need to wear my victims ---------- */
   SH(45, 47, (c, t, u) => { const sx = W / 2; const del = ss(t, wt(46, 1), wt(46, 1) + .9);
     antiVoid(c, t); c.save(); c.beginPath(); c.rect(-200, -200, sx + 200, H + 400); c.clip(); blackVoid(c, t, { glow: .6, gx: 480, gy: 500 });
     planet(c, 480, 470, 230, { seed: 5, bite: ss(t, T(45), T(45) + .5) * 1.1, biteA: -.2, crack: .6 }); faceC(c, t, 300, 770, 1.5, { tent: .4, rim: '#6b4d1a', grin: .9, look: [.6, -.6], tilt: -.2 }); txt(c, 'EAT', 480, 130, { font: 'OrbitronX', size: 120, fill: COL.amber }); c.restore();
-    c.save(); c.beginPath(); c.rect(sx, -200, W, H + 400); c.clip(); winBox(c, 1080, 150, 720, 560, 'universe_1001.au'); c.save(); c.beginPath(); c.rect(1084, 196, 712, 510); c.clip(); if (del < 1) { c.globalAlpha = 1 - del; planet(c, 1440, 440, 190 * (1 - del * .5), { seed: 9 }); c.globalAlpha = 1; if (del > 0) errGlitch(c, 1440, 440, 500, 420, t, 3 * del, 2); } else txt(c, '0 items', 1440, 440, { font: 'Mono', size: 50, fill: '#888' }); c.restore();
-    if (t > T(46)) { hudBox(c, 1170, 560, 540, 120, { col: '#0a0a0d', fill: '#fff', lw: 4 }); txt(c, 'DELETE FOREVER?', 1440, 596, { font: 'Mono', size: 34, fill: '#0a0a0d' }); c.fillStyle = del > 0 ? COL.red : '#ccc'; c.fillRect(1350, 622, 180, 46); txt(c, 'YES', 1440, 646, { font: 'RubikMono', size: 30, fill: '#fff' }); }
-    E(c, t, { x: 1560, y: 1180, s: 1.5, armL: [-150, -470], handL: 'point', armR: 'pocket', smile: 1, look: [-.4, -.6], glitch: .3 }); slam(c, 'DELETE', 1440, 110, 110, wt(46, 1), t, { fill: COL.red }); c.restore();
-    c.fillStyle = COL.red; c.fillRect(sx - 6, -200, 12, H + 400); fxE(t); hit(t, wt(46, 1), .8); hit(t, wt(46, 1) + .9, .6); }, 'eat-delete');
+    // his half: a folder of timelines, struck out one per stutter ("t- t- ti- timeline-ines!")
+    const D = [wt(46, 1) + .14, wt(46, 2), wt(46, 2) + .14, wt(46, 2) + .32, wt(46, 3), wt(46, 3) + .27, wt(46, 3) + .55]; let left = D.length;
+    c.save(); c.beginPath(); c.rect(sx, -200, W, H + 400); c.clip(); winBox(c, 1040, 170, 800, 470, 'timelines\\'); c.save(); c.beginPath(); c.rect(1044, 216, 792, 420); c.clip();
+    D.forEach((d0, i) => { const y = 262 + i * 54, d = t - d0, gone = d > 0, sh = gone && d < .16 ? jit(t, i + 3, 1) * 18 : 0; if (gone) left--;
+      txt(c, 'timeline_' + String(994 + i).padStart(4, '0'), 1066, y, { font: 'Mono', size: 30, fill: gone ? '#b9bcc6' : '#0a0a0d', align: 'left' });
+      c.strokeStyle = gone ? '#c9ccd4' : COL.blu; c.lineWidth = gone ? 3 : 6; if (gone) c.setLineDash([6, 10]); c.beginPath(); c.moveTo(1330 + sh, y); for (let j = 1; j <= 8; j++) c.lineTo(1330 + j * 40 + sh, y + (gone ? 0 : Math.sin(t * 4 + i + j) * 3)); c.stroke(); c.setLineDash([]);
+      if (!gone) for (let j = 0; j < 5; j++) { ell(c, 1350 + j * 70, y + Math.sin(t * 4 + i + j * 1.75 + .5) * 3, 9, 9); c.fillStyle = [COL.red, COL.yel, '#0a0a0d'][(i + j) % 3]; c.fill(); }
+      else { c.fillStyle = COL.red; c.fillRect(1060, y - 3, 600 * clamp(d / .08), 6); txt(c, 'DELETED', 1822, y, { font: 'RubikMono', size: 24, fill: COL.red, align: 'right' }); if (d < .22) errGlitch(c, 1440, y, 760, 50, t, 2.2, 0); } });
+    c.restore(); txt(c, left + ' left', 1780, 194, { font: 'Mono', size: 26, fill: left ? '#fff' : COL.yel, align: 'right' });
+    if (t > T(46)) { hudBox(c, 990, 668, 460, 104, { col: '#0a0a0d', fill: '#fff', lw: 4 }); txt(c, 'DELETE FOREVER?', 1136, 720, { font: 'Mono', size: 28, fill: '#0a0a0d' }); c.fillStyle = del > 0 ? COL.red : '#ccc'; c.fillRect(1284, 696, 146, 48); txt(c, 'YES', 1357, 721, { font: 'RubikMono', size: 30, fill: '#fff' }); }
+    E(c, t, { x: 1730, y: 1290, s: 1.5, armL: [-150, -470], handL: 'point', armR: 'pocket', smile: 1, look: [-.4, -.6], glitch: .3 }); slam(c, 'DELETE', 1440, 96, 100, wt(46, 1), t, { fill: COL.red }); c.restore();
+    c.fillStyle = COL.red; c.fillRect(sx - 6, -200, 12, H + 400); fxE(t); hit(t, wt(46, 1), .8); D.slice(1, -1).forEach(d0 => hit(t, d0, .3, .12)); hit(t, D[D.length - 1], .7); }, 'eat-delete');
   SH(47, 50, (c, t, u) => { antiVoid(c, t); const low = t < T(48); cam(c, W / 2, H / 2 + (low ? 60 : 0), 1.03 + u * .01);
     shadow(c, 700, 1000, 300); // looming Error, small Cyn; behind her a hollow "costume" outline on a hanger
     if (!low) { c.save(); c.globalAlpha = .55 * ss(t, T(48), T(48) + .3); c.setLineDash([16, 12]); c.strokeStyle = '#0a0a0d'; c.lineWidth = 5; c.translate(1560, 960); c.scale(1.05, 1.05); c.beginPath(); c.ellipse(0, -400, 52, 58, 0, 0, TAU); c.moveTo(-40, -346); c.lineTo(40, -346); c.lineTo(52, -230); c.lineTo(120, -60); c.lineTo(-120, -60); c.lineTo(-52, -230); c.closePath(); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(0, -470); c.lineTo(0, -520); c.moveTo(-80, -458); c.lineTo(0, -486); c.lineTo(80, -458); c.stroke(); c.restore(); errTag(c, 1560, 380, 30, 'worn: 1 (one) human'); }
