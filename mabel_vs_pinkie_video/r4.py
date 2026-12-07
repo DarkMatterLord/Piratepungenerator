@@ -140,7 +140,7 @@ def l99(G):
     G.image('pony_sunset')
     tape(G, 'OKAY... FAIR POINTS', 70, '#ffffff', INK, u, 0.1, size=38)
     actor(G, 'pinkie', 330, 660, 470, u, face=1, anim='nod', emo='soft', pose='sit' if u > tp + 0.4 else None)
-    am = actor(G, 'maud', 760, 650, 380, u, face=-1, enter='pop', t0=ts - 0.25, anim='still', emo='flat')
+    am = actor(G, 'maud', 760, 650, 380, u, face=-1, enter=ent('pop'), t0=ts - 0.25, anim='still', emo='flat')
     if u > ts - 0.25:
         G.em('🪨', 900, 640, 110 * pop(u, ts - 0.1), cam=True)
         label(G, 'MY SISTER', 770, 215, 38, u, ts, bg='#bfc2cf')
@@ -540,7 +540,7 @@ def l116(G):
     G.image('memphis')
     b2 = int(G.beatf) % 2
     actor(G, 'mabel', 300, 700, 380, u, face=1, anim='bounce', amp=0.5, emo='happy' if u < tw else 'uneasy', pose='cheer' if u < tw else 'think')
-    actor(G, 'cooldipper', 800, 700, 540, u, face=-1, enter='pop', anim='bounce', amp=0.9, emo='cool' if b2 else 'joy', pose='radical' if b2 else 'fingerguns')
+    actor(G, 'cooldipper', 800, 700, 540, u, face=-1, enter=ent('pop'), anim='bounce', amp=0.9, emo='cool' if b2 else 'joy', pose='radical' if b2 else 'fingerguns')
     label(G, 'DIPPY FRESH', 800, 96, 56, u, 0.1, bg='#ff5fb0', fg='#ffffff', tstroke=INK, tsw=0.08, rot=3)
     bubble(G, "YOU'RE ALWAYS RIGHT, DUDETTE!", 1010, 230, 28, u, 0.35, tail='bl', w=300)
     bubble(G, 'WIGGITY-WICKED CHOICE!', 520, 210, 26, u, tn, tail='br', w=260)
@@ -1095,7 +1095,7 @@ def credits(G):
     actor(G, 'mabel', 170, 700, 300, u, face=1, anim='idle', emo='joy', pose='cheer', cam=False, talk=False)
     actor(G, 'pinkie', 1110, 700, 300, u, face=-1, anim='idle', emo='joy', pose='cheer', cam=False, talk=False)
     big(G, 'MABEL PINES  vs  PINKIE PIE', 640, 130, 76, u, 0.1, grad=('#fff06a', '#ff5fb0'), stroke=INK, stroke2='#ffffff', rot=0, shake=0)
-    lines = ['A fan-made parody rap battle', 'Every character drawn and animated entirely in code', 'Emoji graphics: Twemoji  (c) Twitter, Inc and other contributors  (CC-BY 4.0)',
+    lines = ['A fan-made parody rap battle', 'Paper cutout edition: the supplied character art, snipped into jointed puppets' if CUTOUT else 'Every character drawn and animated entirely in code', 'Emoji graphics: Twemoji  (c) Twitter, Inc and other contributors  (CC-BY 4.0)',
              'Gravity Falls (c) Disney      My Little Pony (c) Hasbro']
     for k, tx in enumerate(lines):
         G.txt(tx, 640, 260 + k * 62, 30 if k else 38, font='anton', fill='#ffffff' if k != 1 else '#ffe14d', stroke=INK, sw=0.12, alpha=clamp((u - 0.3 - k * 0.2) / 0.3))

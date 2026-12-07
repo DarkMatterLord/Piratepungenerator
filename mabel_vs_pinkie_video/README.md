@@ -1,13 +1,20 @@
 # Mabel Pines vs Pinkie Pie — rap battle music video
 
-A 7:17 lyric-synced, fully code-generated music video for the supplied song.
+A 7:17 lyric-synced, fully code-generated music video for the supplied song, in **two editions** that share the
+same shots, timing, backgrounds, effects and captions and differ only in how the characters are made:
 
-`Mabel_vs_Pinkie_Rap_Battle_720p.mp4` is a compact 720p copy of the finished video (the master render is 1080p).
+| Edition | Characters | Render with |
+| --- | --- | --- |
+| **Rig edition** (default) | Puppet rigs **drawn and animated in code** (`chars/*.py`): vector shapes generated in Python, rasterised once per body part, then posed frame by frame (bones, expressions, blinking, lip-sync from the word timings). The reference artwork was used for design reference only; no pixels from it are in this edition. | `./render_all.sh out` |
+| **Paper cutout edition** | The **supplied pictures themselves** (`cutouts/*.png`), each snipped into a jointed paper puppet by a hand-written description (`cuts/*.py`): limbs are cut out as separate pieces and pinned on with brass fasteners, heads / hair / tails bend, paper eyelids blink and change the expression, and the mouth is a swappable paper piece that is resized, bent into a frown (the teeth stay on top) or replaced by a lip line for lip-sync. | `STYLE=cutout ./render_all.sh out_cutout` |
 
-Every character on screen is a **puppet rig drawn and animated in code** (`chars/*.py`): vector shapes generated in
-Python, rasterised once per body part, then posed frame by frame (bones, expressions, blinking, lip-sync from the
-word timings). The reference artwork was used for design reference only — no pixels from it are in the video or
-in this folder.
+The cutout edition adds its own staging on top of the shared shots: characters are snipped out of a notebook page by
+scissors, lowered on threads, popped up on rods, hang on threads when they fly, shots change with a page turn, hits
+throw paper scraps, the Pinkie clones unfold like a chain of paper dolls, and everything gets a paper edge, a lifted
+shadow, stop-motion wobble and paper grain.
+
+Three characters (Maud Pie, Starlight Glimmer, Cheese Sandwich) had no supplied picture; their cutouts are printed
+from the code-drawn versions.
 
 ## Layout
 
@@ -15,12 +22,18 @@ in this folder.
 | --- | --- |
 | `chars/` | The cast: Mabel, Pinkie and 19 supporting rigs (`ponybase.py` / `ponyparts.py` are the shared pony kit) |
 | `rig.py`, `anim.py` | Rig system (parts, bones, variants, anchors) and procedural animation / lip-sync |
+| `cutouts/`, `cuts/` | Cutout edition: the supplied pictures and one puppet description per character (`cuts/AUTHORING.md` explains the format) |
+| `cut.py`, `cutanim.py`, `paper.py` | Cutout puppet engine (pieces, soft zones, eyelids, mouth swap), its acting, and the paper-craft look and effects |
+| `cuttool.py` | Authoring helper for cutout puppets: coordinate grids, mask overlays, pose / face test sheets |
 | `engine.py`, `kit.py`, `base.py` | Frame compositor, effects and text kit, shot helpers |
 | `r1.py` … `r4.py` | One function per lyric line: Round 1, Round 2, Round 3, Final Round + outro |
 | `shots.py`, `render.py`, `render_all.sh` | Timeline assembly and rendering |
 | `data/timing.json` | Word-level lyric timings; `data/audio_feat.json` beat / energy track |
 | `scenes/`, `props/` | Code-generated backgrounds (`make_scenes.py`) and prop art |
 | `emoji/`, `fonts/` | Emoji prop graphics and display fonts (see credits) |
+| `tools/` | One-off helpers: emoji import, and `prep_*.py`, which tidied the supplied pictures for the cutout edition (removed the stray line on Mabel's cheek, restored Twilight's lost outline, cleaned Bill's fringe); they read the original pictures from `../refs` |
+| `Mabel_vs_Pinkie_Rap_Battle_720p.mp4` | The rig edition, 720p |
+| `Mabel_vs_Pinkie_Rap_Battle_Cutout_720p.mp4` | The paper cutout edition, 720p |
 
 ## Rendering
 
@@ -31,6 +44,11 @@ Put the song at `../audio/song.mp3` (it is not stored in this folder), then:
 python3 render.py still 120.5 frame.png      # one frame
 python3 check.py                             # smoke-test every shot
 ./render_all.sh ../out/final 18 medium       # full video (RS=1.5 for 1080p)
+
+STYLE=cutout python3 render.py still 120.5 frame.png          # the same frame, cutout edition
+STYLE=cutout RS=1.5 ./render_all.sh ../out/cutout 18 medium   # full cutout edition at 1080p
+python3 cuttool.py sheet pinkie sheet.png                     # test sheet of one cutout puppet
+python3 cuttool.py rev pinkie rev.png                         # compact review: joints overlay + poses + faces
 ```
 
 ## Credits

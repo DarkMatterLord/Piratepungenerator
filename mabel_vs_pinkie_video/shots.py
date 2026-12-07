@@ -2,6 +2,7 @@
 import math
 from base import *
 import base
+import kit
 import r1, r2, r3, r4  # noqa: F401  (register shots)
 
 SH = sorted(SHOTS, key=lambda s: s.t0)
@@ -53,13 +54,20 @@ def frame_at(t):
             G.shake_frame(rr.uniform(-16, 16) * k, rr.uniform(-16, 16) * k)
             G.post['chroma'] = max(G.post.get('chroma', 0), 8 * k)
     if G.post.get('chroma', 0) > 0.5: G.chroma(G.post['chroma'])
+    if kit.CUTOUT:
+        for th, st in HITS:
+            if 0 <= t - th < 1.6:
+                confetti_burst(G, th, W / 2, H * 0.45, n=int(46 * st) + 14, seed=int(th * 10), speed=1000, life=1.6, colors=kit.PP.SCRAP,
+                               size=15, a0=-180, a1=180, vt=420)
     tr = o.get('tr', 'flash')
     if tr == 'flash' and G.u < 0.1: G.flash(0.22 * (1 - G.u / 0.1))
+    elif tr == 'white' and kit.CUTOUT: kit.PP.page_turn(G, G.u, seed=idx)
     elif tr == 'white' and G.u < 0.22: G.flash(0.85 * (1 - G.u / 0.22) ** 1.5)
     elif tr == 'black' and G.u < 0.3: G.dim(1 - G.u / 0.3)
     elif tr == 'pink' and G.u < 0.2: G.flash(0.7 * (1 - G.u / 0.2), '#ff7ad9')
     if 'flash' in G.post: G.flash(*G.post['flash'])
     if G.post.get('letterbox', 0) > 0: G.letterbox(G.post['letterbox'])
+    if kit.CUTOUT: kit.PP.grain(G.f, G.fi)
     cap = o.get('cap', 'bottom')
     if cap != 'none': captions(G, where=cap, tail=o.get('tail'))
     banners(G)

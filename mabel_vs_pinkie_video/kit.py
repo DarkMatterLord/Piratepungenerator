@@ -8,6 +8,16 @@ import engine as E
 import anim as AN
 from rig import get_rig, has_rig
 
+# STYLE=rig (default): characters are the code-drawn rigs.  STYLE=cutout: characters are the supplied pictures,
+# cut into jointed paper puppets (cut.py / cutanim.py / paper.py).
+STYLE = os.environ.get('STYLE', 'rig')
+CUTOUT = STYLE == 'cutout'
+_ONLY = set(filter(None, os.environ.get('CUTS', '').split(',')))      # debugging: only these names as cutouts
+if CUTOUT:
+    import cut as CUT
+    import cutanim as CA
+    import paper as PP
+
 # ------------------------------------------------------------------ palette
 MAB = dict(a='#ff4fa3', b='#3de0c8', c='#ffe14d', dark='#2a0f4a', deep='#150826')
 PNK = dict(a='#ff5fb0', b='#47c8ff', c='#fff06a', dark='#7a0f4e', deep='#3a0828')
@@ -492,6 +502,11 @@ def rig_sprite(R, P, S, hpx, outline=True, gray=0.0, dark=1.0, tint=None, sil=No
     return _qs(img, img.shape[0] / k, anchor), k, Ms
 
 
+def ent(rig, cut='cut'):
+    """entrance name for the current edition: the rigs keep theirs, the paper puppets get snipped out of a page"""
+    return cut if CUTOUT else rig
+
+
 def _placeholder(G, name, x, y, h, alpha, cam):
     G.rect(x - h * 0.22, y - h * 0.8, x + h * 0.22, y, '#888888', alpha=0.7 * alpha, cam=cam, r=20)
     G.txt(name, x, y - h * 0.4, size=h * 0.12, cam=cam, alpha=alpha)
@@ -507,6 +522,8 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
     if u < t0: return Act(None, None, x, y, h / 900.0, rot, 1, sx, sy)
     a = u - t0
     flip = face < 0
+    cutp = CUTOUT and CUT.has_cut(name) and (not _ONLY or name in _ONLY)
+    cutin = None
     ox = oy = 0.0; sc = 1.0; hop = 0.0
     bp = (G.beatf + ph); bfrac = bp - math.floor(bp); bint = int(math.floor(bp))
     if anim == 'rap':
@@ -533,9 +550,31 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
     elif anim == 'tremble':
         ox += math.sin(G.t * 55) * 3.5 * amp; rot += math.sin(G.t * 47) * 1.2 * amp
     al = alpha
-    if enter:
+    if enter and cutp and enter in ('pop', 'cut', 'left', 'right', 'drop', 'top'):
+        # paper arrives the way paper does
         k = ramp(a, 0, edur)
-        if enter == 'pop': sc *= ease_back(k)
+        if enter == 'pop':                                   # slapped down onto the page
+            sc *= lerp(1.5, 1.0, ease_out(k)); al *= clamp(k * 4)
+            rot += 9 * math.exp(-a * 8) * math.cos(a * 24)
+        elif enter == 'cut':                                 # snipped out of a notebook page
+            cutin = max(edur, 0.85)
+            k2 = clamp((a - cutin * 0.62) / (cutin * 0.38))
+            if 0 < k2 < 1: sc *= 1 + 0.14 * math.sin(math.pi * k2); rot += 5 * math.sin(math.pi * 2 * k2)
+        elif enter in ('left', 'right'):                     # pushed in, leaning, then swings upright
+            sg = 1 if enter == 'left' else -1
+            ox += lerp(-(x + h), 0, ease_out(k)) if enter == 'left' else lerp(W - x + h, 0, ease_out(k))
+            rot += sg * (-13 * (1 - ease_out(k)) + 7 * math.exp(-a * 5) * math.sin(a * 13))
+        else:                                                # lowered on a thread
+            kk = ease_out(clamp(a / edur))
+            oy += lerp(-(y + 60), 0, kk)
+            sw = 7 * math.exp(-a * 2.6) * math.sin(a * 8.5)
+            rot += sw; ox += sw * 2.2
+            ta = clamp(1 - (a - edur - 0.7) / 0.3)
+            if ta > 0:
+                G.line([(x + ox - sw * 6, -30), (x + ox, y + oy - h * sc * 0.93)], '#f3ecd8', w=2.6, alpha=0.9 * ta * alpha, cam=cam)
+    elif enter:
+        k = ramp(a, 0, edur)
+        if enter in ('pop', 'cut'): sc *= ease_back(k)
         elif enter == 'left': ox += lerp(-(x + h), 0, ease_out(k))
         elif enter == 'right': ox += lerp(W - x + h, 0, ease_out(k))
         elif enter == 'bottom': oy += lerp(H - y + h + 40, 0, ease_back(k, 1.2))
@@ -561,6 +600,15 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
             ox += ease_in(k) * 900 * face; oy -= ease_in(k) * 700; rot += k * 720
         if k >= 1: return Act(None, None, x, y, h / 900.0, rot, 1, sx, sy)
     if sc <= 0.001 or al <= 0.003: return Act(None, None, x, y, h / 900.0, rot, 1, sx, sy)
+    if cutp:
+        if enter == 'bottom' and not sil:
+            # popped up from below the stage on a wooden rod, which is then slipped away
+            sa = clamp(1 - (a - edur - 0.45) / 0.35)
+            if sa > 0:
+                G.line([(x + ox, y + oy - hop - h * sc * 0.3), (x + ox + 10, y + oy - hop + 700)], '#7a5230', w=max(5, h * 0.03), alpha=sa * al, cam=cam)
+                G.line([(x + ox - 2, y + oy - hop - h * sc * 0.3), (x + ox + 8, y + oy - hop + 700)], '#b98a52', w=max(2, h * 0.012), alpha=sa * al, cam=cam)
+        return _cut_actor(G, name, x, y, h, u, face, rot, al, anim, amp, outline, gray, dark, tint, sil, ph, cam, sx, sy,
+                          pose, emo, talk, look, show, bones, gest, ox, oy, hop, sc, a, cutin)
     if shadow and al > 0.5:
         k = clamp(1 - hop / 120)
         G.ellipse(x + ox, y + 4, h * 0.26 * sc * k * abs(sx), h * 0.045 * sc * k, '#000000', alpha=0.28, cam=cam)
@@ -579,8 +627,45 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
     return Act(R, Ms, x + ox, y + oy - hop, unit, rot, -1 if flip else 1, sx, sy)
 
 
+def _cut_actor(G, name, x, y, h, u, face, rot, al, anim, amp, outline, gray, dark, tint, sil, ph, cam, sx, sy,
+               pose, emo, talk, look, show, bones, gest, ox, oy, hop, sc, a, cutin):
+    """the cutout edition of actor(): the supplied picture as a jointed paper puppet"""
+    R = CUT.get_cut(name)
+    if talk is None: talk = name if name in ('mabel', 'pinkie') else False
+    T, S = CA.make(R, name, G.t, G.beatf, G.vox, anim, amp, ph, pose, emo, talk, look, show, bones, gest)
+    flip = (face * R.faces) < 0
+    fx = -1 if flip else 1
+    unit = h * sc / R.height
+    root = T.pop('root', None)
+    if root:
+        rot += root[0] * fx; ox += root[1] * unit * fx; oy += root[2] * unit; sx *= root[3]; sy *= root[4]
+    # hand-placed paper never lands twice in exactly the same spot
+    rb = rng(int(G.t * 8) * 131 + sum(map(ord, name)) * 7 + int(x))
+    rot += rb.uniform(-0.4, 0.4); ox += rb.uniform(-0.6, 0.6); oy += rb.uniform(-0.6, 0.6)
+    zoom = getattr(G, 'zoom', 1.0) if cam is True else 1.0
+    hpx = clamp(h * sc * RS * zoom * max(abs(sx), abs(sy)), 20.0, R.height * 1.15)
+    X, Y = x + ox, y + oy - hop
+    if anim == 'float' and abs(rot) < 35 and al > 0.6 and not sil and 'head_top' in R.anch:
+        # whatever flies in a paper theatre hangs on a thread
+        tx, ty = Act(R, T, X, Y, unit, rot, fx, sx, sy).pt('head_top')
+        G.line([(tx + (X - 640) * 0.06, -40), (tx, ty + 6 * unit)], '#f3ecd8', w=2.4, alpha=0.75 * al, cam=cam)
+    k1 = k2 = 1.0; cd = None
+    if cutin is not None and a < cutin:
+        k1, k2, cd = PP.draw_card(G, R, X, Y, unit, fx, a, cutin, cam, rot)
+    loose = k2 > 0                                           # still printed on the page until the scissors are done
+    spr, k = PP.paper_sprite(R, T, S, hpx, outline if loose else False, gray, dark, tint, sil, flip, shadow=loose)
+    if spr is not None:
+        G.spr(spr, X, Y, h=spr.lh * unit, rot=rot if loose else rot - 3, flip=flip, alpha=al, sx=sx, sy=sy, cam=cam)
+    if cd is not None: PP.draw_scissors(G, cd, X, Y, unit, fx, k1, k2, cam, rot)
+    return Act(R, T, X, Y, unit, rot, fx, sx, sy)
+
+
 def rig_pt(name, anchor, x, y, h, face=1, pose='rest'):
     """logical position of a rig anchor for a character standing at (x,y) in a static pose (no animation)"""
+    if CUTOUT and CUT.has_cut(name):
+        R = CUT.get_cut(name)
+        T, _ = CA.pose_of(R, pose); T.pop('root', None)
+        return Act(R, T, x, y, h / R.height, 0.0, -1 if face * R.faces < 0 else 1, 1.0, 1.0).pt(anchor)
     R = get_rig(name)
     P = {}
     AN.pmerge(P, R.poses.get(pose, {}) if isinstance(pose, str) else pose)

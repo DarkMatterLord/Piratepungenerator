@@ -1,5 +1,6 @@
 """Intro + Round 1 (Mabel) — lyric lines 0..29"""
 from base import *
+import kit
 
 HOOVES = ['hoofBL', 'hoofBR', 'hoofFL', 'hoofFR']
 
@@ -15,6 +16,10 @@ def intro_title(G):
     big(G, 'RAP BATTLE', 640, 380, 185, u, 0.8, grad=('#ffe14d', '#ff9f1c'), rot=-3, shake=10)
     glitter_burst(G, G.t0 + 0.8, 640, 380, n=170, a0=-180, a1=180, speed=900, vt=60)
     label(G, 'GRAVITY FALLS  vs  PONYVILLE', 640, 560, 40, u, 1.35, bg=MAB['a'], fg='#ffffff', tstroke=INK, tsw=0.08, rot=-2)
+    if kit.CUTOUT:
+        label(G, 'PAPER CUTOUT EDITION', 640, 652, 34, u, 1.6, bg='#fdf8ec', fg=INK, font='anton', rot=1.5)
+        for k, (ch, ex, ey, er) in enumerate((('✂', 330, 655, -25), ('🖍', 950, 655, 20), ('📎', 150, 120, -15), ('📌', 1130, 110, 12))):
+            if u > 1.7 + k * 0.08: G.em(ch, ex, ey + 8 * math.sin(G.t * 5 + k), size=70 * ease_back(ramp(u, 1.7 + k * 0.08, 0.2)), rot=er, cam=False)
 
 
 @shot(2.38, 4.30, cap='none', tr='white')
@@ -23,7 +28,7 @@ def intro_mabel(G):
     cam(G, 1.15, 1.02, cx=620)
     bgM(G, 1)
     speedlines(G, 480, 380, alpha=0.22)
-    actor(G, 'mabel', 400, 700, 600, u, face=1, enter='left', anim='bounce', amp=0.7, pose='open', emo='happy')
+    actor(G, 'mabel', 400, 700, 600, u, face=1, enter=ent('left'), edur=ent(0.32, 0.9), anim='bounce', amp=0.7, pose='open', emo='happy')
     big(G, 'MABEL', 930, 240, 165, u, 0.12, fill=MAB['c'], rot=-5)
     big(G, 'PINES', 950, 400, 165, u, 0.32, fill=MAB['a'], rot=-3)
     label(G, 'GRAVITY FALLS, OREGON', 940, 535, 34, u, 0.6, bg=MAB['b'], fg=INK, font='anton')
@@ -36,7 +41,7 @@ def intro_pinkie(G):
     cam(G, 1.15, 1.02, cx=660)
     bgP(G, 1)
     speedlines(G, 800, 380, alpha=0.22)
-    actor(G, 'pinkie', 880, 690, 560, u, face=-1, enter='right', anim='rap', amp=0.7, pose='rear', emo='happy', gest=False)
+    actor(G, 'pinkie', 880, 690, 560, u, face=-1, enter=ent('right'), edur=ent(0.32, 0.9), anim='rap', amp=0.7, pose='rear', emo='happy', gest=False)
     big(G, 'PINKIE', 350, 240, 165, u, 0.12, fill=PNK['c'], stroke=PNK['dark'], rot=5)
     big(G, 'PIE', 330, 400, 175, u, 0.32, fill='#ffffff', stroke=PNK['dark'], stroke2=PNK['a'], rot=3)
     label(G, 'PONYVILLE, EQUESTRIA', 340, 535, 34, u, 0.6, bg=PNK['c'], fg=INK, font='anton', rot=3)
@@ -307,7 +312,7 @@ def l11(G):
     G.image('gf_night')
     fireflies(G, 14, 9, '#9ff6ff')
     G.glow(1080, 250, 240, '#ffe14d', 0.5 * pop(u, tw - 0.15))
-    actor(G, 'bill', 1080, 360, 260, u, enter='pop', t0=tw - 0.15, anim='float', shadow=False)
+    actor(G, 'bill', 1080, 360, 260, u, enter=ent('pop'), t0=tw - 0.15, anim='float', shadow=False)
     actor(G, 'gnome', 180, 620, 240, u, enter='bottom', t0=tw - 0.3, anim='bounce', amp=0.6)
     for k, (ch, x, y, s) in enumerate((('👻', 330, 210, 120), ('👽', 880, 150, 100), ('🦖', 1010, 600, 190), ('🧟', 400, 560, 150), ('🦇', 620, 110, 90), ('🛸', 180, 150, 110))):
         G.em(ch, x + math.sin(G.t * 2 + k) * 14, y + math.cos(G.t * 2.6 + k) * 10, s * pop(u, tw + k * 0.09), rot=math.sin(G.t * 3 + k) * 10, outline=True)
@@ -323,7 +328,7 @@ def l12(G):
     def left(G):
         cam(G, 1.0, 1.08, cx=600)
         G.rays(*PRAY[2], rot=G.t * 0.02, cx=320, cy=380, dark=175)
-        actor(G, 'gummy', 330, 600, 330, u, face=1, anim='idle', enter='pop')
+        actor(G, 'gummy', 330, 600, 330, u, face=1, anim='idle', enter=ent('pop'))
         label(G, 'TEETH: 0', 330, 150, 52, u, tt, bg='#ffffff')
         G.em('🦷', 540, 300, 100 * pop(u, tt + 0.1), cam=True)
         cross(G, 540, 300, 56, u=u, t0=tt + 0.25)
@@ -334,7 +339,7 @@ def l12(G):
             G.fill('#1a0b2e'); G.txt('?', 980, 330, 260, font='lucky', fill='#3b2a6c', stroke=None, sw=0)
         else:
             G.rays(*MRAY[1], rot=-G.t * 0.03, cx=960, cy=380)
-            actor(G, 'waddles', 970, 610, 360, u, face=-1, enter='pop', t0=tm, anim='bounce', amp=0.7)
+            actor(G, 'waddles', 970, 610, 360, u, face=-1, enter=ent('pop'), t0=tm, anim='bounce', amp=0.7)
             hearts_float(G, 970, 330)
             label(G, 'CUTEST HAM IN TOWN', 970, 130, 44, u, tc, bg=MAB['c'], rot=3)
             G.em('🎀', 1130, 250, 90 * pop(u, tc + 0.15), rot=14, cam=True)
@@ -426,6 +431,13 @@ def l17(G):
         d = 1 if row % 2 == 0 else -1
         for i in range(n):
             x = ((i / n) * (W + 500) + u * sp * d) % (W + 500) - 250
+            if kit.CUTOUT:
+                # a chain of paper dolls: folded up in the middle, pulled open, then every copy twirls on its stick
+                x = 640 + (x - 640) * ease_out(clamp(u / 0.8))
+                tw = math.cos(clamp((u - 0.9 - i * 0.11 - row * 0.3) % 2.6 / 0.5) * math.pi * 2) if u > 0.9 else 1.0
+                actor(G, 'pinkie', x, y, h, u, face=d, anim='bounce', ph=i * 0.37 + row * 0.2, shadow=False, amp=0.8, sx=tw if abs(tw) > 0.06 else 0.06,
+                      emo='joy' if i % 2 else 'happy', talk=False)
+                continue
             actor(G, 'pinkie', x, y, h, u, face=d, anim='bounce', ph=i * 0.37 + row * 0.2, shadow=False, amp=0.8, outline=(row == 2), emo='joy' if i % 2 else 'happy', talk=False)
     confetti_rain(G, 60, 5, t0=G.t0 - 3)
     for k, (x, y) in enumerate(((240, 150), (1040, 130), (700, 90))):

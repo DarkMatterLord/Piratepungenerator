@@ -1,0 +1,800 @@
+"""Cutout puppets: one supplied picture per character, animated as a paper puppet.
+
+A Cut is a single RGBA picture plus a hand-written description of it:
+  * parts  - generous zones (polygon + pivot) that are bent / turned / stretched with a smooth puppet warp
+  * eyes   - the eye openings; paper eyelids are laid over them, pupils are nudged, blinks cover them
+  * mouth  - the drawn mouth is stretched open / shut for lip-sync and can be bent into a frown
+  * anchors- named points that follow the warp (so props can be attached)
+All coordinates are pixels of the picture.  Rotation is in degrees, positive = clockwise on screen.
+"""
+import os, math
+import numpy as np, cv2
+from engine import ROOT, C, clamp
+
+CUTDIR = os.path.join(ROOT, 'cutouts')
+WS = 0.25      # weight maps are stored at this scale
+GRID = 6       # output pixels per warp-grid cell
+PAPER = '#fffdf4'
+
+
+def _sm(z):
+    z = np.clip(z, 0.0, 1.0)
+    return z * z * (3 - 2 * z)
+
+
+def _fall(z, a=1.0, b=1.45):
+    """1 for z<=a, smoothly down to 0 at z>=b"""
+    return 1.0 - _sm((z - a) / (b - a))
+
+
+def _sym(a, r, e, R):
+    """inverse of 'scale the band |a|<=r by e, squeezing/stretching what lies between r and R' (piecewise linear)"""
+    e = np.clip(e, 0.03, 0.94 * R / r)
+    s = np.sign(a); m = np.abs(a)
+    inner = m / e
+    outer = r + (m - e * r) * (R - r) / (R - e * r)
+    return s * np.where(m <= e * r, inner, np.where(m <= R, outer, m))
+
+
+def ell(cx, cy, rx, ry, rot=0.0, n=10):
+    """n points on an ellipse (rot in degrees, clockwise on screen)"""
+    a = math.radians(rot); c, s = math.cos(a), math.sin(a)
+    return [(cx + rx * math.cos(2 * math.pi * i / n) * c - ry * math.sin(2 * math.pi * i / n) * s,
+             cy + rx * math.cos(2 * math.pi * i / n) * s + ry * math.sin(2 * math.pi * i / n) * c) for i in range(n)]
+
+
+def spline(pts, n=5):
+    """closed Catmull-Rom through pts"""
+    P = np.array(pts, np.float64); N = len(P); out = []
+    for i in range(N):
+        p0, p1, p2, p3 = P[(i - 1) % N], P[i], P[(i + 1) % N], P[(i + 2) % N]
+        for j in range(n):
+            t = j / n
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    return np.array(out)
+
+
+class Part:
+    """smooth zone of the base picture (or of a piece) - bends / turns with a soft edge"""
+    is_piece = False
+
+    def __init__(s, name, poly, pivot, parent, feather, ramp, tip, piece):
+        s.name, s.poly, s.pivot, s.parent, s.feather, s.ramp, s.tip, s.piece = name, poly, pivot, parent, feather, ramp, tip, piece
+        s.w = None; s.up = 1.0; s.fwd = 1.0
+
+
+class Piece:
+    """a limb cut out of the picture as its own piece of paper; it turns rigidly about its joint, over or under the rest"""
+    is_piece = True
+
+    def __init__(s, name, poly, pivot, seeds, tol, grow, jr, z, extend, tip, feather, under, jb):
+        s.name, s.poly, s.pivot, s.seeds, s.tol, s.grow, s.jr, s.z, s.extend, s.tip, s.feather, s.under, s.jb = \
+            name, poly, pivot, seeds, tol, grow, jr, z, extend, tip, feather, under, jb
+        s.up = 1.0; s.fwd = 1.0; s.parent = None
+
+
+def _signs(p):
+    vx, vy = p.tip[0] - p.pivot[0], p.tip[1] - p.pivot[1]
+    p.up = -1.0 if vx > 0 else 1.0          # rotation sign that lifts the tip
+    p.fwd = -1.0 if vy > 0 else 1.0         # rotation sign that swings the tip to the right
+
+
+class Cut:
+    is_cut = True
+
+    def __init__(self, name, ground, faces=1, kind='human', height=None, pad=0.2, img=None):
+        """ground=(x,y) feet point; faces=+1 if the picture looks to the right, -1 if it looks left;
+        height = how many picture pixels count as the character's nominal standing height."""
+        self.name = name; self.kind = kind; self.faces = 1 if faces >= 0 else -1
+        self.file = os.path.join(CUTDIR, (img or name) + '.png')
+        self.ground = ground
+        self.height = height
+        self.padf = pad
+        self.parts = {}; self.order = []
+        self.eyes = []; self.mouth = None
+        self.anch = {}; self.poses = {}; self.emo = {}; self.meta = {}
+        self.default = {}; self.mouths = {}
+        self._built = False
+
+    # ------------------------------------------------------------ description
+    def part(self, name, poly, pivot, parent=None, feather=14, ramp=None, tip=None, piece=None):
+        """A soft zone that bends / turns smoothly (head, hair, tail, ear, wing ...).  poly: polygon that crosses
+        the joint and then loops GENEROUSLY around the thing through empty space.  pivot: the joint.  feather: softness
+        (px) of the zone edge.  ramp=((x0,y0),(x1,y1)): weight grows 0->1 along that axis (bends like hair / a tail).
+        tip: the far end (default: zone centre).  piece: name of the piece this zone lives in (default: the base)."""
+        p = Part(name, [tuple(q) for q in poly], tuple(pivot), parent, feather, ramp, tip, piece)
+        self.parts[name] = p; self.order.append(p)
+        return p
+
+    def piece(self, name, poly, pivot, seeds=None, tol=26, grow=None, jr=0, z=1, extend=0, tip=None, feather=1.3, under=None, jb=None):
+        """A limb cut out as its own piece (arm, leg ...) that turns rigidly about pivot.
+        poly: zone that crosses the joint and loops generously around the limb.  seeds: points on the limb's flat
+        colours - the piece is everything inside poly that is colour-connected to a seed (so it hugs the limb's
+        outline even where it lies over hair / body); without seeds the piece is simply everything inside poly.
+        grow: px to add so the limb's own outline is included (default: about 0.9% of the height).  jr: radius of a round joint patch at the pivot (only
+        if the pivot sits on flat colour shared with the body).  z>0: in front of the rest, z<0: behind it.
+        extend: for z<0 pieces, px to grow the piece underneath the body so no gap opens when it turns.
+        under: what shows where the piece used to lie once it moves away (z>0 pieces).  Default: painted in
+        automatically from the surroundings.  'clear': nothing (for a limb that only sticks out into empty space).  Or a list of (colour, poly) - colour is a point (x,y) to sample or
+        '#rrggbb', poly limits where it applies (None = everywhere under the piece); later entries win.
+        jb: radius of a fixed round patch of body colour left under the joint (default 1.7*jr) so no gap opens."""
+        p = Piece(name, [tuple(q) for q in poly], tuple(pivot), seeds, tol, grow, jr, z, extend, tip, feather, under,
+                  jb if jb is not None else jr * 1.7)
+        self.parts[name] = p; self.order.append(p)
+        return p
+
+    def eye(self, poly, pupil=None, skin=None, line=None, lw=None, inner=None, angle=0.0, pr=None, cover=None):
+        """poly: the eye opening just INSIDE its outline (6-12 points, smoothed).  pupil=(x,y,r).  skin: a point of
+        bare skin to take the eyelid colour from, or '#rrggbb'.  line: lid-line colour (default: the darkest
+        colour around the eye).  inner: +1 if the nose is to the right of this eye, -1 if to the left.
+        cover: when the eye shuts, how many px beyond the opening the skin-coloured lid also hides (0 keeps the
+        eye's outline visible, e.g. round outlined cartoon eyes; ponies need about the thickness of the upper lash
+        line; default: 0, or 16% of the eye height for kind='pony')."""
+        self.eyes.append(dict(poly=[tuple(q) for q in poly], pupil=pupil, skin=skin, line=line, lw=lw, inner=inner,
+                              angle=angle, pr=pr, cover=cover))
+
+    def set_mouth(self, c, rx, ry, angle=0.0, art='open', hinge=-1.0, flip=True, mood='smile', tol=30, pad=1.2, skin=None,
+                  line=None, sag=0.3, mmin=0.0, erase=None, **_old):
+        """The mouth is a swappable paper piece: the drawn mouth is lifted off the face (the skin under it is
+        painted in), then stuck back on at whatever size the syllable needs, bent the other way for a frown (teeth
+        stay on top), or replaced by a drawn lip line when shut.
+        c: centre of the drawn mouth, rx/ry: its half width / half height, angle: its tilt (deg, clockwise).
+        art: 'open' if the mouth is drawn open, 'line' if it is a closed line.  mood: 'smile' | 'frown' | 'flat'
+        (what the drawn mouth expresses).  flip: whether it may be bent into the opposite mood (smile<->frown): the
+        shape is bent so its curve reverses, the contents are NOT mirrored (upper teeth stay on top).
+        hinge: which line of the mouth stays put when it opens and shuts (-1 = its top edge, 0 = its middle).
+        tol: how different from the skin colour a pixel must be to count as mouth.  pad: the search ellipse is
+        this much bigger than rx/ry.  skin: a point of bare skin (default: found around the mouth).
+        sag: depth of the shut-lip curve in units of rx.  mmin: never shut further than this (0..1).
+        erase: [(x, y, r), ...] extra spots to paint over with skin on the face (stray ends of the mouth line)."""
+        self.mouth = dict(c=tuple(c), rx=float(rx), ry=float(ry), angle=angle, art=art, hinge=hinge, flip=flip, mood=mood,
+                          tol=tol, pad=pad, skin=skin, line=line, sag=sag, mmin=mmin, erase=erase or [])
+
+    def anchor(self, name, x, y, on=None):
+        """a named point that follows the puppet; on = name of the piece it sits on (default: the base)"""
+        self.anch[name] = (on, float(x), float(y))
+
+    def pose(self, name, **parts):
+        """named pose: part=(rot, dx, dy, sx, sy) ... plus root=(rot, dx, dy, sx, sy) for the whole figure"""
+        self.poses[name] = parts
+
+    def variants(self, grp):
+        return []
+
+    # ------------------------------------------------------------ build
+    def build(self):
+        if self._built: return self
+        im = cv2.imread(self.file, cv2.IMREAD_UNCHANGED)
+        assert im is not None and im.shape[2] == 4, 'cutout picture missing: ' + self.file
+        ih, iw = im.shape[:2]
+        if self.height is None: self.height = float(self.ground[1] - np.flatnonzero(im[..., 3].max(axis=1) > 40)[0])
+        pad = int(round(max(ih, iw) * self.padf / 8.0)) * 8
+        self.ox = self.oy = pad
+        self.gx, self.gy = self.ground[0] + pad, self.ground[1] + pad        # canvas coords (like the rigs)
+        can = cv2.copyMakeBorder(im, pad, pad + (-ih) % 8, pad, pad + (-iw) % 8, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+        self.ch, self.cw = can.shape[:2]
+        a = can[..., 3]
+        self.straight = can
+        bgr = np.ascontiguousarray(can[..., :3])
+        opaque = (a > 24).astype(np.uint8)
+        # ---- pieces: tight masks
+        self.pieces = [p for p in self.order if p.is_piece]
+        hole = np.zeros(a.shape, np.uint8); cutaway = np.zeros(a.shape, np.float32)
+        def tight(p):
+                zone = np.zeros(a.shape, np.uint8)
+                cv2.fillPoly(zone, [(np.array(p.poly, np.float64) + pad).astype(np.int32)], 1)
+                if p.seeds:
+                    m = np.zeros(a.shape, np.uint8)
+                    src = bgr.copy(); src[opaque == 0] = (255, 0, 255)
+                    for sd in p.seeds:
+                        tol = sd[2] if len(sd) > 2 else p.tol
+                        ff = np.zeros((a.shape[0] + 2, a.shape[1] + 2), np.uint8)
+                        cv2.floodFill(src, ff, (int(sd[0]) + pad, int(sd[1]) + pad), 0, (tol,) * 3, (tol,) * 3,
+                                      4 | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY | (1 << 8))
+                        m |= ff[1:-1, 1:-1]
+                    m &= zone
+                    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+                    core = m.copy()
+                    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                    m[:] = 0; cv2.drawContours(m, [c for c in cs if cv2.contourArea(c) > 30], -1, 1, -1)
+                    g = p.grow if p.grow is not None else max(5, int(round(self.height * 0.009)))
+                    if g:
+                        ke = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1))
+                        m = cv2.dilate(m, ke); core = cv2.dilate(core, ke)
+                    m &= zone
+                    p.m_own = core & m & opaque
+                else:
+                    m = zone.copy(); p.m_own = m & opaque
+                m &= opaque
+                return m
+        for p in self.pieces: p.m_t = tight(p)
+        for p in self.pieces:
+            m = p.m_t
+            mf = cv2.GaussianBlur(m.astype(np.float32), (0, 0), p.feather)
+            if p.jr:
+                d = np.zeros(a.shape, np.float32)
+                cv2.circle(d, (int(round(p.pivot[0] + pad)), int(round(p.pivot[1] + pad))), int(p.jr), 1.0, -1, cv2.LINE_AA)
+                mf = np.maximum(mf, cv2.GaussianBlur(d, (0, 0), max(1.5, p.jr * 0.12)) * opaque)
+            p.mask = mf
+            ys, xs = np.nonzero(mf > 0.004)
+            assert len(ys), 'piece %s of %s is empty - check poly / seeds' % (p.name, self.name)
+            if p.tip is None:
+                yy, xx = np.nonzero(mf > 0.5)
+                d2 = (xx - pad - p.pivot[0]) ** 2 + (yy - pad - p.pivot[1]) ** 2
+                far = d2 >= np.percentile(d2, 70)
+                p.tip = (float(xx[far].mean() - pad), float(yy[far].mean() - pad))
+            _signs(p)
+            img = can.astype(np.float32)
+            # a piece that sits BEHIND the body: whatever lies in front of it (another piece, a leg, the body) and got
+            # caught inside its outline is painted over in the piece's own main colour
+            col = None
+            if p.z < 0:
+                fg = m & (1 - p.m_own)
+                for q in self.pieces:
+                    if q is not p and q.z > p.z: fg |= cv2.dilate(q.m_t, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) & m
+                own = p.m_own & (1 - fg)
+                if own.any():
+                    px = bgr[own > 0].astype(np.int32)
+                    qz = px // 10; key = qz[:, 0] * 10000 + qz[:, 1] * 100 + qz[:, 2]
+                    vals, cnt = np.unique(key, return_counts=True)
+                    col = np.median(px[key == vals[cnt.argmax()]], axis=0).astype(np.float32)
+                    if fg.any():
+                        ff = cv2.GaussianBlur(fg.astype(np.float32), (0, 0), 2.0)[..., None]
+                        img[..., :3] = img[..., :3] * (1 - ff) + col[None, None] * ff
+            al = img[..., 3] * mf
+            if p.z < 0 and p.extend and col is not None:
+                # a plain tab at the root of the piece, so it can swing without a gap opening at the body
+                ext = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * p.extend + 1, 2 * p.extend + 1))) & opaque & (1 - m)
+                near = np.zeros(a.shape, np.uint8)
+                cv2.circle(near, (int(round(p.pivot[0] + pad)), int(round(p.pivot[1] + pad))), int(max(4.5 * p.extend, 0.11 * self.height)), 1, -1)
+                ext &= near
+                grown = cv2.GaussianBlur(np.maximum(m, ext).astype(np.float32), (0, 0), 1.5)
+                img[..., :3] = np.where(ext[..., None] > 0, col[None, None], img[..., :3])
+                al = np.maximum(al, 255.0 * grown * (ext > 0))
+                ys, xs = np.nonzero(al > 1)
+            pm = np.dstack([img[..., :3] * (al[..., None] / 255.0), al])
+            x0 = max(0, (xs.min() - 6) // 8 * 8); y0 = max(0, (ys.min() - 6) // 8 * 8)
+            x1 = min(self.cw, ((xs.max() + 7) // 8 + 1) * 8); y1 = min(self.ch, ((ys.max() + 7) // 8 + 1) * 8)
+            p.box = (x0, y0, x1, y1)
+            p.mips = self._mips(np.clip(pm[y0:y1, x0:x1] + 0.5, 0, 255).astype(np.uint8))
+            if p.z > 0 and p.under != 'clear': hole = np.maximum(hole, (mf > 0.02).astype(np.uint8))
+            else:
+                ca = cv2.GaussianBlur(cv2.dilate(m, np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1.2)
+                if p.z > 0:
+                    # along the cut line (where the piece joins the body, not its free edge) the body keeps running a
+                    # few px under the piece, so no seam shows; thin leftovers of the limb's own outline do not count
+                    E_ = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+                    rest = cv2.erode(opaque & (1 - cv2.dilate(m, np.ones((7, 7), np.uint8))), E_(4))
+                    keep = cv2.dilate(rest, E_(12)) & opaque
+                    ca = ca * (1 - cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.0))
+                cutaway = np.maximum(cutaway, ca)
+            p.m8 = (mf > 0.02).astype(np.uint8)
+        # ---- base: the picture with the front pieces lifted off (what was under them is painted in)
+        base = can.copy()
+        if hole.any():
+            hm = cv2.dilate(hole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) * 255
+            base[..., :3] = cv2.inpaint(bgr, hm, 5, cv2.INPAINT_TELEA)
+            ia = cv2.inpaint(a, hm, 5, cv2.INPAINT_TELEA)
+            ia = np.where(hm > 0, np.clip((ia.astype(np.float32) - 96) * 4, 0, 255), ia).astype(np.uint8)
+            base[..., 3] = ia
+            k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+            for p in self.pieces:
+                if p.z <= 0 or p.under == 'clear': continue
+                ph = cv2.dilate(p.m8, k5)
+                for col, poly in (p.under or []):
+                    if isinstance(col, str): c3 = np.array(C(col), np.float32)
+                    else: c3 = np.median(bgr[int(col[1]) + pad - 2:int(col[1]) + pad + 3, int(col[0]) + pad - 2:int(col[0]) + pad + 3].reshape(-1, 3), axis=0)
+                    zone = ph.copy()
+                    if poly is not None:
+                        zz = np.zeros(a.shape, np.uint8); cv2.fillPoly(zz, [(np.array(poly, np.float64) + pad).astype(np.int32)], 1); zone &= zz
+                    zf = cv2.GaussianBlur(zone.astype(np.float32), (0, 0), 2.5)[..., None] * ph[..., None]
+                    base[..., :3] = (base[..., :3] * (1 - zf) + c3[None, None] * zf).astype(np.uint8)
+                if p.jb:
+                    d = np.zeros(a.shape, np.float32)
+                    cv2.circle(d, (int(round(p.pivot[0] + pad)), int(round(p.pivot[1] + pad))), int(p.jb), 1.0, -1, cv2.LINE_AA)
+                    d = cv2.GaussianBlur(d, (0, 0), 1.5) * ph
+                    base[..., 3] = np.maximum(base[..., 3], (d * 255).astype(np.uint8))
+        if cutaway.any():
+            base[..., 3] = (base[..., 3].astype(np.float32) * (1 - cutaway)).astype(np.uint8)
+        for p in self.pieces:
+            if p.z > 0 and p.under == 'clear' and p.jb:
+                d = np.zeros(a.shape, np.float32)
+                cv2.circle(d, (int(round(p.pivot[0] + pad)), int(round(p.pivot[1] + pad))), int(p.jb), 1.0, -1, cv2.LINE_AA)
+                d = cv2.GaussianBlur(d, (0, 0), 1.5)
+                base[..., 3] = np.maximum(base[..., 3], (d * a).astype(np.uint8))
+        if self.pieces:
+            # crumbs left behind where a limb was lifted off
+            n, lab, st, _ = cv2.connectedComponentsWithStats((base[..., 3] > 40).astype(np.uint8), 8)
+            if n > 2:
+                big = st[1:, cv2.CC_STAT_AREA].max()
+                for i in range(1, n):
+                    if st[i, cv2.CC_STAT_AREA] < big * 0.02: base[..., 3][lab == i] = 0
+        ba = base[..., 3]
+        pm = base.copy(); pm[..., :3] = (base[..., :3].astype(np.float32) * (ba[..., None] / 255.0) + 0.5).astype(np.uint8)
+        self.base = self._mips(pm)
+        if self.mouth is not None: self._mouth_build(base, pad)
+        self.pieces.sort(key=lambda p: p.z)
+        # ---- soft zones
+        wh, ww = int(math.ceil(self.ch * WS)), int(math.ceil(self.cw * WS))
+        ys, xs = np.mgrid[0:wh, 0:ww].astype(np.float32)
+        cx = (xs + 0.5) / WS - pad; cy = (ys + 0.5) / WS - pad      # picture coords of weight texels
+        asm = cv2.resize(a, (ww, wh), interpolation=cv2.INTER_AREA)
+        for p in self.order:
+            if p.is_piece: continue
+            m = np.zeros((wh, ww), np.uint8)
+            q = ((np.array(p.poly, np.float64) + pad) * WS * 16).astype(np.int32)
+            cv2.fillPoly(m, [q], 255, lineType=cv2.LINE_AA, shift=4)
+            w = m.astype(np.float32) / 255.0
+            if p.feather > 0.5: w = cv2.GaussianBlur(w, (0, 0), p.feather * WS)
+            if p.ramp:
+                (x0, y0), (x1, y1) = p.ramp
+                L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2
+                w = w * _sm(((cx - x0) * (x1 - x0) + (cy - y0) * (y1 - y0)) / L2)
+            p.w = np.ascontiguousarray(w)
+            if p.tip is None:
+                vis = (asm > 60) & (w > 0.6)
+                p.tip = (float(cx[vis].mean()), float(cy[vis].mean())) if vis.any() else p.pivot
+            _signs(p)
+        def dep(n):
+            q = self.parts[n]
+            return 0 if q.parent is None else 1 + dep(q.parent)
+        soft = [p for p in self.order if not p.is_piece]
+        self.leaf_first = sorted(soft, key=lambda p: -dep(p.name))
+        # ---- eyes
+        for i, e in enumerate(self.eyes):
+            P = spline(e['poly'], 5); e['P'] = P
+            c = P.mean(axis=0); e['c'] = c
+            an = math.radians(e['angle']); ca, sa = math.cos(an), math.sin(an)
+            U = (P[:, 0] - c[0]) * ca + (P[:, 1] - c[1]) * sa; V = -(P[:, 0] - c[0]) * sa + (P[:, 1] - c[1]) * ca
+            e['rx'] = float((U.max() - U.min()) / 2); e['ry'] = float((V.max() - V.min()) / 2)
+            e['uc'] = float((U.max() + U.min()) / 2); e['vc'] = float((V.max() + V.min()) / 2)
+            if e['cover'] is None: e['cover'] = 0.32 * e['ry'] if self.kind == 'pony' else 0.0
+            if e['inner'] is None:
+                if len(self.eyes) == 2:
+                    o = np.array(self.eyes[1 - i]['poly']).mean(axis=0)
+                    e['inner'] = 1 if o[0] > c[0] else -1
+                else: e['inner'] = self.faces
+            sk = e['skin']
+            if isinstance(sk, str): e['skinc'] = np.array(C(sk), np.float32)
+            else:
+                if sk is None: sk = (c[0], c[1] - e['ry'] * 1.6)
+                x, y = int(sk[0]) + pad, int(sk[1]) + pad
+                e['skinc'] = np.median(can[y - 2:y + 3, x - 2:x + 3, :3].reshape(-1, 3), axis=0).astype(np.float32)
+            if e['line'] is None:
+                x0, x1 = int(c[0] - e['rx'] * 1.3) + pad, int(c[0] + e['rx'] * 1.3) + pad
+                y0, y1 = int(c[1] - e['ry'] * 1.3) + pad, int(c[1] + e['ry'] * 1.3) + pad
+                px = can[y0:y1, x0:x1].reshape(-1, 4); px = px[px[:, 3] > 200][:, :3].astype(np.float32)
+                lum = px.sum(axis=1)
+                e['linec'] = np.median(px[lum <= np.percentile(lum, 4)], axis=0)
+            else: e['linec'] = np.array(C(e['line']), np.float32)
+            if e['lw'] is None: e['lw'] = max(2.5, self.height * 0.0052)
+        self._built = True
+        return self
+
+    def _mips(self, img):
+        out = [np.ascontiguousarray(img)]
+        for _ in range(3):
+            m = out[-1]
+            out.append(cv2.resize(m, (max(1, m.shape[1] // 2), max(1, m.shape[0] // 2)), interpolation=cv2.INTER_AREA))
+        return out
+
+    # ------------------------------------------------------------ warp
+    @staticmethod
+    def _entry(wspec, pivot, v):
+        r, dx, dy, sx, sy = v
+        a = math.radians(r)
+        return (wspec, pivot, math.cos(a), math.sin(a), dx, dy, sx, sy, a)
+
+    @staticmethod
+    def _idle(v):
+        r, dx, dy, sx, sy = v
+        return abs(r) < 0.02 and abs(dx) < 0.05 and abs(dy) < 0.05 and abs(sx - 1) < 0.001 and abs(sy - 1) < 0.001
+
+    def _active(self, T, piece=None):
+        out = []
+        for p in self.leaf_first:
+            if p.piece != piece: continue
+            v = T.get(p.name)
+            if v is None or self._idle(v): continue
+            out.append(self._entry(p, p.pivot, v))
+        return out
+
+    def _chain(self, p, T, base_act):
+        """everything that moves piece p: its own soft zones, its own turn, then the base it is pinned to"""
+        act = self._active(T, p.name)
+        v = T.get(p.name)
+        if v is not None and not self._idle(v): act.append(self._entry(None, p.pivot, v))
+        if base_act:
+            fx, fy, ang = self._forward(np.array([[p.pivot[0]]], np.float32), np.array([[p.pivot[1]]], np.float32), base_act)
+            dx, dy, an = float(fx[0, 0]) - p.pivot[0], float(fy[0, 0]) - p.pivot[1], float(ang[0, 0])
+            if abs(dx) + abs(dy) > 0.05 or abs(an) > 0.0005:
+                act.append((None, p.pivot, math.cos(an), math.sin(an), dx, dy, 1.0, 1.0, an))
+        return act
+
+    def _w(self, p, x, y):
+        if p is None: return 1.0
+        return cv2.remap(p.w, np.asarray((x + self.ox) * WS - 0.5, np.float32), np.asarray((y + self.oy) * WS - 0.5, np.float32),
+                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+
+    def _forward(self, x, y, act):
+        """picture coords -> posed coords (arrays).  Also the blended rotation (radians)."""
+        px, py = x, y; ang = np.zeros_like(x)
+        for (p, pv, c, s, dx, dy, sx, sy, a) in act:
+            w = self._w(p, x, y)
+            ux = (px - pv[0]) * sx; uy = (py - pv[1]) * sy
+            tx = pv[0] + ux * c - uy * s + dx; ty = pv[1] + ux * s + uy * c + dy
+            px = px + w * (tx - px); py = py + w * (ty - py); ang = ang + w * a
+        return px, py, ang
+
+    def _inverse(self, X, Y, act):
+        """posed coords -> picture coords"""
+        x, y = X.copy(), Y.copy()
+        for (p, pv, c, s, dx, dy, sx, sy, a) in reversed(act):          # first guess: undo root-most first
+            w = self._w(p, x, y)
+            ux = x - dx - pv[0]; uy = y - dy - pv[1]
+            ix = pv[0] + (ux * c + uy * s) / sx; iy = pv[1] + (-ux * s + uy * c) / sy
+            x = x + w * (ix - x); y = y + w * (iy - y)
+        if all(e[0] is None for e in act): return x, y                  # purely rigid: exact already
+        for _ in range(4):
+            fx, fy, ang = self._forward(x, y, act)
+            ex = X - fx; ey = Y - fy
+            c = np.cos(ang); s = np.sin(ang)
+            x = x + (ex * c + ey * s) * 0.9; y = y + (-ex * s + ey * c) * 0.9
+        return x, y
+
+    def forward_pt(self, x, y, T, on=None):
+        base_act = self._active(T)
+        act = base_act if on is None else self._chain(self.parts[on], T, base_act)
+        if not act: return x, y
+        fx, fy, _ = self._forward(np.array([[float(x)]], np.float32), np.array([[float(y)]], np.float32), act)
+        return float(fx[0, 0]), float(fy[0, 0])
+
+    def anchor_pt(self, name, T):
+        on, x, y = self.anch[name]
+        fx, fy = self.forward_pt(x, y, T or {}, on)
+        return fx + self.ox, fy + self.oy            # canvas coords, like Rig.anchor_pt
+
+    # ------------------------------------------------------------ face
+    def _roi(self, m, cx, cy, hw, hh, shape):
+        x0 = max(0, int(math.floor((cx - hw + self.ox) * m))); x1 = min(shape[1], int(math.ceil((cx + hw + self.ox) * m)) + 1)
+        y0 = max(0, int(math.floor((cy - hh + self.oy) * m))); y1 = min(shape[0], int(math.ceil((cy + hh + self.oy) * m)) + 1)
+        return x0, y0, x1, y1
+
+    def _grid(self, m, roi):
+        x0, y0, x1, y1 = roi
+        xs = (np.arange(x0, x1, dtype=np.float32) + 0.5) / m - self.ox
+        ys = (np.arange(y0, y1, dtype=np.float32) + 0.5) / m - self.oy
+        return np.meshgrid(xs, ys)
+
+    def _sample(self, src, m, x, y):
+        return cv2.remap(src, ((x + self.ox) * m - 0.5).astype(np.float32), ((y + self.oy) * m - 0.5).astype(np.float32),
+                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+    def _mouth_build(self, base, pad):
+        M = self.mouth
+        cx, cy = M['c'][0] + pad, M['c'][1] + pad
+        bgr = np.ascontiguousarray(base[..., :3]); al = base[..., 3]
+        sh = al.shape
+        def el(k):
+            z = np.zeros(sh, np.uint8)
+            cv2.ellipse(z, (int(round(cx)), int(round(cy))), (int(round(M['rx'] * k)), int(round(M['ry'] * k))), M['angle'], 0, 360, 1, -1)
+            return z
+        big = el(M['pad'])
+        if isinstance(M['skin'], str): skin = np.array(C(M['skin']), np.float32)
+        elif M['skin'] is not None:
+            x, y = int(M['skin'][0]) + pad, int(M['skin'][1]) + pad
+            skin = np.median(bgr[y - 2:y + 3, x - 2:x + 3].reshape(-1, 3), axis=0).astype(np.float32)
+        else:
+            ring = (el(M['pad'] + 0.45) & (1 - big)) & (al > 200)
+            px = bgr[ring > 0].astype(np.int32)
+            q = (px // 12); key = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]
+            vals, cnt = np.unique(key, return_counts=True)
+            skin = np.median(px[key == vals[cnt.argmax()]], axis=0).astype(np.float32)
+        M['skinc'] = skin
+        diff = np.abs(bgr.astype(np.float32) - skin[None, None]).max(axis=2)
+        mm = ((diff > M['tol']) & (big > 0) & (al > 60)).astype(np.uint8)
+        mm = cv2.morphologyEx(mm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(mm, 8)
+        core = el(0.55); keep = np.zeros(sh, np.uint8)
+        for i in range(1, n):
+            if (core[lab == i]).any(): keep[lab == i] = 1
+        if not keep.any(): keep = el(1.0)
+        cs, _ = cv2.findContours(keep, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(keep, cs, -1, 1, -1)
+        g = max(2, int(round(self.height * 0.003)))
+        keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1)))
+        M['mask'] = self._mips(np.clip(cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.3) * 255, 0, 255).astype(np.uint8))
+        # ink colour of the lips
+        px = bgr[(keep > 0)].astype(np.float32); lum = px.sum(axis=1)
+        M['linec'] = np.array(C(M['line']), np.float32) if M['line'] else np.median(px[lum <= np.percentile(lum, 12)], axis=0)
+        M['lw'] = max(2.5, self.height * 0.0055)
+        # the face with the mouth lifted off
+        hm = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 3, 2 * g + 3)))
+        ex = np.zeros(sh, np.uint8)
+        for (ex_, ey_, er_) in M['erase']: cv2.circle(ex, (int(round(ex_ + pad)), int(round(ey_ + pad))), int(er_), 1, -1)
+        hm0 = hm.copy(); hm = hm | ex
+        fill = cv2.inpaint(bgr, hm * 255, 4, cv2.INPAINT_TELEA).astype(np.float32)
+        inner = cv2.GaussianBlur(cv2.erode(hm0, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 5, 2 * g + 5))).astype(np.float32), (0, 0), g * 1.5)[..., None]
+        fill = fill * (1 - inner) + skin[None, None] * inner
+        w = cv2.GaussianBlur(hm.astype(np.float32), (0, 0), 1.0)[..., None]
+        pl = base.copy()
+        pl[..., :3] = np.clip(bgr * (1 - w) + fill * w + 0.5, 0, 255).astype(np.uint8)
+        pl[..., :3] = (pl[..., :3].astype(np.float32) * (al[..., None] / 255.0) + 0.5).astype(np.uint8)
+        M['plate'] = self._mips(pl)
+        ys, xs = np.nonzero(keep)
+        an = math.radians(M['angle']); ca, sa = math.cos(an), math.sin(an)
+        U = (xs - cx) * ca + (ys - cy) * sa; V = -(xs - cx) * sa + (ys - cy) * ca
+        M['u0'], M['u1'], M['v0'], M['v1'] = float(U.min()), float(U.max()), float(V.min()), float(V.max())
+        # the mouth's centre line (half-way between its top and bottom edge, column by column).  A frown is made by
+        # bending the mouth so this line is mirrored - the shape turns from a smile into an arch while everything
+        # inside keeps its place: upper teeth stay along the top edge, the tongue stays at the bottom.
+        nb = 40
+        edges = np.linspace(M['u0'], M['u1'], nb + 1)
+        bi = np.clip(np.digitize(U, edges) - 1, 0, nb - 1)
+        mid = np.full(nb, np.nan, np.float32)
+        for i in range(nb):
+            vv = V[bi == i]
+            if len(vv): mid[i] = (vv.min() + vv.max()) / 2
+        ok = ~np.isnan(mid)
+        mid = np.interp(np.arange(nb), np.flatnonzero(ok), mid[ok]).astype(np.float32)
+        mid = np.convolve(np.pad(mid, 3, mode='edge'), np.ones(7, np.float32) / 7, mode='valid')
+        M['mid_u'] = ((edges[:-1] + edges[1:]) / 2).astype(np.float32); M['mid_v'] = mid.astype(np.float32)
+
+    def _mouth_op(self, out, src, m, L, f, g, flip):
+        M = self.mouth
+        cx, cy = M['c']; rx, ry = M['rx'], M['ry']
+        f = max(f, M['mmin'])
+        R = 1.5 * max(rx * max(1.0, g), ry * max(1.0, f)) + 6
+        roi = self._roi(m, cx, cy, R, R, src.shape)
+        x0, y0, x1, y1 = roi
+        if x1 <= x0 or y1 <= y0: return
+        plate = M['plate'][L][y0:y1, x0:x1].astype(np.float32)
+        X, Y = self._grid(m, roi)
+        an = math.radians(M['angle']); ca, sa = math.cos(an), math.sin(an)
+        u = (X - cx) * ca + (Y - cy) * sa; v = -(X - cx) * sa + (Y - cy) * ca
+        uc = (M['u0'] + M['u1']) / 2; vt, vb = M['v0'], M['v1']
+        hv = (vt + vb) / 2 + M['hinge'] * (vb - vt) / 2          # the line that stays put
+        if M['art'] == 'open' and f <= 0.3:
+            # shut: a drawn lip line
+            res = plate
+            w2 = (M['u1'] - M['u0']) / 2 * g * 0.86
+            sg = M['sag'] * rx * (1 - 2 * flip) * (1 if M['mood'] != 'frown' else -1)
+            if M['mood'] == 'flat': sg = 0.0
+            vv = hv + (vb - vt) * 0.16
+            ts = np.linspace(-1, 1, 25)
+            lu = uc + ts * w2; lv = vv + sg * (1 - ts ** 2) - sg * 0.45
+            px = (cx + lu * ca - lv * sa + self.ox) * m - x0; py = (cy + lu * sa + lv * ca + self.oy) * m - y0
+            pts = np.round(np.stack([px, py], axis=1) * 16).astype(np.int32)
+            lay = np.zeros(res.shape[:2], np.uint8)
+            cv2.polylines(lay, [pts], False, 255, max(1, int(round(M['lw'] * m))), cv2.LINE_AA, shift=4)
+            la = (lay.astype(np.float32) / 255.0 * (plate[..., 3] / 255.0))[..., None]
+            ink = np.append(M['linec'], 255.0)[None, None]
+            res = res * (1 - la) + ink * la
+        else:
+            us = uc + (u - uc) / max(g, 0.05); vs = hv + (v - hv) / max(f, 0.05)
+            if flip > 0.01:
+                # bend, do not mirror: each column slides so the centre line is mirrored about the mouth's middle
+                mid = np.interp(us, M['mid_u'], M['mid_v']).astype(np.float32)
+                vs = vs - flip * ((vt + vb) - 2 * mid)
+            sx_ = cx + us * ca - vs * sa; sy_ = cy + us * sa + vs * ca
+            spr = self._sample(src, m, sx_, sy_).astype(np.float32)
+            a_ = self._sample(M['mask'][L], m, sx_, sy_).astype(np.float32)[..., None] / 255.0
+            res = plate * (1 - a_) + spr * a_
+        out[y0:y1, x0:x1] = np.clip(res + 0.5, 0, 255).astype(np.uint8)
+
+    def _eye_op(self, out, src, m, e, st):
+        """paper eyelids + pupil nudge + blink for one eye (st = dict of the eye state)"""
+        lid = clamp(st.get('lid', 0.0)); low = clamp(st.get('low', 0.0), 0, 0.8); tilt = st.get('tilt', 0.0)
+        blink = clamp(st.get('blink', 0.0)); look = st.get('look'); pup = st.get('pup', 1.0); happy = st.get('happy', False)
+        es = st.get('es', 1.0)
+        cx, cy = e['c']; rx, ry = e['rx'], e['ry']
+        Rr = 1.6 * max(rx, ry)
+        roi = self._roi(m, cx, cy, Rr, Rr, src.shape)
+        x0, y0, x1, y1 = roi
+        if x1 <= x0 or y1 <= y0: return
+        w, h = x1 - x0, y1 - y0
+        patch = out[y0:y1, x0:x1].copy()
+        S = 4
+        def P2(pts):   # picture coords -> roi px (fixed point)
+            q = (np.asarray(pts, np.float64) + (self.ox, self.oy)) * m - (x0, y0) - 0.5
+            return (q * (1 << S)).astype(np.int32)
+        Me = np.zeros((h, w), np.uint8); cv2.fillPoly(Me, [P2(e['P'])], 255, lineType=cv2.LINE_AA, shift=S)
+        # ---- pupil
+        pu = e['pupil']
+        if pu is not None and ((look is not None and (abs(look[0]) + abs(look[1])) > 0.02) or abs(pup - 1) > 0.02):
+            X, Y = self._grid(m, roi)
+            pr = e['pr'] or pu[2] * 2.3
+            ddx = X - pu[0]; ddy = Y - pu[1]
+            if look is not None:
+                amt = self.meta.get('look', pu[2] * 0.9)
+                lx, ly = look[0] * amt * self.faces, look[1] * amt
+                z = np.sqrt((ddx - lx * 0.5) ** 2 + (ddy - ly * 0.5) ** 2) / pr
+                bmp = np.where(z < 1, (1 - z * z) ** 2, 0.0)
+                ddx = ddx - lx * bmp; ddy = ddy - ly * bmp
+            if abs(pup - 1) > 0.02:
+                rr = np.sqrt(ddx * ddx + ddy * ddy) + 1e-4
+                r0 = pu[2] * 1.12
+                r2 = _sym(rr, r0, np.full_like(rr, pup), pr)
+                ddx = ddx * r2 / rr; ddy = ddy * r2 / rr
+            moved = self._sample(src, m, pu[0] + ddx, pu[1] + ddy)
+            k = (Me.astype(np.float32) / 255.0)[..., None]
+            patch = (patch.astype(np.float32) * (1 - k) + moved.astype(np.float32) * k + 0.5).astype(np.uint8)
+        # ---- lids (paper pieces in the skin colour, laid over the opening)
+        an = math.radians(e['angle'])
+        def halfplane(frac, tdeg, upper=True):
+            # line through the eye at height frac (0 top .. 1 bottom), tilted
+            ta = an + math.radians(tdeg)
+            d = np.array([math.cos(ta), math.sin(ta)]); n = np.array([-math.sin(an), math.cos(an)])   # n = eye 'down'
+            p = np.array([cx, cy]) + n * ((frac * 2 - 1) * ry + e['vc'])
+            L = 6 * max(rx, ry)
+            nn = np.array([-d[1], d[0]])
+            if not upper: nn = -nn
+            quad = [p - L * d, p + L * d, p + L * d - L * nn, p - L * d - L * nn]
+            mk = np.zeros((h, w), np.uint8); cv2.fillPoly(mk, [P2(quad)], 255, lineType=cv2.LINE_AA, shift=S)
+            ln = np.zeros((h, w), np.uint8)
+            cv2.line(ln, tuple(int(v) for v in P2([p - L * d])[0]), tuple(int(v) for v in P2([p + L * d])[0]), 255,
+                     max(1, int(round(e['lw'] * m))), cv2.LINE_AA, S)
+            return mk, ln
+        closed = max(blink, 1.0 if lid >= 0.97 else 0.0)
+        fill = np.zeros((h, w), np.float32); line = np.zeros((h, w), np.float32)
+        Mef = Me.astype(np.float32) / 255.0
+        ca, sa = math.cos(an), math.sin(an)
+        if closed > 0.5:
+            fill = Mef.copy()
+            cv_ = int(round(e['cover'] * m))
+            if cv_ > 0:
+                big = cv2.dilate(Me, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * cv_ + 1, 2 * cv_ + 1)))
+                fill = cv2.GaussianBlur(big, (0, 0), max(0.8, 1.6 * m)).astype(np.float32) / 255.0
+            # the lid line: sagging curve for a blink, an arch for happy-shut eyes
+            us = np.linspace(-1.08, 1.08, 25)
+            vs = (0.30 - 0.70 * (1 - np.clip(np.abs(us), 0, 1) ** 2)) if happy else (0.10 + 0.36 * (1 - np.clip(np.abs(us), 0, 1) ** 2))
+            pts = [(cx + (e['uc'] + u_ * rx) * ca - (e['vc'] + v_ * ry) * sa, cy + (e['uc'] + u_ * rx) * sa + (e['vc'] + v_ * ry) * ca)
+                   for u_, v_ in zip(us, vs)]
+            ln = np.zeros((h, w), np.uint8)
+            cv2.polylines(ln, [P2(pts)], False, 255, max(1, int(round(e['lw'] * 1.2 * m))), cv2.LINE_AA, S)
+            grown = cv2.dilate(Me, np.ones((3, 3), np.uint8)) if cv_ <= 0 else big
+            line = ln.astype(np.float32) / 255.0 * (grown.astype(np.float32) / 255.0)
+        else:
+            if lid > 0.02:
+                mk, ln = halfplane(lid, e['inner'] * tilt, True)
+                fill = np.maximum(fill, Mef * mk / 255.0); line = np.maximum(line, Mef * ln / 255.0)
+            if low > 0.02:
+                mk, ln = halfplane(1 - low, -e['inner'] * tilt * 0.3, False)
+                fill = np.maximum(fill, Mef * mk / 255.0); line = np.maximum(line, Mef * ln / 255.0)
+        if fill.max() > 0:
+            pf = patch.astype(np.float32)
+            a_ = pf[..., 3:4] / 255.0
+            sk = np.concatenate([e['skinc'], [255.0]])[None, None] * a_
+            pf = pf * (1 - fill[..., None]) + sk * fill[..., None]
+            lc = np.concatenate([e['linec'], [255.0]])[None, None] * a_
+            pf = pf * (1 - line[..., None]) + lc * line[..., None]
+            patch = np.clip(pf + 0.5, 0, 255).astype(np.uint8)
+        out[y0:y1, x0:x1] = patch
+        # ---- widen / narrow the whole eye (surprise, suspicion)
+        if abs(es - 1) > 0.01 and closed < 0.5:
+            X, Y = self._grid(m, roi)
+            u = (X - cx) * ca + (Y - cy) * sa - e['uc']; v = -(X - cx) * sa + (Y - cy) * ca - e['vc']
+            ow = 1.16; r_x = rx * ow; r_y = ry * ow
+            ey = 1 + (es - 1) * _fall(np.abs(u) / r_x, 0.9, 1.4)
+            ex = 1 + (es - 1) * _fall(np.abs(v) / r_y, 0.9, 1.4)
+            v2 = _sym(v, r_y, ey, 1.32 * r_y) + e['vc']
+            u2 = _sym(u, r_x, ex, 1.32 * r_x) + e['uc']
+            sx_ = cx + u2 * ca - v2 * sa; sy_ = cy + u2 * sa + v2 * ca
+            tmp = out[y0:y1, x0:x1].copy()
+            mx = ((sx_ + self.ox) * m - 0.5 - x0).astype(np.float32); my = ((sy_ + self.oy) * m - 0.5 - y0).astype(np.float32)
+            out[y0:y1, x0:x1] = cv2.remap(tmp, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+    def _face(self, src, m, S, L=0):
+        out = None
+        M = self.mouth
+        if M is not None:
+            f = S.get('m_open', 1.0); g = S.get('m_wide', 1.0); fl = S.get('m_flip', 0.0)
+            if not M['flip']: fl = 0.0
+            if abs(f - 1) > 0.01 or abs(g - 1) > 0.01 or fl > 0.01:
+                out = src.copy()
+                self._mouth_op(out, src, m, L, f, g, fl)
+        if self.eyes:
+            keys = ('lid', 'low', 'tilt', 'blink', 'look', 'pup', 'happy', 'es')
+            st = {k: S[k] for k in keys if k in S}
+            on = (st.get('lid', 0) > 0.02 or st.get('low', 0) > 0.02 or st.get('blink', 0) > 0.02 or abs(st.get('pup', 1) - 1) > 0.02
+                  or abs(st.get('es', 1) - 1) > 0.01 or (st.get('look') is not None and abs(st['look'][0]) + abs(st['look'][1]) > 0.02))
+            if on:
+                if out is None: out = src.copy()
+                base = out.copy() if M is not None and out is not src else src
+                for i, e in enumerate(self.eyes):
+                    s2 = dict(st)
+                    for k in keys:
+                        if (k + str(i)) in S: s2[k] = S[k + str(i)]
+                    self._eye_op(out, base, m, e, s2)
+        return src if out is None else out
+
+    # ------------------------------------------------------------ render
+    def _map(self, act, k, m, x0, y0, w, h, ox, oy):
+        """remap tables for an output window (x0,y0,w,h) in output px; source = mip scale m, origin (ox,oy) canvas px"""
+        gw, gh = int(math.ceil((w - 1) / GRID)) + 2, int(math.ceil((h - 1) / GRID)) + 2
+        X, Y = np.meshgrid((np.arange(gw, dtype=np.float32) * GRID + x0 + 0.5) / k - self.ox,
+                           (np.arange(gh, dtype=np.float32) * GRID + y0 + 0.5) / k - self.oy)
+        sx_, sy_ = self._inverse(X, Y, act) if act else (X, Y)
+        mx = ((sx_ + self.ox - ox) * m - 0.5).astype(np.float32); my = ((sy_ + self.oy - oy) * m - 0.5).astype(np.float32)
+        A = np.array([[GRID, 0, 0], [0, GRID, 0]], np.float64)
+        mx = cv2.warpAffine(mx, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        my = cv2.warpAffine(my, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        return mx, my
+
+    def render(self, T, S, hpx, zov=None):
+        """-> (premultiplied BGRA buffer of the whole padded canvas at k px per picture px, k, T)"""
+        self.build()
+        T = T or {}
+        k = float(hpx) / float(self.height)
+        L = 0
+        while L < 3 and (0.5 ** (L + 1)) >= k * 0.8: L += 1
+        m = 0.5 ** L
+        src = self.base[L]
+        if S: src = self._face(src, m, S, L)
+        bw, bh = int(math.ceil(self.cw * k)), int(math.ceil(self.ch * k))
+        base_act = self._active(T)
+        if not base_act:
+            buf = cv2.resize(src, (bw, bh), interpolation=cv2.INTER_AREA if k < m * 0.9 else cv2.INTER_LINEAR)
+        else:
+            mx, my = self._map(base_act, k, m, 0, 0, bw, bh, 0, 0)
+            buf = cv2.remap(src, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        for p in self.pieces:
+            act = self._chain(p, T, base_act)
+            bx0, by0, bx1, by1 = p.box
+            # where does the piece land?
+            cxs = np.array([[bx0, bx1, bx1, bx0, (bx0 + bx1) / 2]], np.float32) - self.ox
+            cys = np.array([[by0, by0, by1, by1, (by0 + by1) / 2]], np.float32) - self.oy
+            if act:
+                fx, fy, _ = self._forward(cxs, cys, act)
+                soft = any(e[0] is not None for e in act)
+                mar = 0.12 * max(bx1 - bx0, by1 - by0) if soft else 2
+            else: fx, fy, mar = cxs, cys, 0
+            x0 = max(0, int(math.floor((fx.min() - mar + self.ox) * k))); x1 = min(bw, int(math.ceil((fx.max() + mar + self.ox) * k)) + 1)
+            y0 = max(0, int(math.floor((fy.min() - mar + self.oy) * k))); y1 = min(bh, int(math.ceil((fy.max() + mar + self.oy) * k)) + 1)
+            if x1 - x0 < 2 or y1 - y0 < 2: continue
+            mx, my = self._map(act, k, m, x0, y0, x1 - x0, y1 - y0, bx0, by0)
+            pc = cv2.remap(p.mips[L], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+            roi = buf[y0:y1, x0:x1]
+            if p.z > 0:
+                ia = 255 - pc[..., 3]
+                roi[...] = cv2.add(cv2.multiply(roi, cv2.merge([ia, ia, ia, ia]), scale=1 / 255.0), pc)
+            else:
+                ia = 255 - roi[..., 3]
+                roi[...] = cv2.add(cv2.multiply(pc, cv2.merge([ia, ia, ia, ia]), scale=1 / 255.0), roi)
+        return buf, k, T
+
+
+# ---------------------------------------------------------------- registry
+_IMG = {}
+
+
+def seeds_like(name, poly, refs, step=18, tol=24):
+    """seed points for a piece, found automatically: a grid of points inside poly whose colour is close to the colour
+    at one of the reference points (handy for a tail or mane made of many strands of the same few colours)"""
+    if name not in _IMG: _IMG[name] = cv2.imread(os.path.join(CUTDIR, name + '.png'), cv2.IMREAD_UNCHANGED)
+    im = _IMG[name]; h, w = im.shape[:2]
+    cols = [im[int(y), int(x), :3].astype(np.int32) for x, y in refs]
+    q = np.array(poly, np.float32)
+    out = []
+    for y in range(step // 2, h, step):
+        for x in range(step // 2, w, step):
+            if im[y, x, 3] < 250 or cv2.pointPolygonTest(q, (float(x), float(y)), False) < 0: continue
+            # the point and its neighbours must all be that colour (not an edge pixel)
+            blk = im[max(0, y - 2):y + 3, max(0, x - 2):x + 3, :3].reshape(-1, 3).astype(np.int32)
+            if any(np.abs(blk - c).max() <= tol for c in cols): out.append((x, y))
+    return out
+
+
+_CUTS = {}
+
+
+def get_cut(name):
+    if name not in _CUTS:
+        import importlib
+        m = importlib.import_module('cuts.' + name)
+        _CUTS[name] = m.build().build()
+    return _CUTS[name]
+
+
+def has_cut(name):
+    return os.path.exists(os.path.join(ROOT, 'cuts', name + '.py'))
