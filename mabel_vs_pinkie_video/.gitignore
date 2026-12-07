@@ -1,0 +1,4 @@
+__pycache__/
+rigcache/
+node_modules/
+*.pyc
