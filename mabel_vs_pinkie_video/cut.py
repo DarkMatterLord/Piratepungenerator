@@ -8,6 +8,7 @@ A Cut is a single RGBA picture plus a hand-written description of it:
 All coordinates are pixels of the picture.  Rotation is in degrees, positive = clockwise on screen.
 """
 import os, math
+import faces as FX
 import numpy as np, cv2
 from engine import ROOT, C, clamp
 
@@ -54,6 +55,29 @@ def spline(pts, n=5):
     return np.array(out)
 
 
+def hand(kind, wrist, ang, size, skin, ink, thumb=1, lw=None):
+    """shapes (see Cut.drawn) for a paper hand made from scratch: kind = 'fist' | 'point' | 'flat'.  wrist = (x, y);
+    ang = the way the hand points (degrees, clockwise on screen, 0 = to the right); size = length of an open hand;
+    thumb = +1 if the thumb is on the side that is 'up' when the hand points right, -1 for the other side."""
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a); s = size / 100.0
+    P = lambda x, y: (wrist[0] + (x * ca + y * thumb * sa) * s, wrist[1] + (x * sa - y * thumb * ca) * s)     # y = towards the thumb
+    out = [('circ', P(2, 0), 16 * s, skin, ink, lw)]
+    if kind == 'point':
+        out += [('cap', P(40, 9), P(100, 11), 10.5 * s, 9 * s, skin, ink, lw),          # the finger
+                ('cap', P(26, 16), P(33, 37), 10 * s, 8.5 * s, skin, ink, lw),          # thumb, cocked
+                ('cap', P(46, -9), P(54, -15), 11 * s, 9.5 * s, skin, ink, lw),         # the other fingers, curled
+                ('cap', P(22, 0), P(40, -1), 24 * s, 22 * s, skin, ink, lw)]
+    elif kind == 'fist':
+        out += [('cap', P(24, 0), P(44, 0), 25 * s, 25 * s, skin, ink, lw),
+                ('cap', P(34, 13), P(54, 6), 10 * s, 9.5 * s, skin, ink, lw),           # thumb across the front
+                ('line', [P(60, -16), P(64, -8), P(63, 0)], ink, max(1.5, (lw or 5) * 0.6))]
+    else:                                                                                   # flat: a mitten, palm out
+        out += [('cap', P(46, 26), P(58, 44), 9.5 * s, 8 * s, skin, ink, lw),
+                ('cap', P(26, 0), P(74, 0), 24 * s, 20 * s, skin, ink, lw),
+                ('line', [P(70, 6), P(92, 7)], ink, max(1.5, (lw or 5) * 0.6)), ('line', [P(70, -6), P(90, -8)], ink, max(1.5, (lw or 5) * 0.6))]
+    return out
+
+
 class Part:
     """smooth zone of the base picture (or of a piece) - bends / turns with a soft edge"""
     is_piece = False
@@ -71,6 +95,8 @@ class Piece:
         s.name, s.poly, s.pivot, s.seeds, s.tol, s.grow, s.jr, s.z, s.extend, s.tip, s.feather, s.under, s.jb = \
             name, poly, pivot, seeds, tol, grow, jr, z, extend, tip, feather, under, jb
         s.up = 1.0; s.fwd = 1.0; s.parent = None
+        s.kind = 'cut'; s.hide = False; s.group = None; s.variant = None; s.face = False; s.shapes = None; s.over = None
+        s.src = None; s.off = (0, 0); s.shade = 1.0; s.nobrad = False; s.caps = None; s.plus = None; s.kb = 12; s.cg = 3
 
 
 def _signs(p):
@@ -94,6 +120,7 @@ class Cut:
         self.eyes = []; self.mouth = None
         self.anch = {}; self.poses = {}; self.emo = {}; self.meta = {}
         self.default = {}; self.mouths = {}
+        self.groups = {}; self.patches = []; self.face_on = None; self.roles = {}
         self._built = False
 
     # ------------------------------------------------------------ description
@@ -106,7 +133,9 @@ class Cut:
         self.parts[name] = p; self.order.append(p)
         return p
 
-    def piece(self, name, poly, pivot, seeds=None, tol=26, grow=None, jr=0, z=1, extend=0, tip=None, feather=1.3, under=None, jb=None):
+    def piece(self, name, poly, pivot, seeds=None, tol=26, grow=None, jr=0, z=1, extend=0, tip=None, feather=1.3, under=None, jb=None,
+              parent=None, hide=False, group=None, variant=None, face=False, shapes=None, over=None, nobrad=False,
+              caps=None, shade=1.0, kb=12, cg=3, plus=None):
         """A limb cut out as its own piece (arm, leg ...) that turns rigidly about pivot.
         poly: zone that crosses the joint and loops generously around the limb.  seeds: points on the limb's flat
         colours - the piece is everything inside poly that is colour-connected to a seed (so it hugs the limb's
@@ -117,11 +146,66 @@ class Cut:
         under: what shows where the piece used to lie once it moves away (z>0 pieces).  Default: painted in
         automatically from the surroundings.  'clear': nothing (for a limb that only sticks out into empty space).  Or a list of (colour, poly) - colour is a point (x,y) to sample or
         '#rrggbb', poly limits where it applies (None = everywhere under the piece); later entries win.
-        jb: radius of a fixed round patch of body colour left under the joint (default 1.7*jr) so no gap opens."""
+        jb: radius of a fixed round patch of body colour left under the joint (default 1.7*jr) so no gap opens.
+        parent: the piece this one is pinned to (a forearm to its upper arm, a hand to the forearm ...): it follows
+        everything the parent does and then turns about its own joint.  caps=[(x, y, r)]: round ends of the picture
+        added to the piece at other joints (the elbow end of an upper arm).  shapes / over: coloured-paper shapes (see
+        plus=[dict(poly=..., seeds=..., tol=..., grow=...)]: more areas that belong to the same piece (a head cut along
+        the jaw plus the mane that hangs down over the body, found by its colour).
+        kb: how many px of a 'clear' piece's root the body keeps underneath it (0 = cut it clean away, when what was
+        under it is painted in with patch()); cg: px the cut is widened by.  drawn()) laid under / over the cut art - a tab that runs up under the skirt, an outlined rim round an elbow.
+        hide: not shown unless a pose asks for it.  group / variant: one of several interchangeable pieces (hands).
+        face=True: the piece that carries the eyes and the mouth (a head cut out as a piece).  shade: darken (<1)."""
         p = Piece(name, [tuple(q) for q in poly], tuple(pivot), seeds, tol, grow, jr, z, extend, tip, feather, under,
                   jb if jb is not None else jr * 1.7)
-        self.parts[name] = p; self.order.append(p)
+        p.shapes, p.over, p.face, p.caps, p.shade, p.kb, p.cg, p.plus = shapes, over, face, caps, shade, kb, cg, plus
+        return self._reg(p, parent, hide, group, variant, nobrad)
+
+    def _reg(self, p, parent, hide, group, variant, nobrad):
+        p.parent, p.hide, p.group, p.variant, p.nobrad = parent, hide, group, variant, nobrad
+        if group is not None:
+            g = self.groups.setdefault(group, {})
+            g[variant] = p.name
+            if '' not in g and not hide: g[''] = variant            # the first one that is not hidden is the default
+        if p.face: self.face_on = p
+        self.parts[p.name] = p; self.order.append(p)
         return p
+
+    def clone(self, name, src, dx=0, dy=0, z=None, parent=None, shade=1.0, hide=False, group=None, variant=None, nobrad=True):
+        """A second copy of piece src, shifted by (dx,dy) px - the limb the picture does not show (the far leg ...).
+        shade<1 darkens it a little, as paper further back.  Its joint is src's joint, shifted the same way."""
+        s_ = self.parts[src]; dx, dy = int(round(dx)), int(round(dy))
+        p = Piece(name, s_.poly, (s_.pivot[0] + dx, s_.pivot[1] + dy), None, 0, 0, 0, s_.z if z is None else z, 0,
+                  None if s_.tip is None else (s_.tip[0] + dx, s_.tip[1] + dy), s_.feather, 'clear', 0)
+        p.kind = 'clone'; p.src = src; p.off = (dx, dy); p.shade = shade
+        return self._reg(p, parent, hide, group, variant, nobrad)
+
+    def drawn(self, name, pivot, tip, shapes, z=1, parent=None, hide=False, group=None, variant=None, nobrad=True):
+        """A piece that is not in the picture at all, cut from coloured paper (a pointing hand, a fist, a thigh that
+        the skirt hides ...).  shapes: list of
+            ('poly', pts, fill, line, lw, smooth)   closed outline (splined unless smooth=False)
+            ('cap', (x0,y0), (x1,y1), r0, r1, fill, line, lw)   a limb: two circles and what lies between
+            ('circ', (x,y), r, fill, line, lw)
+            ('line', pts, colour, lw, smooth)       an open stroke
+        A colour is '#rrggbb', or a point (x, y[, k]) of the picture to take it from (k = brightness factor)."""
+        p = Piece(name, [], tuple(pivot), None, 0, 0, 0, z, 0, tuple(tip), 1.0, 'clear', 0)
+        p.kind = 'drawn'; p.shapes = shapes
+        return self._reg(p, parent, hide, group, variant, nobrad)
+
+    def erase(self, name, poly, **kw):
+        """cut something out of the body for good (what should be there instead is painted in with patch())"""
+        p = self.piece(name, poly, poly[0], under='clear', kb=0, hide=True, nobrad=True, **kw)
+        p.never = True
+        return p
+
+    def patch(self, shapes, mode='over'):
+        """paint shapes (as for drawn()) onto the body once the limbs are lifted off: 'over' = on top of it,
+        'under' = only where the body is not"""
+        self.patches.append((shapes, mode))
+
+    def role(self, name, *parts):
+        """tell the animator what is what: role('armF', 'upR', 'loR', 'handR') ... (see cutanim.py)"""
+        self.roles[name] = list(parts)
 
     def eye(self, poly, pupil=None, skin=None, line=None, lw=None, inner=None, angle=0.0, pr=None, cover=None, full=None,
             low=1.0, lash=None):
@@ -186,34 +270,43 @@ class Cut:
         opaque = (a > 24).astype(np.uint8)
         # ---- pieces: tight masks
         self.pieces = [p for p in self.order if p.is_piece]
+        allp = self.pieces
+        self.pieces = [p for p in allp if p.kind == 'cut']               # (the loops below: cut pieces only)
         hole = np.zeros(a.shape, np.uint8); cutaway = np.zeros(a.shape, np.float32)
         def tight(p):
+            def sub(poly, seeds, tol, grow):
                 zone = np.zeros(a.shape, np.uint8)
-                cv2.fillPoly(zone, [(np.array(p.poly, np.float64) + pad).astype(np.int32)], 1)
-                if p.seeds:
+                cv2.fillPoly(zone, [(np.array(poly, np.float64) + pad).astype(np.int32)], 1)
+                if seeds:
                     m = np.zeros(a.shape, np.uint8)
                     src = bgr.copy(); src[opaque == 0] = (255, 0, 255)
-                    for sd in p.seeds:
-                        tol = sd[2] if len(sd) > 2 else p.tol
+                    for sd in seeds:
+                        tl = sd[2] if len(sd) > 2 else tol
                         ff = np.zeros((a.shape[0] + 2, a.shape[1] + 2), np.uint8)
-                        cv2.floodFill(src, ff, (int(sd[0]) + pad, int(sd[1]) + pad), 0, (tol,) * 3, (tol,) * 3,
+                        cv2.floodFill(src, ff, (int(sd[0]) + pad, int(sd[1]) + pad), 0, (tl,) * 3, (tl,) * 3,
                                       4 | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY | (1 << 8))
                         m |= ff[1:-1, 1:-1]
+                    fl = m.copy()
                     m &= zone
                     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
                     core = m.copy()
                     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                     m[:] = 0; cv2.drawContours(m, [c for c in cs if cv2.contourArea(c) > 30], -1, 1, -1)
-                    g = p.grow if p.grow is not None else max(5, int(round(self.height * 0.009)))
+                    g = grow if grow is not None else max(5, int(round(self.height * 0.009)))
                     if g:
                         ke = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1))
-                        m = cv2.dilate(m, ke); core = cv2.dilate(core, ke)
+                        m = cv2.dilate(m, ke); core = cv2.dilate(core, ke); fl = cv2.dilate(fl, ke)
                     m &= zone
-                    p.m_own = core & m & opaque
-                else:
-                    m = zone.copy(); p.m_own = m & opaque
-                m &= opaque
-                return m
+                    return m & opaque, core & m & opaque, fl & opaque        # (fl: all of that colour, also beyond the zone)
+                return zone & opaque, zone & opaque, opaque
+            m, p.m_own, p.m_flood = sub(p.poly, p.seeds, p.tol, p.grow)
+            for ex in (p.plus or []):
+                m2, o2, f2 = sub(ex['poly'], ex.get('seeds'), ex.get('tol', p.tol), ex.get('grow', p.grow))
+                m = m | m2; p.m_own = p.m_own | o2; p.m_flood = p.m_flood | f2
+            return m
+        def rootof(q):
+            while q.parent: q = self.parts[q.parent]
+            return q
         for p in self.pieces: p.m_t = tight(p)
         for p in self.pieces:
             m = p.m_t
@@ -222,6 +315,10 @@ class Cut:
                 d = np.zeros(a.shape, np.float32)
                 cv2.circle(d, (int(round(p.pivot[0] + pad)), int(round(p.pivot[1] + pad))), int(p.jr), 1.0, -1, cv2.LINE_AA)
                 mf = np.maximum(mf, cv2.GaussianBlur(d, (0, 0), max(1.5, p.jr * 0.12)) * opaque)
+            for (qx, qy, qr) in (p.caps or []):          # a round end at a joint further along the limb (elbow, knee)
+                d = np.zeros(a.shape, np.float32)
+                cv2.circle(d, (int(round((qx + pad) * 16)), int(round((qy + pad) * 16))), int(round(qr * 16)), 1.0, -1, cv2.LINE_AA, 4)
+                mf = np.maximum(mf, d * p.m_flood)
             p.mask = mf
             ys, xs = np.nonzero(mf > 0.004)
             assert len(ys), 'piece %s of %s is empty - check poly / seeds' % (p.name, self.name)
@@ -238,7 +335,8 @@ class Cut:
             if p.z < 0:
                 fg = m & (1 - p.m_own)
                 for q in self.pieces:
-                    if q is not p and q.z > p.z: fg |= cv2.dilate(q.m_t, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) & m
+                    if q is not p and q.z > p.z and rootof(q) is not rootof(p):      # (not the next part of the same limb)
+                        fg |= cv2.dilate(q.m_t, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) & m
                 own = p.m_own & (1 - fg)
                 if own.any():
                     px = bgr[own > 0].astype(np.int32)
@@ -259,20 +357,31 @@ class Cut:
                 img[..., :3] = np.where(ext[..., None] > 0, col[None, None], img[..., :3])
                 al = np.maximum(al, 255.0 * grown * (ext > 0))
                 ys, xs = np.nonzero(al > 1)
+            if p.shade != 1.0: img[..., :3] *= p.shade
             pm = np.dstack([img[..., :3] * (al[..., None] / 255.0), al])
+            if p.shapes:                                   # paper tabs underneath the art
+                lay = self._draw(p.shapes, can, pad).astype(np.float32)
+                pm = pm + lay * (1 - pm[..., 3:4] / 255.0)
+            if p.over:
+                lay = self._draw(p.over, can, pad).astype(np.float32)
+                pm = lay + pm * (1 - lay[..., 3:4] / 255.0)
+            if p.shapes or p.over: ys, xs = np.nonzero(pm[..., 3] > 1)
             x0 = max(0, (xs.min() - 6) // 8 * 8); y0 = max(0, (ys.min() - 6) // 8 * 8)
             x1 = min(self.cw, ((xs.max() + 7) // 8 + 1) * 8); y1 = min(self.ch, ((ys.max() + 7) // 8 + 1) * 8)
+            if p.face:
+                x0, y0, x1, y1 = 0, 0, self.cw, self.ch    # the face is worked on in canvas coordinates
+                st_ = np.dstack([img[..., :3], al]); p.straight = np.clip(st_ + 0.5, 0, 255).astype(np.uint8)
             p.box = (x0, y0, x1, y1)
             p.mips = self._mips(np.clip(pm[y0:y1, x0:x1] + 0.5, 0, 255).astype(np.uint8))
             if p.z > 0 and p.under != 'clear': hole = np.maximum(hole, (mf > 0.02).astype(np.uint8))
             else:
-                ca = cv2.GaussianBlur(cv2.dilate(m, np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1.2)
-                if p.z > 0:
+                ca = cv2.GaussianBlur(cv2.dilate(m, np.ones((2 * p.cg + 1, 2 * p.cg + 1), np.uint8)).astype(np.float32), (0, 0), 1.2)
+                if p.z > 0 and p.kb > 0:
                     # along the cut line (where the piece joins the body, not its free edge) the body keeps running a
                     # few px under the piece, so no seam shows; thin leftovers of the limb's own outline do not count
                     E_ = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
                     rest = cv2.erode(opaque & (1 - cv2.dilate(m, np.ones((7, 7), np.uint8))), E_(4))
-                    keep = cv2.dilate(rest, E_(12)) & opaque
+                    keep = cv2.dilate(rest, E_(int(p.kb))) & opaque
                     ca = ca * (1 - cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.0))
                 cutaway = np.maximum(cutaway, ca)
             p.m8 = (mf > 0.02).astype(np.uint8)
@@ -316,6 +425,31 @@ class Cut:
                 big = st[1:, cv2.CC_STAT_AREA].max()
                 for i in range(1, n):
                     if st[i, cv2.CC_STAT_AREA] < big * 0.02: base[..., 3][lab == i] = 0
+        for shapes, mode in self.patches:
+            lay = self._draw(shapes, can, pad).astype(np.float32)
+            b = base.astype(np.float32); bp = b[..., :3] * (b[..., 3:4] / 255.0)
+            if mode == 'over':
+                rgb = lay[..., :3] + bp * (1 - lay[..., 3:4] / 255.0); al_ = lay[..., 3:4] + b[..., 3:4] * (1 - lay[..., 3:4] / 255.0)
+            else:
+                rgb = bp + lay[..., :3] * (1 - b[..., 3:4] / 255.0); al_ = b[..., 3:4] + lay[..., 3:4] * (1 - b[..., 3:4] / 255.0)
+            base = np.clip(np.dstack([rgb / np.maximum(al_ / 255.0, 1e-3), al_]) + 0.5, 0, 255).astype(np.uint8)
+        self.pieces = allp
+        for p in self.pieces:
+            if p.kind == 'drawn':
+                lay = self._draw(p.shapes, can, pad)
+                ys, xs = np.nonzero(lay[..., 3] > 1)
+                assert len(ys), 'drawn piece %s of %s is empty' % (p.name, self.name)
+                x0 = max(0, (xs.min() - 6) // 8 * 8); y0 = max(0, (ys.min() - 6) // 8 * 8)
+                x1 = min(self.cw, ((xs.max() + 7) // 8 + 1) * 8); y1 = min(self.ch, ((ys.max() + 7) // 8 + 1) * 8)
+                p.box = (x0, y0, x1, y1); p.mips = self._mips(np.ascontiguousarray(lay[y0:y1, x0:x1])); _signs(p)
+            elif p.kind == 'clone':
+                s_ = self.parts[p.src]; dx, dy = p.off
+                p.box = (s_.box[0] + dx, s_.box[1] + dy, s_.box[2] + dx, s_.box[3] + dy)
+                if p.shade != 1.0:
+                    p.mips = [np.dstack([np.clip(m_[..., :3].astype(np.float32) * p.shade, 0, 255).astype(np.uint8), m_[..., 3]]) for m_ in s_.mips]
+                else: p.mips = s_.mips
+                if p.tip is None: p.tip = (s_.tip[0] + dx, s_.tip[1] + dy)
+                _signs(p)
         ba = base[..., 3]
         pm = base.copy(); pm[..., :3] = (base[..., :3].astype(np.float32) * (ba[..., None] / 255.0) + 0.5).astype(np.uint8)
         self.base = self._mips(pm)
@@ -411,9 +545,60 @@ class Cut:
             mk_ = np.zeros(can.shape[:2], np.uint8); cv2.fillPoly(mk_, [np.round(P + pad).astype(np.int32)], 1)
             px_ = can[mk_ > 0][:, :3].astype(np.float32)
             e['white'] = np.median(px_[px_.sum(axis=1) >= np.percentile(px_.sum(axis=1), 60)], axis=0) if len(px_) else np.array([255.0, 255, 255])
-        if self.mouth is not None: self._mouth_build(base, pad)
+        if self.mouth is not None: self._mouth_build(base if self.face_on is None else self.face_on.straight, pad)
         self._built = True
         return self
+
+    def _col(self, c, can, pad):
+        if isinstance(c, str): return tuple(float(v) for v in C(c)[:3])
+        x, y = int(round(c[0])) + pad, int(round(c[1])) + pad
+        v = np.median(can[y - 2:y + 3, x - 2:x + 3, :3].reshape(-1, 3).astype(np.float32), axis=0)
+        if len(c) > 2: v = np.clip(v * c[2], 0, 255)
+        return tuple(float(q) for q in v)
+
+    def _draw(self, shapes, can, pad):
+        """coloured-paper shapes -> premultiplied BGRA canvas"""
+        lay = np.zeros(can.shape[:2] + (4,), np.uint8)
+        lw0 = max(2.5, self.height * 0.0062)
+        P = lambda pts: np.round((np.array(pts, np.float64) + pad) * 16).astype(np.int32)
+        col = lambda c: self._col(c, can, pad) + (255.0,)
+        def outline(q, fill, line, lw, closed=True):
+            if fill is not None and closed: cv2.fillPoly(lay, [P(q)], col(fill), cv2.LINE_AA, 4)
+            if line is not None: cv2.polylines(lay, [P(q)], closed, col(line), max(1, int(round(lw or lw0))), cv2.LINE_AA, 4)
+        for sh in shapes:
+            k = sh[0]; g = lambda i, d=None: sh[i] if len(sh) > i and sh[i] is not None else d
+            if k == 'poly':
+                q = spline(sh[1], 6) if g(5, True) else np.array(sh[1], np.float64)
+                outline(q, sh[2], g(3), g(4))
+            elif k == 'cap':
+                (xa, ya), (xb, yb), ra, rb = sh[1], sh[2], float(sh[3]), float(sh[4])
+                an = math.atan2(yb - ya, xb - xa); d = math.hypot(xb - xa, yb - ya)
+                be = math.asin(max(-1.0, min(1.0, (ra - rb) / max(d, 1e-6))))          # tangent lines of the two circles
+                q = []
+                for i in range(17):
+                    t = an + math.pi / 2 + be + (math.pi - 2 * be) * i / 16.0
+                    q.append((xa + ra * math.cos(t), ya + ra * math.sin(t)))
+                for i in range(17):
+                    t = an - math.pi / 2 - be + (math.pi + 2 * be) * i / 16.0
+                    q.append((xb + rb * math.cos(t), yb + rb * math.sin(t)))
+                outline(np.array(q), sh[5], g(6), g(7))
+            elif k == 'circ':
+                (xa, ya), r = sh[1], float(sh[2])
+                q = [(xa + r * math.cos(2 * math.pi * i / 40), ya + r * math.sin(2 * math.pi * i / 40)) for i in range(40)]
+                outline(np.array(q), sh[3], g(4), g(5))
+            elif k == 'line':
+                q = np.array(sh[1], np.float64)
+                if g(4, True) and len(q) > 2:
+                    e_ = np.vstack([2 * q[0] - q[1], q, 2 * q[-1] - q[-2]]); o = []
+                    for i in range(1, len(e_) - 2):
+                        p0, p1, p2, p3 = e_[i - 1], e_[i], e_[i + 1], e_[i + 2]
+                        for j in range(8):
+                            t = j / 8.0
+                            o.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+                    o.append(q[-1]); q = np.array(o)
+                outline(q, None, sh[2], g(3), closed=False)
+            else: raise ValueError('unknown shape ' + str(k))
+        return lay
 
     def _mips(self, img):
         out = [np.ascontiguousarray(img)]
@@ -439,20 +624,36 @@ class Cut:
         for p in self.leaf_first:
             if p.piece != piece: continue
             v = T.get(p.name)
-            if v is None or self._idle(v): continue
-            out.append(self._entry(p, p.pivot, v))
+            if v is None or self._idle(v[:5]): continue
+            out.append(self._entry(p, p.pivot, v[:5]))
         return out
 
     def _chain(self, p, T, base_act):
-        """everything that moves piece p: its own soft zones, its own turn, then the base it is pinned to"""
+        """everything that moves piece p: its own soft zones, its own turn, then its parent pieces' turns (elbow, then
+        shoulder ...), then the body it is pinned to.  A piece's value may carry a 6th number: stretch along its own
+        length (joint -> tip); the parts pinned further down the limb are carried along without being stretched."""
         act = self._active(T, p.name)
-        v = T.get(p.name)
-        if v is not None and not self._idle(v): act.append(self._entry(None, p.pivot, v))
+        q = p; child = None
+        while True:
+            v = T.get(q.name)
+            if v is not None:
+                k = v[5] if len(v) > 5 else 1.0
+                if abs(k - 1.0) > 1e-3:
+                    ax = math.atan2(q.tip[1] - q.pivot[1], q.tip[0] - q.pivot[0]); c, s_ = math.cos(ax), math.sin(ax)
+                    if child is None:
+                        act.append((None, q.pivot, c, -s_, 0.0, 0.0, 1.0, 1.0, -ax))
+                        act.append((None, q.pivot, c, s_, 0.0, 0.0, k, 1.0, ax))
+                    else:
+                        d = ((child.pivot[0] - q.pivot[0]) * c + (child.pivot[1] - q.pivot[1]) * s_) * (k - 1.0)
+                        act.append((None, q.pivot, 1.0, 0.0, d * c, d * s_, 1.0, 1.0, 0.0))
+                if not self._idle(v[:5]): act.append(self._entry(None, q.pivot, v[:5]))
+            if q.parent is None: break
+            child = q; q = self.parts[q.parent]
         if base_act:
-            fx, fy, ang = self._forward(np.array([[p.pivot[0]]], np.float32), np.array([[p.pivot[1]]], np.float32), base_act)
-            dx, dy, an = float(fx[0, 0]) - p.pivot[0], float(fy[0, 0]) - p.pivot[1], float(ang[0, 0])
+            fx, fy, ang = self._forward(np.array([[q.pivot[0]]], np.float32), np.array([[q.pivot[1]]], np.float32), base_act)
+            dx, dy, an = float(fx[0, 0]) - q.pivot[0], float(fy[0, 0]) - q.pivot[1], float(ang[0, 0])
             if abs(dx) + abs(dy) > 0.05 or abs(an) > 0.0005:
-                act.append((None, p.pivot, math.cos(an), math.sin(an), dx, dy, 1.0, 1.0, an))
+                act.append((None, q.pivot, math.cos(an), math.sin(an), dx, dy, 1.0, 1.0, an))
         return act
 
     def _w(self, p, x, y):
@@ -911,7 +1112,10 @@ class Cut:
     def _face(self, src, m, S, L=0):
         out = None
         M = self.mouth
-        if M is not None:
+        if M is not None and S.get('m_shape'):
+            out = src.copy()
+            FX.mouth_shape(self, out, m, L, S)
+        elif M is not None:
             f = S.get('m_open', 1.0); g = S.get('m_wide', 1.0); fl = S.get('m_flip', 0.0)
             if not M['flip']: fl = 0.0
             if abs(f - 1) > 0.01 or abs(g - 1) > 0.01 or fl > 0.01:
@@ -921,7 +1125,8 @@ class Cut:
             keys = ('lid', 'low', 'tilt', 'blink', 'look', 'pup', 'happy', 'es')
             st = {k: S[k] for k in keys if k in S}
             on = (st.get('lid', 0) > 0.02 or st.get('low', 0) > 0.02 or st.get('blink', 0) > 0.02 or abs(st.get('pup', 1) - 1) > 0.02
-                  or abs(st.get('es', 1) - 1) > 0.01 or (st.get('look') is not None and abs(st['look'][0]) + abs(st['look'][1]) > 0.02))
+                  or abs(st.get('es', 1) - 1) > 0.01 or (st.get('look') is not None and abs(st['look'][0]) + abs(st['look'][1]) > 0.02)
+                  or any((k + str(i)) in S for k in keys for i in range(len(self.eyes))))
             if on:
                 if out is None: out = src.copy()
                 base = out.copy() if M is not None and out is not src else src
@@ -933,6 +1138,9 @@ class Cut:
                     sts.append(s2)
                     self._eye_op(out, base, m, e, s2)
                 for e, s2 in zip(self.eyes, sts): self._eye_wide(out, m, e, s2)
+            if FX.needs(S):
+                if out is None: out = src.copy()
+                FX.apply(self, out, m, S, L)
         return src if out is None else out
 
     # ------------------------------------------------------------ render
@@ -948,6 +1156,32 @@ class Cut:
         my = cv2.warpAffine(my, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         return mx, my
 
+    def shown(self, T):
+        """the pieces on show in this pose, back to front: [(z, piece)]"""
+        vis = T.get('@vis') or {}; var = T.get('@var') or {}; zo = T.get('@z') or {}
+        out = []
+        for i, p in enumerate(self.pieces):
+            q = p; ok = not getattr(p, 'never', False)
+            while q is not None and ok:
+                if q.group is not None:
+                    g = self.groups[q.group]; want = var.get(q.group, g.get(''))
+                    if want not in g: want = g.get('')
+                    ok = (q.variant == want)
+                else: ok = bool(vis.get(q.name, not q.hide))
+                q = self.parts[q.parent] if q.parent else None
+            if ok: out.append((zo.get(p.name, p.z), i, p))
+        out.sort(key=lambda l: (l[0], l[1]))
+        return [(z, p) for z, i, p in out]
+
+    def piece_rot(self, name, T):
+        """how far a piece is turned in all (degrees): its own turn plus its parents'"""
+        r = 0.0; p = self.parts[name]
+        while p is not None:
+            v = T.get(p.name)
+            if v is not None: r += v[0]
+            p = self.parts[p.parent] if getattr(p, 'is_piece', False) and p.parent else None
+        return r
+
     def render(self, T, S, hpx, zov=None):
         """-> (premultiplied BGRA buffer of the whole padded canvas at k px per picture px, k, T)"""
         self.build()
@@ -957,7 +1191,7 @@ class Cut:
         while L < 3 and (0.5 ** (L + 1)) >= k * 0.8: L += 1
         m = 0.5 ** L
         src = self.base[L]
-        if S: src = self._face(src, m, S, L)
+        if S and self.face_on is None: src = self._face(src, m, S, L)
         bw, bh = int(math.ceil(self.cw * k)), int(math.ceil(self.ch * k))
         base_act = self._active(T)
         if not base_act:
@@ -965,9 +1199,16 @@ class Cut:
         else:
             mx, my = self._map(base_act, k, m, 0, 0, bw, bh, 0, 0)
             buf = cv2.remap(src, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-        for p in self.pieces:
+        lay = self.shown(T)
+        # in front of the body: back to front, each over what is there; behind it: nearest first, each under
+        for z, p in [l for l in lay if l[0] > 0] + [l for l in lay if l[0] <= 0][::-1]:
             act = self._chain(p, T, base_act)
             bx0, by0, bx1, by1 = p.box
+            pim = p.mips[L]
+            if p.face:
+                if S: pim = self._face(pim, m, S, L)
+                ys_, xs_ = np.nonzero(p.mips[3][..., 3]); f8 = 8.0
+                bx0, by0, bx1, by1 = xs_.min() * f8 - 8, ys_.min() * f8 - 8, (xs_.max() + 1) * f8 + 8, (ys_.max() + 1) * f8 + 8
             # where does the piece land?
             cxs = np.array([[bx0, bx1, bx1, bx0, (bx0 + bx1) / 2]], np.float32) - self.ox
             cys = np.array([[by0, by0, by1, by1, (by0 + by1) / 2]], np.float32) - self.oy
@@ -979,10 +1220,10 @@ class Cut:
             x0 = max(0, int(math.floor((fx.min() - mar + self.ox) * k))); x1 = min(bw, int(math.ceil((fx.max() + mar + self.ox) * k)) + 1)
             y0 = max(0, int(math.floor((fy.min() - mar + self.oy) * k))); y1 = min(bh, int(math.ceil((fy.max() + mar + self.oy) * k)) + 1)
             if x1 - x0 < 2 or y1 - y0 < 2: continue
-            mx, my = self._map(act, k, m, x0, y0, x1 - x0, y1 - y0, bx0, by0)
-            pc = cv2.remap(p.mips[L], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+            mx, my = self._map(act, k, m, x0, y0, x1 - x0, y1 - y0, p.box[0], p.box[1])
+            pc = cv2.remap(pim, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
             roi = buf[y0:y1, x0:x1]
-            if p.z > 0:
+            if z > 0:
                 ia = 255 - pc[..., 3]
                 roi[...] = cv2.add(cv2.multiply(roi, cv2.merge([ia, ia, ia, ia]), scale=1 / 255.0), pc)
             else:

@@ -58,7 +58,8 @@ def crowd(G, names, xs, y, h, u, t0=0.0, step=0.06, face=1, anim='bounce', emo='
         hh = h * {'waddles': 0.5, 'gummy': 0.36, 'spike': 0.5, 'gnome': 0.5, 'bill': 0.6, 'stan': 1.16, 'ford': 1.16, 'robbie': 1.1,
                   'dipper': 1.0, 'cooldipper': 1.0, 'mabel': 1.0}.get(c, 0.92) * small
         f = face if not isinstance(face, (list, tuple)) else face[k]
-        out.append(actor(G, c, x, y, hh, u, face=f, anim=anim, amp=0.55, ph=k * 0.37, enter=enter, t0=t0 + k * step, emo=emo, cam=cam_, dark=dark, **kw))
+        e_ = ent(emo, ('joy', 'laugh', 'excited', 'grin', 'wink', 'happy', 'love')[k % 7]) if emo == 'joy' else emo
+        out.append(actor(G, c, x, y, hh, u, face=f, anim=anim, amp=0.55, ph=k * 0.37, enter=enter, t0=t0 + k * step, emo=e_, cam=cam_, dark=dark, **kw))
     return out
 
 
@@ -70,8 +71,8 @@ def l95(G):
     cam(G, 1.05, 1.18, cx=640, cy=400, shake=3)
     bgP(G, 4)
     glitter_rain(G, 120, 9, t0=G.t0 - 2.2, size=9)
-    actor(G, 'mabel', 1120, 690, 300, u, face=-1, anim='bounce', amp=0.5, emo='smug', pose='hips', dark=0.9)
-    actor(G, 'pinkie', 470, 720, 560, u, face=1, anim='tremble', amp=0.35, emo='wow', tint=('#ffe9a8', 0.22))
+    actor(G, 'mabel', 1120, 690, 300, u, face=-1, anim='bounce', amp=0.5, emo=ent('smug', 'proud'), pose=ent('hips', kit.seq(u, 'dab', tg, 'hips')), dark=0.9)
+    actor(G, 'pinkie', 470, 720, 560, u, face=1, anim='tremble', amp=0.35, emo=ent('wow', 'shocked' if u < tg else 'starstruck'), pose=ent(None, kit.seq(u, 'shock', tg, 'plead')), tint=('#ffe9a8', 0.22))
     sparkles(G, 26, seed=5, area=(220, 200, 760, 680), size=18, cam=True)
     for k, (ch, t0_) in enumerate((('💣', 0.12), ('💖', te), ('✨', tg))):
         G.em(ch, 780 + k * 125, 250, 92 * pop(u, t0_), cam=False, outline=True)
@@ -92,7 +93,7 @@ def l96(G):
     G.line([(180, 420), (760, 420)], '#f4f1e6', 5, alpha=0.7, cam=True)
     for k in range(3): G.txt('?', 560 + k * 80, 480 + math.sin(G.t * 6 + k) * 8, 80, rot=-10 + k * 10, font='marker', fill=('#ffb3d9', '#fff06a', '#9be7ff')[k],
                              stroke=None, sw=0, cam=True, s_=pop(u, at(G, 96, 'those') + k * 0.08))
-    ap = actor(G, 'pinkie', 980, 700, 520, u, face=-1, anim='rap', amp=0.8, emo='wow', pose='point', tint=('#ffe9a8', 0.12))
+    ap = actor(G, 'pinkie', 980, 700, 520, u, face=-1, anim='rap', amp=0.8, emo=ent('wow', 'confused' if u < 0.7 else 'awe'), pose=ent('point', kit.seq(u, 'shrug', 0.7, 'think', 1.1, 'point')), tint=('#ffe9a8', 0.12))
     hx, hy = ap.pt('head_top')
     G.em('🎓', hx + 10, hy + 6, 120, rot=8, cam=True)
     sparkles(G, 10, seed=5, area=(820, 250, 1150, 680), size=14, cam=True)
@@ -105,11 +106,11 @@ def l97(G):
     cam(G, 1.1, 1.22, cx=560, cy=380, shake=7 * math.exp(-u * 5))
     bgP(G, 2)
     speedlines(G, cx=520, cy=380, alpha=0.35)
-    am = actor(G, 'mabel', 1060, 700, 380, u, face=-1, anim='idle', emo='smug' if u < td else 'wow', pose='think' if u < td else None, show=None if u < td else {'mouth': 'small'})
+    am = actor(G, 'mabel', 1060, 700, 380, u, face=-1, anim='idle', emo=ent('smug' if u < td else 'wow', 'smirk' if u < td else 'shocked'), pose=ent('think' if u < td else None, kit.seq(u, 'pointup', td, 'recoil')), show=None if u < td else {'mouth': 'small'})
     mx, my = am.pt('mouth')
     if u < td: bubble(G, 'WELL, FIRST YOU—', 1010, 250, 30, u, 0.25, tail='br')
     else: G.em('🤐', mx, my - 4, 86 * pop(u, td), cam=True)
-    actor(G, 'pinkie', 430, 760, 640, u, face=1, anim='shake' if u < 0.5 else 'rap', amp=0.8, emo='shout', pose='point')
+    actor(G, 'pinkie', 430, 760, 640, u, face=1, anim='shake' if u < 0.5 else 'rap', amp=0.8, emo=ent('shout', 'scared' if u < td else 'yell'), pose=ent('point', kit.seq(u, 'shock', td, 'point')))
     big(G, 'WAIT!', 330, 130, 190, u, 0.0, fill='#ffffff', stroke='#e11d48', stroke2=INK, rot=-8, shake=16)
     big(G, "DON'T TELL ME!", 800, 480, 76, u, td, fill=PNK['c'], stroke=PNK['dark'], rot=4, shake=10)
 
@@ -123,12 +124,12 @@ def l98(G):
     clipboard(G, 860, 330, 430, 420, "PINKIE'S TO-DO LIST", ['[x] ROUND 2', '[x] GET GLITTER-BOMBED', '[  ] FIGURE OUT GLITTER BOMB', '[  ] ...LATER!!'], u, 0.05, rot=5, step=0.24)
     if u > tl: G.em('📌', 1040, 150, 70 * pop(u, tl), rot=20, cam=False)
     zip_ = ease_in(ramp(u, tl + 0.25, 0.4))
-    ap = actor(G, 'pinkie', 360 - zip_ * 900, 690, 480, u, face=1 if zip_ == 0 else -1, anim='rap' if zip_ == 0 else 'trot', emo='joy', pose='wave' if u > tf and zip_ == 0 else None,
+    ap = actor(G, 'pinkie', 360 - zip_ * 900, 690, 480, u, face=1 if zip_ == 0 else -1, anim=ent('rap' if zip_ == 0 else 'trot', 'rap' if zip_ == 0 else 'run'), emo=ent('joy', 'wink' if zip_ == 0 else 'laugh'), pose='wave' if u > tf and zip_ == 0 else None,
                sx=1 + zip_ * 0.5)
     if zip_ > 0:
         poof(G, 360, 600, tl + 0.25, 220)
         for k in range(5): G.line([(420 - zip_ * 700 + k * 40, 430 + k * 50), (640 - zip_ * 500 + k * 40, 430 + k * 50)], '#ffffff', 8, alpha=0.7 * (1 - zip_), cam=True)
-    actor(G, 'mabel', 1180, 700, 260, u, face=-1, anim='idle', emo='smile', dark=0.9)
+    actor(G, 'mabel', 1180, 700, 260, u, face=-1, anim='idle', emo=ent('smile', 'confused'), pose=ent(None, kit.seq(u, 'hips', tl, 'shrug')), dark=0.9)
 
 
 # ------------------------------------------------------------------ verse: fair points, lessons learned
@@ -139,8 +140,8 @@ def l99(G):
     cam(G, 1.0, 1.1)
     G.image('pony_sunset')
     tape(G, 'OKAY... FAIR POINTS', 70, '#ffffff', INK, u, 0.1, size=38)
-    actor(G, 'pinkie', 330, 660, 470, u, face=1, anim='nod', emo='soft', pose='sit' if u > tp + 0.4 else None)
-    am = actor(G, 'maud', 760, 650, 380, u, face=-1, enter=ent('pop'), t0=ts - 0.25, anim='still', emo='flat')
+    actor(G, 'pinkie', 330, 660, 470, u, face=1, anim='nod', emo=ent('soft', 'embarrassed' if u < tp else 'shy'), pose=ent('sit' if u > tp + 0.4 else None, kit.seq(u, 'nervous', ts, 'shrug', tp + 0.4, 'sit')))
+    am = actor(G, 'maud', 760, 650, 380, u, face=-1, enter=ent('pop'), t0=ts - 0.25, anim='still', emo=ent('flat', 'bored'), pose=ent(None, kit.seq(u, 'stand', ts + 0.5, 'wave')))
     if u > ts - 0.25:
         G.em('🪨', 900, 640, 110 * pop(u, ts - 0.1), cam=True)
         label(G, 'MY SISTER', 770, 215, 38, u, ts, bg='#bfc2cf')
@@ -160,7 +161,7 @@ def l100(G):
     bgP(G, 2)
     rise = ease_back(ramp(u, 0.15, 0.4))
     ap = actor(G, 'pinkie', 640, 640 - rise * 150 + 150, 470, u, face=1, anim='bounce' if u > ts else 'shake' if u > tl else 'rap', amp=0.8,
-               emo='joy' if u > ts else ('wow' if u > tl else 'happy'), pose='cheer' if u > ts else None, shadow=False)
+               emo=ent('joy' if u > ts else ('wow' if u > tl else 'happy'), 'excited' if u > ts else ('dizzy' if u > tl else 'giggle')), pose=ent('cheer' if u > ts else None, kit.seq(u, 'shrug', tl, 'ow', ts, 'cheer')), shadow=False)
     gift(G, 640, 690, 420, 250, lid=ease_out(ramp(u, 0.1, 0.4)))
     hx, hy = ap.pt('head_top')
     if tl - 0.1 < u < ts: orbit(G, ['🌀', '❓', '🌀', '💫', '❓'], hx, hy + 30, 190, 60, 62, 0.7, u, tl - 0.1, 0.05)
@@ -178,7 +179,7 @@ def l101(G):
     tp, tf, tu = at(G, 101, 'party'), at(G, 101, 'finally'), at(G, 101, 'understood')
     cam(G, 1.0, 1.1, cx=640, cx1=700)
     G.image('pony_day')
-    ac = actor(G, 'cranky', 360, 660, 470, u, face=1, anim='idle', emo='angry' if u < tu else 'flat')
+    ac = actor(G, 'cranky', 360, 660, 470, u, face=1, anim='idle', emo=ent('angry' if u < tu else 'flat', 'furious' if u < tp else 'annoyed' if u < tu else 'suspicious'), pose=ent(None, kit.seq(u, 'fists', tf, 'stand', tu, 'think')))
     hx, hy = ac.pt('head_top')
     sgn = pop(u, tp - 0.35)
     if sgn > 0:
@@ -187,8 +188,8 @@ def l101(G):
         G.txt('NO', 210, 250, 54 * sgn, rot=-4, font='anton', fill='#e11d48', stroke=None, sw=0, cam=True)
         G.txt('PARTIES', 210, 305, 44 * sgn, rot=-4, font='anton', fill=INK, stroke=None, sw=0, cam=True)
     drop = ease_out(ramp(u, tf, 0.35))
-    ap = actor(G, 'pinkie', 930, 660, 440, u, face=-1, anim='rap' if u < tf else 'nod', amp=0.7, emo='joy' if u < tp else ('uneasy' if u < tu else 'soft'),
-               pose='cheer' if u < tp else None)
+    ap = actor(G, 'pinkie', 930, 660, 440, u, face=-1, anim='rap' if u < tf else 'nod', amp=0.7, emo=ent('joy' if u < tp else ('uneasy' if u < tu else 'soft'), 'excited' if u < tp else ('confused' if u < tf else 'thinking' if u < tu else 'soft')),
+               pose=ent('cheer' if u < tp else None, kit.seq(u, 'cheer', tp, 'shrug', tf, 'think', tu, 'hug')))
     cannon(G, 1150, 660 + drop * 30, 210, face=-1, rot=drop * 28)
     if u < tf:
         G.em('🎉', 760, 330 + math.sin(G.t * 8) * 8, 90, cam=True, alpha=1 - ramp(u, tf - 0.3, 0.3))
@@ -206,12 +207,12 @@ def l102(G):
     G.image('pony_sunset')
     G.glow(640, 430, 380, '#ffd1e8', 0.5 + 0.2 * math.sin(G.t * 3))
     meet = ease_out(ramp(u, tm - 0.4, 0.6))
-    actor(G, 'cranky', 520, 660, 430, u, face=1, anim='idle', emo='wow' if u < tm else 'soft', show={'eyes': 'happy'} if u > tm + 0.4 else None)
+    actor(G, 'cranky', 520, 660, 430, u, face=1, anim='idle', emo=ent('wow' if u < tm else 'soft', 'shocked' if u < tm + 0.5 else 'love'), show=ent({'eyes': 'happy'} if u > tm + 0.4 else None, None), pose=ent(None, kit.seq(u, 'stand', tm, 'shock', tm + 0.5, 'hug')))
     actor(G, 'matilda', lerp(1500, 790, meet), 660, 410, u, face=-1, anim='trot' if meet < 1 else 'idle', emo='joy' if meet < 1 else 'soft')
     if meet >= 1:
         hearts_float(G, 655, 380, n=9, spread=170, rise=260, size=54)
         heart(G, 655, 250 + math.sin(G.t * 3) * 8, 46 * pop(u, tm + 0.3) * (1 + 0.12 * math.exp(-(G.beatf % 1.0) * 6)), cam=True)
-    actor(G, 'pinkie', 150, 700, 280, u, face=1, anim='bounce', amp=0.6, emo='joy', dark=0.95)
+    actor(G, 'pinkie', 150, 700, 280, u, face=1, anim='bounce', amp=0.6, emo=ent('joy', 'love' if u > tw else 'giggle'), pose=ent(None, kit.seq(u, 'point', tw, 'plead')), dark=0.95)
     G.em('🥹', 1160, 250, 10, alpha=0, cam=True)
     label(G, 'LONG-LOST LOVE: FOUND', 640, 110, 44, u, tm - 0.1, bg='#ff8fb8', fg='#ffffff', tstroke=INK, tsw=0.08)
     big(G, 'WHOLE WORLD: GOOD!', 640, 200, 70, u, tw, fill='#ffffff', stroke='#b03a7a', rot=-2, shake=5)
@@ -227,7 +228,7 @@ def l103(G):
         cam(G, 1.0, 1.08, cx=640, cx1=600)
         G.rays('#ff5fb0', '#ff8fd0', n=14, rot=G.t * 0.05, dark=170)
         cannon(G, 110, 700, 230, face=1, fire=[tc + 0.2, tc + 1.0])
-        actor(G, 'pinkie', 380, 690, 470, G.u, face=1, anim='rap', amp=1.0, emo='angry', pose='point')
+        actor(G, 'pinkie', 380, 690, 470, G.u, face=1, anim='rap', amp=1.0, emo=ent('angry', 'furious'), pose=ent('point', kit.seq(G.u, 'fists', 0.8, 'point')))
 
     def right(G):
         cam(G, 1.0, 1.08, cx=640, cx1=680)
@@ -268,7 +269,7 @@ def l104(G):
     label(G, "RAINBOW'S HAPPINESS", 300, 110, 38, u, th - 0.1, bg='#7fd4f5')
     label(G, 'MY BRAGGING RIGHTS', 990, 110, 34, u, tg - 0.1, bg='#ffe14d', rot=3)
     big(G, '>', 640, 110, 120, u, tb, fill='#ffffff', stroke=PNK['dark'], rot=0, shake=10)
-    actor(G, 'pinkie', 1090, 700, 330, u, face=-1, anim='nod', emo='soft' if u > tb else 'uneasy')
+    actor(G, 'pinkie', 1090, 700, 330, u, face=-1, anim='nod', emo=ent('soft' if u > tb else 'uneasy', 'soft' if u > tb else 'embarrassed'), pose=ent(None, kit.seq(u, 'nervous', tb, 'hug', tg, 'bow')))
     if u > tho: strike(G, 990, 110, 340, u, tho, rot=3)
 
 
@@ -283,7 +284,7 @@ def l105(G):
     actor(G, 'rainbow', 930, 650, 400, u, face=-1, anim='sad', pose='sad', emo='sad', show={'wing': 'fold'}, tint=('#5b8fe8', 0.3 * pop(u, tb)) if u > tb else None)
     drop = ease_out(ramp(u, tq, 0.3))
     cannon(G, 110, 660 + drop * 20, 200, face=1, rot=-drop * 35)
-    ap = actor(G, 'pinkie', 400, 660, 440, u, face=1, anim='idle' if u > ts else 'rap', amp=0.6, emo='sad' if u > ts else 'uneasy', pose='wave' if ts > u > tq else None)
+    ap = actor(G, 'pinkie', 400, 660, 440, u, face=1, anim='idle' if u > ts else 'rap', amp=0.6, emo=ent('sad' if u > ts else 'uneasy', 'sad' if u > ts else 'determined'), pose=ent('wave' if ts > u > tq else None, kit.seq(u, 'stand', tq, 'wave', ts, 'sad')))
     hx, hy = ap.pt('hoofFR')
     if u > tq:
         G.line([(560, 560), (590, 250)], INK, 14, cam=True); G.line([(560, 560), (590, 250)], '#b98a4a', 8, cam=True)
@@ -302,7 +303,7 @@ def l106(G):
     bgP(G, 3)
     G.glow(640, 420, 420, '#ffffff', 0.35)
     actor(G, 'rainbow', 760, 670, 440, u, face=-1, anim='bounce', amp=0.5, emo='joy', show={'wing': 'open'}, pose='hug')
-    actor(G, 'pinkie', 520, 670, 440, u, face=1, anim='bounce', amp=0.5, emo='joy', pose='hug')
+    actor(G, 'pinkie', 520, 670, 440, u, face=1, anim='bounce', amp=0.5, emo=ent('joy', 'soft' if u < tt else 'love'), pose=ent('hug', kit.seq(u, 'shrug', tf + 0.6, 'hug')))
     hearts_float(G, 640, 330, n=8, spread=200, rise=260, size=50)
     toss = ease_in(ramp(u, tf + 0.25, 0.6))
     G.em('🥇', 1040 + toss * 420, 250 - math.sin(toss * math.pi) * 170 + toss * 300, 130 * pop(u, tf - 0.25), rot=toss * 400, cam=True, outline=True)
@@ -320,8 +321,8 @@ def l107(G):
     cam(G, 1.02, 1.14, rot=-2, rot1=2)
     G.rays('#3b2a9c', '#241760', n=16, rot=G.t * 0.04, dark=110)
     lightning(G, 1040, 0, 940, 300, seed=int(G.t * 6), hold=3) if ta < u < ta + 0.5 else None
-    am = actor(G, 'mabel', 1010, 690, 400, u, face=-1, enter='right', t0=to - 0.3, anim='tremble' if u > to else 'idle', amp=0.3, emo='uneasy', pose='think')
-    actor(G, 'pinkie', 400, 720, 560, u, face=1, anim='rap', amp=0.7, emo='smug' if u < to else 'uneasy', pose='point' if u > ta else None)
+    am = actor(G, 'mabel', 1010, 690, 400, u, face=-1, enter=ent('right', 'walk'), t0=to - 0.3, anim='tremble' if u > to else 'idle', amp=0.3, emo=ent('uneasy', 'nervous'), pose=ent('think', 'nervous'))
+    actor(G, 'pinkie', 400, 720, 560, u, face=1, anim='rap', amp=0.7, emo=ent('smug' if u < to else 'uneasy', 'suspicious' if u < ta else 'smirk' if u < tg else 'shocked'), pose=ent('point' if u > ta else None, kit.seq(u, 'think', ta, 'point', tg, 'facepalm')))
     big(G, 'ABANDONMENT?', 760, 130, 110, u, ta - 0.1, fill='#ffffff', stroke='#e11d48', stroke2=INK, rot=4, shake=12, out=to)
     flash_at(G, ta - 0.1, 0.5)
     if u > to:
@@ -338,7 +339,7 @@ def l108(G):
     cam(G, 1.0, 1.16, cx=640, cx1=700, cy1=380, sway=1.5)
     G.image('gf_dusk'); G.dim(0.45, '#0a0618')
     spot(G, 420, 470, 220, 620, 70)
-    am = actor(G, 'mabel', 400, 660, 430, u, face=1, anim='sad' if u < to else 'idle', emo='sad' if u < to else 'wow', pose='sad' if u < to else ('up1' if u > tv else None),
+    am = actor(G, 'mabel', 400, 660, 430, u, face=1, anim='sad' if u < to else 'idle', emo=ent('sad' if u < to else 'wow', 'gloom' if u < to else 'awe' if u < tv else 'starstruck'), pose=ent('sad' if u < to else ('up1' if u > tv else None), kit.seq(u, 'sad', to, 'shock', tv, 'cheer')),
                look=(0.9, -0.2) if u > to else None)
     # the stranger in the dark
     k = smooth(ramp(u, ts - 0.2, 0.5))
@@ -393,7 +394,7 @@ def l109(G):
         label(G, 'BLENDIN', 1030, 500, 44, u, tb - 0.1, bg='#ffe14d', rot=-3)
         actor(G, 'bill', 1170, 640, 190, u, face=-1, enter='pop', t0=tb + 0.2, anim='float', shadow=False, cam=False)
         G.txt('(...ish)', 1030, 556, 30, font='marker', fill='#ffffff', stroke=INK, sw=0.14, alpha=clamp((u - tb - 0.3) / 0.15), rot=-3)
-    actor(G, 'pinkie', 150, 760, 300, u, face=1, anim='rap', amp=0.6, emo='uneasy', cam=False)
+    actor(G, 'pinkie', 150, 760, 300, u, face=1, anim='rap', amp=0.6, emo=ent('uneasy', 'nervous' if u < tb else 'scared'), pose=ent(None, kit.seq(u, 'think', 1.0, 'pointup', tb, 'facepalm')), cam=False)
 
 
 @line(110, tr='white')
@@ -410,12 +411,12 @@ def l110(G):
     # Mabel floating off in her bubble
     j = ramp(u, tp - 0.2, 2.6)
     bx, by = lerp(240, 330, j), lerp(620, 300, ease_io(j)) + math.sin(G.t * 3) * 8
-    actor(G, 'mabel', bx, by + 78, 150, u, anim='float', emo='happy', show={'eyes': 'blink'}, shadow=False, outline=False, talk=False)
+    actor(G, 'mabel', bx, by + 78, 150, u, anim='float', emo='happy', pose=ent(None, 'sit'), show={'eyes': 'blink'}, shadow=False, outline=False, talk=False)
     G.circle(bx, by, 100, '#ff9de6', alpha=0.32, cam=True); G.circle(bx, by, 100, '#ffd9f4', cam=True, w=7)
     G.ellipse(bx - 38, by - 44, 14, 28, '#ffffff', alpha=0.8, cam=True, rot=30)
     if u > tp: label(G, 'PERFECT SUMMER', 300, 110, 36, u, tp, bg='#ff9de6')
     big(G, 'WEIRDMAGEDDON', 700, 520, 116, u, tw - 0.15, grad=('#ffe14d', '#ff3b2f'), stroke=INK, stroke2='#ffffff', rot=-3, shake=18)
-    actor(G, 'dipper', 1040, 700, 250, u, face=-1, enter='right', t0=tw, anim='tremble', emo='shout', pose='ow')
+    actor(G, 'dipper', 1040, 700, 250, u, face=-1, enter='right', t0=tw, anim='tremble', emo=ent('shout', 'scared'), pose=ent('ow', 'cower'))
     impact(G, tw - 0.15, 16)
 
 
@@ -425,8 +426,8 @@ def l111(G):
     cam(G, 1.06, 1.14, cx=640, cy=400, pulse=0.0, sway=1)
     G.image('gf_dusk'); fireflies(G)
     G.glow(640, 430, 420, '#ffd9a8', 0.22)
-    actor(G, 'mabel', 760, 690, 430, u, face=-1, anim='sad', pose='sad', emo='sad', look=(-0.4, 0.8))
-    actor(G, 'pinkie', 470, 690, 430, u, face=1, anim='idle', emo='soft', pose='point' if u > at(G, 111, 'know') else None, gest=False)
+    actor(G, 'mabel', 760, 690, 430, u, face=-1, anim='sad', pose=ent('sad', 'kneel'), emo=ent('sad', 'cry'), look=(-0.4, 0.8))
+    actor(G, 'pinkie', 470, 690, 430, u, face=1, anim='idle', emo='soft', pose=ent('point' if u > at(G, 111, 'know') else None, kit.seq(u, 'stand', at(G, 111, 'know'), 'hug')), enter=ent(None, ('walk', 150)), edur=0.9, gest=False)
     bars(G, smooth(ramp(u, 0, 0.5)))
 
 
@@ -441,8 +442,8 @@ def l112(G):
     hx, hy = ab.pt('head_top')
     label(G, 'MEAN TRIANGLE', 950, 120, 50, u, tm - 0.15, bg='#ffe14d', rot=3)
     arrow(G, 950, 160, 950, 240, '#ffe14d', u=u, t0=tm)
-    actor(G, 'mabel', 110, 700, 280, u, face=1, anim='idle', emo='pout', pose='hips', dark=0.92)
-    actor(G, 'pinkie', 430, 700, 500, u, face=1, anim='rap', amp=0.7, emo='angry', pose='point')
+    actor(G, 'mabel', 110, 700, 280, u, face=1, anim='idle', emo=ent('pout', 'sad' if u < tt else 'annoyed'), pose=ent('hips', kit.seq(u, 'sad', tt, 'cross')), dark=0.92)
+    actor(G, 'pinkie', 430, 700, 500, u, face=1, anim='rap', amp=0.7, emo=ent('angry', 'furious' if u > tt else 'angry'), pose=ent('point', kit.seq(u, 'pointup', tm, 'point', tt, 'fists')))
     if u > tt:
         G.em('🧁', lerp(600, 930, ease_out(ramp(u, tt, 0.25))), lerp(420, 440, ramp(u, tt, 0.25)), 90, rot=(u - tt) * 900, cam=True, alpha=1 - ramp(u, tt + 0.25, 0.1))
         if u > tt + 0.25:
@@ -488,7 +489,7 @@ def l114(G):
     cam(G, 1.0, 1.12, cx=640, cy=370, pulse=0.03 * (1 - fr))
     G.image('bubble_land')
     balloons_up(G, 5, 8, 40, 60, cam_=True, chars=('🫧',))
-    actor(G, 'mabel', 640, 650, 400, u, anim='still' if u > tw else ('idle' if u > ts else 'bounce'), amp=0.5, emo='happy', pose='hug' if u > ts else 'cheer',
+    actor(G, 'mabel', 640, 650, 400, u, anim='still' if u > tw else ('idle' if u > ts else 'bounce'), amp=0.5, emo=ent('happy', 'giggle' if u < ts else 'happy'), pose=ent('hug' if u > ts else 'cheer', kit.seq(u, 'cheer', ts, 'hold')),
           shadow=False, gest=False, show={'eyes': 'happy'} if u > ts else None)
     soap(G, 640, 440, 290 + math.sin(G.t * 2) * 5 * (1 - fr))
     s_ = pop(u, te - 0.1)
@@ -519,9 +520,9 @@ def l115(G):
     G.rect(990, 250, 1170, 600, '#fff6d8', alpha=0.85, cam=True, r=80)
     walk = ramp(u, tg - 0.2, 2.6); fade = 1 - 0.75 * smooth(ramp(u, tl - 0.1, 0.9))
     actor(G, 'ford', lerp(900, 1090, walk), 640, lerp(420, 300, walk), u, face=1, anim='bounce', amp=0.25, alpha=fade, dark=0.7, emo='smile', gest=False, talk=False)
-    actor(G, 'dipper', lerp(760, 1010, walk), 650, lerp(330, 240, walk), u, face=1, anim='bounce', amp=0.25, alpha=fade, dark=0.75, emo='smile', gest=False, talk=False)
+    actor(G, 'dipper', lerp(760, 1010, walk), 650, lerp(330, 240, walk), u, face=1, anim=ent('bounce', 'walk'), amp=0.25, alpha=fade, dark=0.75, emo='smile', gest=False, talk=False)
     label(G, 'GROWING UP  >>', 900, 190, 34, u, tg, bg='#fff6d8', rot=2)
-    am = actor(G, 'mabel', 360, 680, 440, u, face=1, anim='sad' if u < tl else 'tremble', amp=0.4, emo='sad', pose='sad' if u < tl else 'up1', look=(0.9, -0.1))
+    am = actor(G, 'mabel', 360, 680, 440, u, face=1, anim='sad' if u < tl else 'tremble', amp=0.4, emo=ent('sad', 'nervous' if u < tl else 'scared' if u < to else 'cry'), pose=ent('sad' if u < tl else 'up1', kit.seq(u, 'nervous', tl, 'grab', to, 'plead')), look=(0.9, -0.1))
     cx_, cy_ = am.pt('chest')
     ck = pop(u, tg - 0.3)
     G.em('🎂', 130, 640, 190 * ck, cam=True, outline=True)
@@ -539,8 +540,8 @@ def l116(G):
     cam(G, 1.0, 1.1, rot=-2, rot1=2)
     G.image('memphis')
     b2 = int(G.beatf) % 2
-    actor(G, 'mabel', 300, 700, 380, u, face=1, anim='bounce', amp=0.5, emo='happy' if u < tw else 'uneasy', pose='cheer' if u < tw else 'think')
-    actor(G, 'cooldipper', 800, 700, 540, u, face=-1, enter=ent('pop'), anim='bounce', amp=0.9, emo='cool' if b2 else 'joy', pose='radical' if b2 else 'fingerguns')
+    actor(G, 'mabel', 300, 700, 380, u, face=1, anim='bounce', amp=0.5, emo=ent('happy' if u < tw else 'uneasy', 'laugh' if u < ta else 'happy' if u < tw else 'confused'), pose=ent('cheer' if u < tw else 'think', kit.seq(u, 'fingerguns', ta, 'cheer', tw, 'think')))
+    actor(G, 'cooldipper', 800, 700, 540, u, face=-1, enter=ent('pop'), anim='bounce', amp=0.9, emo='cool' if b2 else 'joy', pose=ent('radical' if b2 else 'fingerguns', kit.dance(G, ['art', 'dab', 'fingerguns', 'cheer2'], 2)))
     label(G, 'DIPPY FRESH', 800, 96, 56, u, 0.1, bg='#ff5fb0', fg='#ffffff', tstroke=INK, tsw=0.08, rot=3)
     bubble(G, "YOU'RE ALWAYS RIGHT, DUDETTE!", 1010, 230, 28, u, 0.35, tail='bl', w=300)
     bubble(G, 'WIGGITY-WICKED CHOICE!', 520, 210, 26, u, tn, tail='br', w=260)
@@ -557,12 +558,12 @@ def l117(G):
     cam(G, 1.0, 1.1, cx=640, cx1=680)
     G.image('stage_blue')
     for k, x in enumerate((700, 880, 1060)):
-        ac = actor(G, 'cooldipper', x, 640, 330, u, face=-1, anim='bounce', amp=0.8, pose='radical', emo='joy', enter='bottom', t0=0.04 * k, dark=0.88)
+        ac = actor(G, 'cooldipper', x, 640, 330, u, face=-1, anim='bounce', amp=0.8, pose=ent('radical', kit.dance(G, ['disco', 'dab', 'cheer2', 'art'], 2, ph=k)), emo='joy', enter='bottom', t0=0.04 * k, dark=0.88)
         hx, hy = ac.pt('head_top')
         j = (G.beatf * 0.5 + k / 3.0) % 1.0
         G.txt(('OOH~', 'YEAH~', 'SO TRUE~')[k], hx + 20, hy - 20 - j * 70, 34, rot=-8 + k * 8, alpha=math.sin(math.pi * j), font='lucky', fill='#9be7ff', stroke=INK, sw=0.14, cam=True)
         G.em('🎵', hx - 50 + k * 10, hy - 40 - ((j + 0.5) % 1.0) * 80, 40, alpha=math.sin(math.pi * ((j + 0.5) % 1.0)), cam=True)
-    am = actor(G, 'mabel', 330, 700, 470, u, face=1, anim='rap', amp=0.9, emo='joy', pose='cheer', talk=True)
+    am = actor(G, 'mabel', 330, 700, 470, u, face=1, anim='rap', amp=0.9, emo=ent('joy', 'excited' if u < ts else 'scream'), pose=ent('cheer', kit.seq(u, 'disco', ts, 'cheer2')), talk=True)
     mx, my = am.pt('handR')
     G.em('🎤', mx + 6, my - 30, 90, rot=-20, cam=True, outline=True)
     label(G, 'NOT A BROTHER', 330, 110, 44, u, tb - 0.2, bg='#ffffff')
@@ -585,7 +586,7 @@ def l118(G):
     guest(G, 'turnip', 280, 610, 180, u, tp - 0.1, name='MR. TURNIP')
     guest(G, 'flour', 480, 620, 190, u, tp + 0.05, name='MADAME LE FLOUR')
     guest(G, 'rock', 1040, 630, 160, u, tp + 0.2, name='ROCKY')
-    ap = actor(G, 'pinkie', 770, 670, 430, u, face=-1, anim='tremble', amp=0.3, emo='uneasy', gray=0.7, dark=0.92, talk=True, show={'mouth': 'wavy'} if (G.beatf % 2) < 1 else None)
+    ap = actor(G, 'pinkie', 770, 670, 430, u, face=-1, anim='tremble', amp=0.3, emo=ent('uneasy', 'dizzy' if u < tf else 'gloom'), pose=ent(None, kit.seq(u, 'open', tf, 'sit')), gray=0.7, dark=0.92, talk=True, show={'mouth': 'wavy'} if (G.beatf % 2) < 1 else None)
     hx, hy = ap.pt('head_top')
     party_hat(G, hx - 6, hy + 14, 90, rot=-10, cam=True)
     label(G, 'PRETEND COMPANIONS', 400, 130, 46, u, tp, bg='#c9ccd1')
@@ -617,7 +618,7 @@ def l119(G):
     else:
         for x in (300, 980): poof(G, x, 450, tco + 0.1, 280)
         hearts_float(G, 640, 330, n=6, spread=260, rise=220, size=46)
-    actor(G, 'pinkie', 640, 730, 470, u, face=1, anim='rap', amp=0.7, emo='soft' if u < tc else 'sad' if u < tco else 'smile', pose='point' if tc < u < tco else None)
+    actor(G, 'pinkie', 640, 730, 470, u, face=1, anim='rap', amp=0.7, emo=ent('soft' if u < tc else 'sad' if u < tco else 'smile', 'soft' if u < tc else 'sad' if u < tco else 'determined'), pose=ent('point' if tc < u < tco else None, kit.seq(u, 'hug', tc, 'shrug', tco, 'proud')))
     big(G, "CAN'T HELP YOU", 640, 100, 84, u, tc, fill='#ffffff', stroke=PNK['dark'], rot=-2, shake=8)
     big(G, 'CARRY ON', 640, 190, 100, u, tco, fill=PNK['c'], stroke=PNK['dark'], rot=2, shake=8)
 
@@ -635,7 +636,7 @@ def l120(G):
     for k, c in enumerate(('fluttershy', 'rarity', 'rainbow')):
         actor(G, c, 250 + k * 120 - push * (110 + k * 20), 620 + (k % 2) * 16, 300, u, face=1, anim='sad' if push > 0.5 else 'idle', emo='sad' if push > 0.2 else 'uneasy',
               pose='cower' if 0.05 < push < 1 else ('sad' if push >= 1 else None), gray=0.5, dark=0.9, ph=k * 0.4, show={'wing': 'fold'} if c != 'rarity' else None)
-    ap = actor(G, 'pinkie', 640 - push * 140, 680, 400, u, face=1, anim='sad' if u > th else 'idle', emo='sad' if u > ta else 'wow', pose='cower' if tp < u < th else ('sad' if u >= th else None),
+    ap = actor(G, 'pinkie', 640 - push * 140, 680, 400, u, face=1, anim='sad' if u > th else 'idle', emo=ent('sad' if u > ta else 'wow', 'cry' if u > th else 'hurt' if u > ta else 'shocked'), pose=ent('cower' if tp < u < th else ('sad' if u >= th else None), kit.seq(u, 'plead', tp, 'recoil', th, 'sit')),
                gray=0.5 * smooth(ramp(u, th, 0.6)))
     cx_, cy_ = ap.pt('chest')
     label(G, 'PUSHED AWAY', 1000, 130, 46, u, tp, bg='#b48cff', rot=3)
@@ -662,8 +663,8 @@ def l121(G):
         r2 = ease_out(ramp(u, ts - 0.1 + i * 0.1, 0.5))
         x = lerp(1500, 930 + i * 115, r2) if i else lerp(-300, 250, r2)
         actor(G, c, x, 610 + (i % 2) * 22, 300, u, face=-1 if i else 1, anim='bounce', amp=0.5, emo='joy', ph=i * 0.3, show={'wing': 'open'} if c != 'rarity' else None)
-    actor(G, 'pinkie', lerp(-320, 480, rush), 670 - math.sin(rush * math.pi) * 90, 420, u, face=1, anim='bounce' if rush >= 1 else 'still', amp=0.6, emo='shout' if rush < 1 else 'joy',
-          pose='leap' if rush < 1 else ('hug' if u > ts else None))
+    actor(G, 'pinkie', lerp(-320, 480, rush), 670 - math.sin(rush * math.pi) * 90, 420, u, face=1, anim='bounce' if rush >= 1 else 'still', amp=0.6, emo=ent('shout' if rush < 1 else 'joy', 'yell' if rush < 1 else 'determined' if u < tr else 'love'),
+          pose=ent('leap' if rush < 1 else ('hug' if u > ts else None), 'leap' if rush < 1 else kit.seq(u, 'fists', ts, 'hug', td, 'cheer')))
     if u > ts:
         shockwave(G, G.t0 + ts, 640, 430, '#ffffff', r1=900, dur=0.6)
         glitter_burst(G, G.t0 + ts, 640, 430, n=160, a0=-180, a1=180, speed=1100, life=2.4, cam=True)
@@ -683,7 +684,7 @@ def l122(G):
     if k < 1: G.grade(sat=0.35 + 0.65 * k)
     ac = actor(G, 'cheese', 860, 670, 450, u, face=-1, anim='sad' if k < 0.5 else 'bounce', amp=0.7, emo='sad' if k < 0.5 else 'joy', pose='sad' if k < 0.5 else ('cheer' if u > tl + 0.3 else None),
                gray=0.75 * (1 - k))
-    ap = actor(G, 'pinkie', 400, 670, 440, u, face=1, anim='rap', amp=0.8, emo='soft' if k < 0.5 else 'joy', pose='point' if k < 0.5 else None)
+    ap = actor(G, 'pinkie', 400, 670, 440, u, face=1, anim='rap', amp=0.8, emo=ent('soft' if k < 0.5 else 'joy', 'soft' if k < 0.5 else 'laugh'), pose=ent('point' if k < 0.5 else None, 'hug' if k < 0.5 else 'cheer'))
     hx, hy = ap.pt('hoofFR')
     G.em('🐔', 610 + math.sin(G.t * 7) * 10, 420 + math.cos(G.t * 9) * 8, 130, rot=math.sin(G.t * 8) * 25, cam=True, outline=True)
     if k >= 1: haha(G, 8, 5, area=(560, 90, 1220, 330), u=u, t0=tl, step=0.07, size=64)
@@ -700,7 +701,7 @@ def l123(G):
     bgP(G, 1)
     cannon(G, 100, 600, 210, face=1, fire=[tr, tr + 0.25])
     cannon(G, 1190, 600, 210, face=-1, fire=[tr + 0.12], seed=91)
-    actor(G, 'pinkie', 420, 600, 400, u, face=1, anim='rap', amp=0.9, emo='joy', pose='cheer' if u > tr else None)
+    actor(G, 'pinkie', 420, 600, 400, u, face=1, anim='rap', amp=0.9, emo=ent('joy', 'proud' if u < tm else 'giggle' if u < tr else 'laugh'), pose=ent('cheer' if u > tr else None, kit.seq(u, 'shrug', tm, 'open', tr, 'cheer')))
     cheese(G, 860, 600, 290, u, 0.0, 'happy', face=-1, enter='right')
     crowd(G, ['fluttershy', 'twilight', 'rarity', 'rainbow', 'maud', 'starlight'], (130, 1150), 790, 290, u, 0.1, 0.05, face=[1, 1, 1, -1, -1, -1], cam_=False, dark=0.9)
     if u > tm: haha(G, 10, 3, area=(120, 70, 1160, 300), u=u, t0=tm, step=0.08, size=66)
@@ -718,7 +719,7 @@ def l124(G):
     z = ease_io(ramp(u, tc - 0.3, 0.8))
     G.set_cam(lerp(1.0, 1.75, z) * (1 + 0.02 * G.pulse), lerp(640, kx + 110, z), lerp(360, ky - 20, z), math.sin(G.t * 0.9) * 0.4, 0, 0)
     bgP(G, 3)
-    ap = actor(G, 'pinkie', 520, 700, 620, u, face=1, anim='idle', amp=0.3, emo='soft', gest=False)
+    ap = actor(G, 'pinkie', 520, 700, 620, u, face=1, anim='idle', amp=0.3, emo=ent('soft', 'shy' if u < tm else 'determined'), gest=False)
     kx, ky = ap.pt('cutie')
     G.circle(kx, ky, 74 + math.sin(G.t * 6) * 5, '#ffffff', cam=True, w=6, alpha=0.9 * z)
     sparkles(G, 8, seed=2, area=(kx - 110, ky - 110, kx + 110, ky + 110), size=12, cam=True, k=z)
@@ -738,7 +739,7 @@ def l125(G):
     tr, tt, tl, tb = at(G, 125, 'reminder'), at(G, 125, 'thing'), at(G, 125, 'love'), at(G, 125, 'best')
     cam(G, 1.0, 1.1, cy=370, cy1=330)
     G.image('pony_day')
-    ap = actor(G, 'pinkie', 260, 690, 430, u, face=1, anim='bounce', amp=0.5, emo='joy' if u > tl else 'soft', look=(0.5, -0.8), pose='sit' if u < tl else 'cheer')
+    ap = actor(G, 'pinkie', 260, 690, 430, u, face=1, anim='bounce', amp=0.5, emo=ent('joy' if u > tl else 'soft', 'love' if u > tl else 'soft'), look=(0.5, -0.8), pose=ent('sit' if u < tl else 'cheer', kit.seq(u, 'sit', tl, 'rear', tb, 'cheer')))
     kx, ky = ap.pt('cutie')
     who = ('twilight', 'mabel', 'rainbow')
     for k in range(3):
@@ -766,8 +767,8 @@ def l126(G):
         G.image('bubble_land')
     else:
         G.image('gf_dusk'); fireflies(G); G.glow(640, 430, 460, '#ffd9a8', 0.3)
-    actor(G, 'dipper', 770, 670, 400, u, face=-1, anim='idle' if not out else 'bounce', amp=0.5, emo='smile' if not out else 'joy', pose='open' if not out else 'hug')
-    actor(G, 'mabel', 540, 670, 420, u, face=1, anim='idle' if not out else 'bounce', amp=0.5, emo='angry' if not out else 'joy', pose='punch' if tl < u < tpop else ('hug' if out else None),
+    actor(G, 'dipper', 770, 670, 400, u, face=-1, anim='idle' if not out else 'bounce', amp=0.5, emo=ent('smile' if not out else 'joy', 'soft' if not out else 'laugh'), pose='open' if not out else 'hug')
+    actor(G, 'mabel', 540, 670, 420, u, face=1, anim='idle' if not out else 'bounce', amp=0.5, emo=ent('angry' if not out else 'joy', 'determined' if not out else 'laugh'), pose=ent('punch' if tl < u < tpop else ('hug' if out else None), 'punch' if tl < u < tpop else ('cheer2' if out else 'fists')),
           talk=False)
     if not out:
         w = ramp(u, tl, tpop - tl)
@@ -781,7 +782,7 @@ def l126(G):
         emoji_burst(G, ['🫧', '✨', '🫧'], G.t0 + tpop, 650, 440, n=22, speed=900, size=60, a0=-180, a1=180, cam=True, life=1.6)
         big(G, 'POP!', 650, 200, 200, u, tpop, fill='#ffffff', stroke='#ff5fb0', stroke2=INK, rot=-6, shake=16, out=tp)
         flash_at(G, tpop, 0.7, 0.2, '#ffd9f4')
-        actor(G, 'pinkie', 1120, 710, 330, u, face=-1, enter='right', t0=tp - 0.25, anim='bounce', amp=0.8, emo='joy', pose='cheer')
+        actor(G, 'pinkie', 1120, 710, 330, u, face=-1, enter=ent('right', 'trot'), t0=tp - 0.25, anim='bounce', amp=0.8, emo=ent('joy', 'proud'), pose=ent('cheer', kit.seq(u, 'stand', tp + 0.9, 'cheer')))
         actor(G, 'waddles', 230, 690, 190, u, face=1, enter='left', t0=tp, anim='bounce', emo='joy')
         big(G, "I'M SO PROUD!", 640, 120, 100, u, tp, grad=('#fff06a', '#ff9f1c'), stroke=PNK['dark'], rot=-3, shake=10)
         label(G, 'BRAVE CHOICE', 640, 225, 40, u, tc - 0.2, bg='#ffffff', rot=2)
@@ -793,10 +794,10 @@ def l127(G):
     th, tn, ta, tv = at(G, 127, 'happiness'), at(G, 127, 'never'), at(G, 127, 'angry'), at(G, 127, 'voice')
     cam(G, 1.0, 1.1)
     bgP(G, 2)
-    actor(G, 'pinkie', 350, 720, 540, u, face=1, anim='rap', amp=0.9, emo='happy', pose='proud' if u < tn else None)
+    actor(G, 'pinkie', 350, 720, 540, u, face=1, anim='rap', amp=0.9, emo=ent('happy', 'soft' if u < tn else 'smirk' if u < ta else 'giggle'), pose=ent('proud' if u < tn else None, kit.seq(u, 'proud', tn, 'shrug', ta, 'point')))
     hug = u > tv - 0.1
-    am = actor(G, 'mabel', 900 + (30 if hug else 0), 690, 300, u, face=1, enter='pop', t0=tn - 0.3, anim='bounce' if hug else 'shake', amp=0.5, emo='joy' if hug else 'angry',
-               pose='hug' if hug else 'hips', talk=False)
+    am = actor(G, 'mabel', 900 + (30 if hug else 0), 690, 300, u, face=1, enter='pop', t0=tn - 0.3, anim='bounce' if hug else 'shake', amp=0.5, emo=ent('joy' if hug else 'angry', 'love' if hug else 'furious'),
+               pose=ent('hug' if hug else 'hips', 'hug' if hug else 'fists'), talk=False)
     ad = actor(G, 'dipper', 1100 - (30 if hug else 0), 690, 290, u, face=-1, enter='pop', t0=tn - 0.2, anim='bounce' if hug else 'shake', amp=0.5, emo='smile' if hug else 'angry',
                pose='hug' if hug else 'point')
     if tn < u and not hug:
@@ -819,10 +820,10 @@ def l128(G):
     bgM(G, 4)
     glitter_rain(G, 70, 4, t0=G.t0 - 3, size=8)
     orbit(G, ['🧶', '✨', '🪝', '🔥', '🎨', '🩹', '⭐', '🧦'], 640, 400, 430, 150, 76, 0.22, u, td - 0.2, 0.05)
-    am = actor(G, 'mabel', 640, 700, 500, u, anim='bounce', amp=0.8, pose='shrug' if u < tc else 'cheer', emo='smug' if u < tc else 'joy')
+    am = actor(G, 'mabel', 640, 700, 500, u, anim='bounce', amp=0.8, pose=ent('shrug' if u < tc else 'cheer', kit.seq(u, 'proud', td, 'ow', tc, 'cheer')), emo=ent('smug' if u < tc else 'joy', 'proud' if u < td else 'shocked' if u < tc else 'laugh'))
     cx_, cy_ = am.pt('chest')
     actor(G, 'waddles', 900, 690, 200, u, face=-1, anim='bounce', emo='happy', enter='pop', t0=td)
-    actor(G, 'pinkie', 200, 720, 330, u, face=1, anim='rap', amp=0.8, emo='joy', pose='point')
+    actor(G, 'pinkie', 200, 720, 330, u, face=1, anim='rap', amp=0.8, emo=ent('joy', 'grin' if u < tc else 'wink'), pose=ent('point', kit.seq(u, 'point', tc, 'fingerguns')))
     big(G, 'WONDERFUL', 330, 90, 92, u, tw - 0.05, fill='#ffffff', stroke=MAB['dark'], rot=-4, shake=8)
     big(G, 'DISASTER', 930, 130, 120, u, td - 0.05, grad=('#ffe14d', '#ff9f1c'), stroke=INK, stroke2='#ffffff', rot=5, shake=16)
     if u > tc - 0.2:
@@ -839,8 +840,8 @@ def l129(G):
     cam(G, 1.0, 1.2, cx=640, cx1=560, cy1=390, shake=7 * ch)
     G.rays('#c2267f', '#8e1560', n=18, rot=G.t * (0.05 + 0.3 * ch), dark=120)
     speedlines(G, cx=520, cy=380, alpha=0.2 + 0.4 * ch)
-    actor(G, 'mabel', 1090, 700, 360, u, face=-1, anim='idle', emo='smug' if u < tf else 'wow', pose='hips' if u < tf else 'ow')
-    actor(G, 'pinkie', 200, 700, 470, u, face=1, anim='rap', amp=0.9, emo='smug' if u < tf else 'shout', pose='point' if u > tf else None)
+    actor(G, 'mabel', 1090, 700, 360, u, face=-1, anim='idle', emo=ent('smug' if u < tf else 'wow', 'smirk' if u < tf else 'nervous'), pose=ent('hips' if u < tf else 'ow', kit.seq(u, 'cross', tf, 'recoil')))
+    actor(G, 'pinkie', 200, 700, 470, u, face=1, anim='rap', amp=0.9, emo=ent('smug' if u < tf else 'shout', 'smirk' if u < tf else 'yell'), pose=ent('point' if u > tf else None, kit.seq(u, 'think', tcp, 'flex', tf, 'pointup', ta, 'point')))
     mx, my = cannon(G, 470, 700, 330, face=1, rot=-6 * ch)
     if ch > 0:
         G.glow(mx, my, 90 + 190 * ch + math.sin(G.t * 40) * 14, '#fff6c0', 0.5 + 0.5 * ch)
@@ -861,7 +862,7 @@ def l130(G):
     bgM(G, 2)
     k = pop(u, ts)
     crowd(G, ['stan', 'dipper', 'waddles', 'ford'], [820, 960, 1080, 1190], 660, 300, u, tgo - 0.3, 0.06, face=-1, dark=0.92)
-    am = actor(G, 'mabel', 400, 700, 500, u, anim='bounce', amp=0.9, emo='joy', pose='cheer')
+    am = actor(G, 'mabel', 400, 700, 500, u, anim='bounce', amp=0.9, emo=ent('joy', 'starstruck' if u > ts else 'excited'), pose=ent('cheer', kit.seq(u, 'open', tg, 'cheer', ts, 'disco')))
     hx, hy = am.pt('handR')
     glitter_burst(G, G.t0 + tg, hx, hy - 20, n=200, a0=-150, a1=10, speed=1200, life=2.6, size=10, cam=True)
     if k > 0: sparkles(G, 44, seed=8, size=24, k=k, cam=False); glitter_rain(G, 90, 5, t0=G.t0 + ts - 1.0, size=8)
@@ -883,7 +884,7 @@ def l131(G):
     if k > 0: rainbow_arc(G, 640, 720, 560, w=22, k=k, alpha=0.95)
     actor(G, 'fluttershy', 900, 660, 380, u, face=-1, anim='sad' if k < 0.5 else 'bounce', emo='sad' if k < 0.5 else 'joy', pose='sad' if k < 0.5 else None, gray=0.6 * (1 - k),
           show={'wing': 'fold'} if k < 0.5 else {'wing': 'open'})
-    actor(G, 'pinkie', 420, 670, 440, u, face=1, anim='rap', amp=0.9, emo='soft' if k < 0.5 else 'joy', pose='hug' if k < 0.5 else 'cheer')
+    actor(G, 'pinkie', 420, 670, 440, u, face=1, anim='rap', amp=0.9, emo=ent('soft' if k < 0.5 else 'joy', 'soft' if k < 0.5 else 'laugh'), pose='hug' if k < 0.5 else 'cheer')
     if u > tbe: confetti_burst(G, G.t0 + tbe, 560, 420, n=140, a0=-140, a1=-20, speed=1300, cam=True)
     big(G, 'BAD TIMES', 420, 110, 84, u, tb - 0.15, fill='#c9ccd1', stroke='#1a1d29', rot=-3, shake=4, out=tbe)
     big(G, 'BETTER!', 640, 130, 150, u, tbe - 0.05, grad=('#fff06a', '#ff5fb0'), stroke='#ffffff', stroke2=INK, rot=-4, shake=14)
@@ -897,8 +898,8 @@ def l132(G):
     bgP(G, 1)
     s = ease_io(ramp(u, tt - 0.35, 0.7))
     tx = lerp(560, 900, s)
-    actor(G, 'pinkie', 300, 690, 450, u, face=1, anim='rap', amp=0.6, emo='soft', pose='point')
-    actor(G, 'mabel', 1100, 690, 400, u, face=-1, anim='idle', emo='wow' if s > 0.5 else 'uneasy', pose='open' if s > 0.5 else None)
+    actor(G, 'pinkie', 300, 690, 450, u, face=1, anim='rap', amp=0.6, emo=ent('soft', 'smile'), pose=ent('point', kit.seq(u, 'grab', th, 'open')))
+    actor(G, 'mabel', 1100, 690, 400, u, face=-1, anim='idle', emo=ent('wow' if s > 0.5 else 'uneasy', 'awe' if s > 0.5 else 'confused'), pose=ent('open' if s > 0.5 else None, 'grab' if s > 0.5 else 'think'))
     G.glow(tx, 470, 220, '#fff06a', 0.7)
     G.em('🏆', tx, 500, 260, rot=math.sin(G.t * 5) * 4 * (1 - s), cam=True, outline=True)
     sparkles(G, 10, seed=3, area=(tx - 160, 330, tx + 160, 640), size=16, cam=True)
@@ -916,8 +917,8 @@ def l133(G):
     toss = ease_in(ramp(u, 0.0, 0.7))
     G.em('🏆', 900 + toss * 500, 450 - math.sin(toss * 2.4) * 380, 220 * (1 - 0.4 * toss), rot=toss * 500, cam=True, outline=True)
     leap = ease_out(ramp(u, tf - 0.35, 0.45))
-    actor(G, 'mabel', 750, 690, 460, u, face=-1, anim='bounce' if leap >= 1 else 'idle', amp=0.6, emo='joy' if leap > 0.6 else 'wow', pose='hug' if leap > 0.6 else 'open', talk=False)
-    actor(G, 'pinkie', lerp(260, 540, leap), 690 - math.sin(leap * math.pi) * 130, 450, u, face=1, anim='bounce' if leap >= 1 else 'still', amp=0.6, emo='joy',
+    actor(G, 'mabel', 750, 690, 460, u, face=-1, anim='bounce' if leap >= 1 else 'idle', amp=0.6, emo=ent('joy' if leap > 0.6 else 'wow', 'love' if leap > 0.6 else 'shocked'), pose='hug' if leap > 0.6 else 'open', talk=False)
+    actor(G, 'pinkie', lerp(260, 540, leap), 690 - math.sin(leap * math.pi) * 130, 450, u, face=1, anim='bounce' if leap >= 1 else 'still', amp=0.6, emo=ent('joy', 'love' if leap >= 1 else 'excited'),
           pose='leap' if 0 < leap < 1 else ('hug' if leap >= 1 else None))
     if leap >= 1:
         hearts_float(G, 640, 330, n=10, spread=260, rise=280, size=56)
@@ -954,8 +955,8 @@ def l134(G):
     ts = at(G, 134, 'so')
     cam(G, 1.2, 1.3, cx=600, cy=330, shake=8 * math.exp(-max(0, u - ts) * 6) if u > ts else 0)
     party_bg(G, 2)
-    actor(G, 'mabel', 1060, 700, 330, u, face=-1, anim='tremble', amp=0.3, emo='wow', tint=('#ffffff', 0.12))
-    actor(G, 'pinkie', 470, 900, 860, u, face=1, anim='bounce', amp=0.5, emo='shout' if u > ts else 'joy', shadow=False)
+    actor(G, 'mabel', 1060, 700, 330, u, face=-1, anim='tremble', amp=0.3, emo=ent('wow', 'shocked'), pose=ent(None, 'recoil'), tint=('#ffffff', 0.12))
+    actor(G, 'pinkie', 470, 900, 860, u, face=1, anim='bounce', amp=0.5, emo=ent('shout' if u > ts else 'joy', 'scream' if u > ts else 'excited'), pose=ent(None, 'cheer'), shadow=False)
     big(G, 'SO!', 930, 230, 300, u, ts, grad=('#fff06a', '#ff5fb0'), stroke='#ffffff', stroke2=INK, rot=6, shake=20)
 
 
@@ -965,8 +966,8 @@ def l135(G):
     tb, ts = at(G, 135, 'best-friend'), at(G, 135, 'sweaters')
     cam(G, 1.0, 1.1)
     party_bg(G, 3)
-    actor(G, 'pinkie', 260, 700, 440, u, face=1, anim='bounce', amp=0.9, emo='joy', pose='cheer')
-    actor(G, 'mabel', 1040, 700, 420, u, face=-1, anim='bounce', amp=0.7, emo='wow' if u < ts + 0.3 else 'joy', pose='cheer' if u > ts + 0.3 else 'open')
+    actor(G, 'pinkie', 260, 700, 440, u, face=1, anim='bounce', amp=0.9, emo=ent('joy', 'starstruck'), pose=ent('cheer', kit.seq(u, 'plead', ts, 'cheer')))
+    actor(G, 'mabel', 1040, 700, 420, u, face=-1, anim='bounce', amp=0.7, emo=ent('wow' if u < ts + 0.3 else 'joy', 'awe' if u < ts + 0.3 else 'scream'), pose=ent('cheer' if u > ts + 0.3 else 'open', kit.seq(u, 'shock', ts + 0.3, 'cheer2')))
     for k, nm in enumerate(('sweater_bff_pink', 'sweater_bff_blue')):
         s_ = pop(u, tb + k * 0.15)
         x = 530 + k * 230
@@ -982,8 +983,8 @@ def l136(G):
     tm, tb = at(G, 136, 'matching'), at(G, 136, 'bracelets')
     cam(G, 1.05, 1.18, cx=640, cy=400)
     party_bg(G, 4)
-    ap = actor(G, 'pinkie', 330, 720, 480, u, face=1, anim='bounce', amp=0.6, emo='joy', pose='point')
-    am = actor(G, 'mabel', 960, 720, 450, u, face=-1, anim='bounce', amp=0.6, emo='joy', pose='point')
+    ap = actor(G, 'pinkie', 330, 720, 480, u, face=1, anim='bounce', amp=0.6, emo=ent('joy', 'excited'), pose='point')
+    am = actor(G, 'mabel', 960, 720, 450, u, face=-1, anim='bounce', amp=0.6, emo=ent('joy', 'love'), pose='point')
     hx, hy = ap.pt('hoofFR'); mx, my = am.pt('handR')
     s_ = pop(u, tb - 0.25)
     for k in range(2):
@@ -1007,8 +1008,8 @@ def l137(G):
     cannon(G, 1210, 610, 230, face=-1, fire=[tp + 0.15, tf, tb + 0.1], seed=71, cam_=True)
     crowd(G, ['stan', 'twilight', 'rainbow', 'cranky', 'matilda', 'rarity', 'fluttershy', 'ford'], (190, 1090), 600, 290, u, tp - 0.1, 0.05, face=[1, 1, 1, 1, -1, -1, -1, -1], dark=0.9)
     crowd(G, ['dipper', 'spike', 'cheese', 'gnome', 'gummy', 'maud', 'waddles'], [120, 250, 400, 880, 980, 1080, 1200], 700, 300, u, tc - 0.1, 0.05, face=[1, 1, 1, -1, -1, -1, -1])
-    actor(G, 'pinkie', 520, 720, 430, u, face=1, anim='bounce', amp=1.0, emo='shout', pose='cheer')
-    actor(G, 'mabel', 760, 720, 420, u, face=-1, anim='bounce', amp=1.0, emo='joy', pose='cheer', talk=False)
+    actor(G, 'pinkie', 520, 720, 430, u, face=1, anim='bounce', amp=1.0, emo=ent('shout', 'scream'), pose=ent('cheer', kit.seq(u, 'cheer', tc, 'rear', tf, 'leap', tb, 'cheer')))
+    actor(G, 'mabel', 760, 720, 420, u, face=-1, anim='bounce', amp=1.0, emo=ent('joy', 'laugh' if u < tf else 'scream'), pose=ent('cheer', kit.seq(u, 'cheer', tc, 'dab', tf, 'disco', tb, 'cheer2')), talk=False)
     bunting(G, 40, k=ease_out(ramp(u, 0.0, 0.4)))
     big(G, 'A PARTY', 640, 150, 150, u, tp - 0.1, grad=('#fff06a', '#ff5fb0'), stroke='#ffffff', stroke2=INK, rot=-4, shake=14, out=tc)
     big(G, 'TO CELEBRATE', 640, 150, 110, u, tc, fill='#ffffff', stroke=PNK['dark'], rot=3, shake=10, out=tf)
@@ -1024,14 +1025,14 @@ def l138(G):
     cam(G, 1.0, 1.16, cx=640, cx1=720, cy1=400)
     party_bg(G, 1)
     G.glow(860, 520, 300 * pop(u, tw - 0.2), '#ffffff', 0.7)
-    actor(G, 'mabel', 1120, 700, 360, u, face=-1, anim='bounce', amp=0.5, emo='smug', pose='hips')
+    actor(G, 'mabel', 1120, 700, 360, u, face=-1, anim='bounce', amp=0.5, emo=ent('smug', 'giggle'), pose=ent('hips', kit.seq(u, 'hips', tw, 'cheer')))
     aw = actor(G, 'waddles', 860, 680, 300, u, face=-1, enter='pop', t0=tw - 0.25, anim='bounce', amp=0.7, emo='happy')
     if aw:
         hx, hy = aw.pt('head_top')
         party_hat(G, hx + 6, hy + 16, 100, rot=10, cam=True)
         sparkles(G, 12, seed=6, area=(700, 380, 1020, 700), size=16, cam=True)
         label(G, 'GUEST OF HONOR?', 860, 330, 38, u, tw + 0.1, bg='#ffb3c8', rot=3)
-    actor(G, 'pinkie', 380, 700, 500, u, face=1, anim='tremble' if u < tc else 'bounce', amp=0.6, emo='wow' if u < tw else 'joy', pose='rear' if u > tw else None)
+    actor(G, 'pinkie', 380, 700, 500, u, face=1, anim='tremble' if u < tc else 'bounce', amp=0.6, emo=ent('wow' if u < tw else 'joy', 'awe' if u < tc else 'plead' if u < tw else 'excited'), pose=ent('rear' if u > tw else None, kit.seq(u, 'shock', tc, 'plead', tw, 'rear')))
     big(G, 'OOH!', 300, 140, 200, u, to, fill='#ffffff', stroke='#ff5fb0', stroke2=INK, rot=-8, shake=14)
 
 
@@ -1045,13 +1046,13 @@ def l139(G):
     c1, c2 = PRAY[(k + 1) % 4]
     G.rays(c1, c2, n=14 + 2 * k, rot=G.t * 0.05 * (1 + k), dark=180, cy=400)
     confetti_rain(G, 60, seed=31, size=10, speed=260, t0=BLAST)
-    am = actor(G, 'mabel', 700, 600, 300, u, face=-1, anim='idle', emo='smug' if k < 5 else 'joy', pose='think' if k < 5 else 'cheer', talk=False)
+    am = actor(G, 'mabel', 700, 600, 300, u, face=-1, anim='idle', emo=ent('smug' if k < 5 else 'joy', ('thinking', 'smirk', 'suspicious', 'cheeky', 'smirk')[min(k, 4)] if k < 5 else 'laugh'), pose=ent('think' if k < 5 else 'cheer', ('think', 'cross', 'hips', 'think', 'shrug')[min(k, 4)] if k < 5 else 'cheer'), talk=False)
     aw = actor(G, 'waddles', 560, 600, 200, u, face=1, anim='idle', emo='happy')
     hx, hy = aw.pt('head_top'); party_hat(G, hx - 4, hy + 12, 70, rot=-10, cam=True)
     spots = [(170, 700, 400, 1, 0), (1110, 700, 400, -1, 0), (330, 250, 300, 1, 180), (960, 250, 300, -1, 180), (640, 1010, 760, 1, 0)]
     for i in range(min(k, 5)):
         x, y, h, f, r = spots[i]
-        actor(G, 'pinkie', x, y, h, u, face=f, rot=r, enter='pop', t0=ts[i], edur=0.2, anim='tremble', amp=0.5, emo='sad' if i < 4 else 'wow', pose='cheer' if i < 4 else None,
+        actor(G, 'pinkie', x, y, h, u, face=f, rot=r, enter='pop', t0=ts[i], edur=0.2, anim='tremble', amp=0.5, emo=ent('sad' if i < 4 else 'wow', ('plead', 'cry', 'bawl', 'plead', 'plead')[i]), pose=ent('cheer' if i < 4 else None, ('plead', 'bow', 'plead', 'hug', 'plead')[i]),
               shadow=(r == 0 and i < 4), look=(0.5 * f, -0.3), talk=(i == min(k, 5) - 1), ph=i * 0.7, show={'mouth': 'wavy'} if i < min(k, 5) - 1 else None)
     pos = [(230, 150, 70, -8), (1040, 160, 84, 7), (300, 520, 96, 5), (990, 520, 110, -6), (640, 330, 200, -4)]
     for i in range(min(k, 5)):
@@ -1074,8 +1075,8 @@ def outro(G):
     cannon(G, 1210, 610, 230, face=-1, fire=[1.0, 2.8, 4.7], seed=71, cam_=True)
     crowd(G, ['stan', 'twilight', 'rainbow', 'cranky', 'matilda', 'rarity', 'fluttershy', 'ford'], (190, 1090), 600, 290, u, 0.0, 0.03, face=[1, 1, 1, 1, -1, -1, -1, -1], dark=0.9)
     crowd(G, ['dipper', 'spike', 'cheese', 'gnome', 'gummy', 'maud'], [120, 250, 390, 900, 1010, 1130], 700, 300, u, 0.0, 0.03, face=[1, 1, 1, -1, -1, -1])
-    actor(G, 'pinkie', 500, 720, 440, u, face=1, anim='bounce', amp=1.0, emo='joy', pose='hug', talk=False)
-    actor(G, 'mabel', 760, 720, 420, u, face=-1, anim='bounce', amp=1.0, emo='joy', pose='hug', talk=False)
+    actor(G, 'pinkie', 500, 720, 440, u, face=1, anim='bounce', amp=1.0, emo=ent('joy', 'love'), pose='hug', talk=False)
+    actor(G, 'mabel', 760, 720, 420, u, face=-1, anim='bounce', amp=1.0, emo=ent('joy', 'laugh'), pose='hug', talk=False)
     aw = actor(G, 'waddles', 640, 740, 210, u, face=1, anim='bounce', emo='happy', enter='bottom', t0=0.2)
     hx, hy = aw.pt('head_top'); party_hat(G, hx - 4, hy + 12, 74, rot=-10, cam=True)
     hearts_float(G, 640, 300, n=8, spread=200, rise=240, size=50)
@@ -1092,8 +1093,8 @@ def credits(G):
     cam(G, 1.0, 1.04, pulse=0.0, sway=1)
     G.vgrad('#2a0f4a', '#150826')
     sparkles(G, 26, seed=4, size=12, k=0.8)
-    actor(G, 'mabel', 170, 700, 300, u, face=1, anim='idle', emo='joy', pose='cheer', cam=False, talk=False)
-    actor(G, 'pinkie', 1110, 700, 300, u, face=-1, anim='idle', emo='joy', pose='cheer', cam=False, talk=False)
+    actor(G, 'mabel', 170, 700, 300, u, face=1, anim='idle', emo=ent('joy', 'grin'), pose=ent('cheer', 'wave'), cam=False, talk=False)
+    actor(G, 'pinkie', 1110, 700, 300, u, face=-1, anim='idle', emo=ent('joy', 'wink'), pose=ent('cheer', 'wave'), cam=False, talk=False)
     big(G, 'MABEL PINES  vs  PINKIE PIE', 640, 130, 76, u, 0.1, grad=('#fff06a', '#ff5fb0'), stroke=INK, stroke2='#ffffff', rot=0, shake=0)
     lines = ['A fan-made parody rap battle', 'Paper cutout edition: the supplied character art, snipped into jointed puppets' if CUTOUT else 'Every character drawn and animated entirely in code', 'Emoji graphics: Twemoji  (c) Twitter, Inc and other contributors  (CC-BY 4.0)',
              'Gravity Falls (c) Disney      My Little Pony (c) Hasbro']

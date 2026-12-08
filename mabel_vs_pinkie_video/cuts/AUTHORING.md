@@ -141,3 +141,116 @@ wrong on your character.
 4. `sheet face`: blink closes the eyes cleanly (no eye-white, no black blob); emotions change the lids sensibly;
    pupils stay inside the eye; mouth shapes (if a mouth is set) are clean.
 5. Building is quick: `python3 -c "import cut,time; t=time.time(); cut.get_cut('NAME'); print(time.time()-t)"` < 8 s.
+
+
+# Fully jointed puppets (full-body acting)
+
+The section above is enough for a puppet that only wiggles.  A puppet that really ACTS - walks, sits, kneels, points,
+puts its hands on its hips, turns its head - needs limbs with elbows and knees.  `cuts/mabel.py` (biped) and
+`cuts/pinkie.py` (pony) are the worked examples: read them next to this text.  The acting itself is generic
+(`cutpose.py`): once a puppet declares its limbs with `R.role(...)`, the whole pose library, the walk / run / trot
+cycles, the rap gestures and the auto-grounding work on it.  A puppet without roles keeps the old wiggle animation.
+
+## Tools (run from `mvp/`)
+
+    python3 tools/gridzoom.py NAME out.png x0 y0 x1 y1 [zoom] [step]    the ORIGINAL picture, enlarged, with a pixel grid
+    python3 tools/basezoom.py NAME out.png x0 y0 x1 y1 [zoom] [step] [PIECE]   the BODY with all limbs lifted off
+                                                                        (or one piece) - shows holes, crumbs, patches
+    python3 tools/pieces.py NAME out.png [scale]                        every piece on one sheet + the limb-less body
+    python3 tools/posedbg.py NAME out.png [hpx] 'label|{"upF": (40,0,0,1,1), "loF": (-30,0,0,1,1)}' ...   raw part turns
+    python3 tools/sheet.py NAME out.png [--hpx 300] [--cols 6] [--W 1.5] [--H 1.25] stand point sit ...  named poses, set
+                                                                        down on the ground as the video shows them
+                                                                        ('pose@anim@beat@emo' for one cell)
+    python3 tools/strip.py NAME out.png walk [--n 12] [--beats 2]       an animation mode over time (walk run trot rap
+                                                                        bounce idle float sad tremble)
+
+Read the pictures you make.  Work zoomed in (gridzoom / basezoom at zoom 4-6) whenever you pick coordinates.
+
+## What the engine offers
+
+* `parent='upF'` on a piece: a chain.  Forearm on upper arm, hand on forearm, shin on thigh.
+* `caps=[(x, y, r)]`: a round end at a joint.  BOTH segments that meet at a joint get the same disc (centre = the joint
+  = the child's `pivot`, r = half the limb's width there), so that the bent joint is round instead of showing two
+  straight cuts.  The disc only takes pixels of the limb's own colour.
+* `shapes=[...]` laid UNDER the cut art of a piece, `over=[...]` laid over it: coloured-paper shapes that complete what
+  the picture does not show - the top of an upper arm that was hidden behind the body
+  (`('cap', shoulder, elbow, r0, r1, FILL, INK, lw)`), an outlined rim round the joint disc
+  (`('circ', joint, r + 3, FILL, INK, lw)` on the segment that lies further back, so a bent elbow has an outline).
+  Shapes: `('poly', pts, fill, line, lw, smooth)`, `('cap', p0, p1, r0, r1, fill, line, lw)`, `('circ', c, r, fill, line, lw)`,
+  `('line', pts, colour, lw, smooth)`.  A colour is `'#rrggbb'` or a point `(x, y)` of the picture to sample.
+* `under='clear', kb=0, cg=5`: cut the limb CLEAN out of the body (nothing of it stays behind).  Then repair the body:
+  `R.patch(shapes, 'under')` paints only where the body is now empty (fill the hole a lifted arm left with sweater
+  colour), `R.patch(shapes, 'over')` paints on top (redraw the outline of the shoulder / the hem / the jaw that the limb
+  used to interrupt).  `R.erase('trimX', poly, seeds=..., tol=..., grow=...)` removes leftovers for good (a crumb of
+  outline, a sliver of sleeve).
+* `z`: pieces with z > 0 lie over the body (ascending), z < 0 behind it (closer to 0 = nearer the body).  The arm /
+  leg on the far side of the body is normally z < 0; give it `shapes` that continue it up under the body.
+* `R.clone('thN', 'thF', dx=-60, dy=0, z=-4, shade=1/0.9)`: a copy of a piece, shifted - the second leg when the
+  picture only shows one, the far hind leg of a pony.  `shade` darkens (<1) or lightens the copy.
+* `R.drawn(name, pivot, tip, shapes, parent=..., group=..., variant=...)`: a piece made of coloured paper only (a
+  pointing hand, a fist: `from cut import hand`; `hand('point' | 'fist' | 'flat', wrist, angle, size, SKIN, INK)` -
+  draw it pointing the way the forearm points in the picture).
+* `group='handF', variant='open' | 'point' | 'fist'`: interchangeable pieces; the pose picks one (`hF='point'`).
+* `hide=True`: a piece that only shows when a pose asks for it (`vis={'kick': 1}`).
+* `face=True` on a head cut out as a rigid piece (ponies: the head then really turns on the neck); its `plus=[dict(
+  poly=..., seeds=..., tol=...)]` adds the mane that hangs down over the body.  Soft zones on the head take `piece='head'`.
+* A turn value may have a 6th number: stretch along the limb (the acting code uses it to lengthen foreshortened pony
+  legs to standing length - you do not set it yourself).
+
+## Roles: telling the acting code what is what
+
+Bipeds (anything that stands on two legs, `kind='human'` or a two-legged creature):
+
+    R.role('armF', 'upF', 'loF', 'handF')     # the arm on the side the character FACES (screen-right if faces=+1)
+    R.role('armB', 'upB', 'loB', 'handB')     # the other arm
+    R.role('legN', 'thN', 'shN')              # the leg nearer to the viewer
+    R.role('legF', 'thF', 'shF')              # the leg further away
+    R.anchor('heelN', x, y, on='shN'); R.anchor('toeN', x, y, on='shN')    # sole of each foot (lowest points)
+    R.anchor('heelF', x, y, on='shF'); R.anchor('toeF', x, y, on='shF')
+    R.anchor('seat', x, y)                    # what touches the ground when it sits
+
+Four-legged (`kind='pony'`, also pigs, alligators ...):
+
+    R.role('legFN', up, lo); R.role('legFF', up, lo)      # Front leg Near the viewer / Far
+    R.role('legBN', up, lo); R.role('legBF', up, lo)      # Back (hind) legs
+    R.anchor('hoofFN', x, y, on=lo) ... 'hoofFF', 'hoofBN', 'hoofBF'      # sole of each hoof
+    R.anchor('seat', x, y)                                # underside of the rump
+    R.meta['axis'] = -32      # slope of the body in the picture, degrees: 0 = level, negative = front end higher
+    R.meta['centre'] = (x, y) # middle of the trunk (stays put when the body pitches)
+    R.meta['rest_aims'] = {'BF': (140, 150)}   # optional: direction (upper, lower) a cloned leg should have in the
+                                               # picture's own pose ('rear' / 'open'), see below for directions
+
+A role may have 1 piece (stiff limb), 2 (upper + lower) or 3 (+ hand).  Leave a role out if the limb cannot be made
+(the pose library then simply does not move it).  The segment tips are set automatically (each segment ends at the
+next joint); give the LAST segment a `tip=` at the far end of the limb along its axis (middle of the sole / hand).
+
+Directions ("aims") used by the pose library, for a character that faces right: 0 = forward, 90 = straight down,
+-90 = straight up, 180 = backward.  You never write turns by hand: `sheet.py NAME out.png stand point sit kneel run`
+shows what the library does with your limbs.  If the joints are in the right places the poses are right.
+
+## Recipe
+
+1. Look at the picture (gridzoom).  Decide for each limb: where is the shoulder / hip (a little inside the body), the
+   elbow / knee (middle of the limb, on its centre line), the wrist.  A limb the picture hides (far arm behind the
+   body, legs under a robe) can be a `clone` of the visible one or `drawn` capsules in the limb's colours.
+2. Cut the segments: polygons that cross the limb at the joints (cut ALONG the joint line: the elbow line is the
+   shared edge of both polygons), seeds on the limb's flat colours, `caps` at the shared joint on both, child gets
+   `parent=`.  Limbs in front of the body: `under='clear', kb=0, cg=5`; then look at `basezoom` of the body and
+   repair it with `patch` / `erase` until the limb-less body looks like a finished drawing (no holes, no crumbs,
+   outline complete where the limb used to cover it).
+3. `pieces.py`: each piece must contain its limb segment completely (with outline) and nothing else.
+4. Roles + contact anchors, then `sheet.py NAME out.png stand open point cheer hips sit kneel sad run` and
+   `strip.py NAME out.png walk`.  At rest (`open` for a biped drawn with raised arms, otherwise the pose that
+   matches the picture) the puppet must look like the picture.  Check the bent joints: round, outlined, no gaps, no
+   straight cut edges showing; the feet reach the ground in `stand`; nothing floats.
+5. Keep every anchor the old description had (the shots use `head_top face mouth eye chest feet handL handR hoofFL
+   hoofFR cutie back tail star`), moving hand / hoof anchors onto the new last segments (`on='handF'`).
+   Keep the eyes, the mouth, the head / hair / ear / tail zones as they are unless they are in the way.
+
+## Acceptance (jointed puppet)
+
+* `python3 tools/sheet.py NAME out.png stand open point cheer hips think sad sit kneel bow run shock` - every cell is
+  a believable drawing of the character in that pose: no holes in the body, no stray crumbs, no detached limbs.
+* `python3 tools/strip.py NAME out.png walk` (biped) / `trot` (four-legged): legs alternate, feet on the ground.
+* The untouched pose still matches the original picture.
+* `STYLE=cutout python3 check.py 0 1e9 1` (from `mvp/`) still runs with `errors 0`.

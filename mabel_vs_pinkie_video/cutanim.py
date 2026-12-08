@@ -3,6 +3,7 @@ into puppet-warp part moves, paper eyelids and mouth shapes."""
 import math
 from engine import clamp, smooth, lerp
 import anim as AN
+import cutpose as CP
 
 
 def _add(T, name, r=0.0, dx=0.0, dy=0.0, sx=1.0, sy=1.0):
@@ -144,6 +145,8 @@ ALIAS = {'radical': 'cheer', 'fingerguns': 'point', 'puppet': 'ow', 'grab': 'pun
 
 
 def pose_of(R, name):
+    if CP.jointed(R):
+        T = CP.pose_T(R, name); return T, None
     T = {}
     if isinstance(name, dict): _merge(T, name); return T, None
     if name in R.poses: _merge(T, R.poses[name]); return T, None
@@ -155,20 +158,56 @@ def pose_of(R, name):
 
 # ---------------------------------------------------------------- faces
 EMO = {
+    # ---- the fourteen the shots have always used
     'joy': dict(pup=1.08, mopen=1.0, mood='smile'),
     'happy': dict(mopen=0.92, mood='smile'),
     'smile': dict(mopen=0.55, mood='smile'),
     'soft': dict(lid=0.22, mopen=0.42, mood='smile', nod=3),
-    'smug': dict(lid=0.42, tilt=7, mopen=0.45, mood='smile', look=(0.55, 0.1), nod=-3),
-    'angry': dict(lid=0.36, tilt=24, mopen=0.62, mood='frown', pup=0.85, nod=5),
-    'shout': dict(lid=0.22, tilt=20, mopen=1.35, mood='frown', nod=-2, energy=1.15),
-    'sad': dict(lid=0.30, tilt=-22, mopen=0.45, mood='frown', pup=1.12, nod=8, droop=1.0),
-    'uneasy': dict(lid=0.12, tilt=-13, mopen=0.36, mwide=1.08, mood='frown', pup=0.75, nod=2),
-    'wow': dict(es=1.09, pup=0.62, mopen=1.22, mwide=0.74, mood='smile', nod=-5),
-    'flat': dict(lid=0.44, mopen=0.16, mood='flat'),
-    'gross': dict(lid=0.5, tilt=-9, mopen=0.5, mood='frown', pup=0.8, nod=4),
-    'pout': dict(lid=0.3, tilt=12, mopen=0.15, mwide=0.76, mood='frown', nod=4),
+    'smug': dict(lid=0.42, tilt=7, mopen=0.45, mood='smile', look=(0.55, 0.1), nod=-3, brow0=(0.35, 4, 0.15), brow1=(-0.12, 10, 0), mshape='smirk'),
+    'angry': dict(lid=0.36, tilt=24, mopen=0.62, mood='frown', pup=0.85, nod=5, brow=(-0.22, 24, 0)),
+    'shout': dict(lid=0.22, tilt=20, mopen=1.35, mood='frown', nod=-2, energy=1.15, brow=(-0.20, 26, 0), fx=['anger']),
+    'sad': dict(lid=0.30, tilt=-22, mopen=0.45, mood='frown', pup=1.12, nod=8, droop=1.0, brow=(0.12, -22, 0.05), mshape='frown'),
+    'uneasy': dict(lid=0.12, tilt=-13, mopen=0.36, mwide=1.08, mood='frown', pup=0.75, nod=2, brow=(0.18, -15, 0.05), fx=['sweat'], mshape='wavy'),
+    'wow': dict(es=1.09, pup=0.62, mopen=1.22, mwide=0.74, mood='smile', nod=-5, brow=(0.50, 0, 0.35), mshape='o'),
+    'flat': dict(lid=0.44, mopen=0.16, mood='flat', brow=(-0.25, 0, -0.04), mshape='flat'),
+    'gross': dict(lid=0.5, tilt=-9, mopen=0.5, mood='frown', pup=0.8, nod=4, brow0=(-0.1, 14, 0), brow1=(0.3, -8, 0.1), fx=['gloom'], mshape='zigzag'),
+    'pout': dict(lid=0.3, tilt=12, mopen=0.15, mwide=0.76, mood='frown', nod=4, brow=(-0.18, 16, 0), mshape='pout'),
     'cool': dict(lid=0.1, mopen=0.85, mood='smile'),
+    # ---- and the rest of the range
+    'grin': dict(mopen=0.8, mood='smile', brow=(0.3, 0, 0.25), mshape='grin'),
+    'laugh': dict(happy=1, mopen=1.3, mood='smile', nod=-6, energy=1.15, brow=(0.42, -4, 0.3), fx=['tearjoy']),
+    'excited': dict(es=1.08, pup=1.12, mopen=1.2, mood='smile', nod=-4, brow=(0.48, 0, 0.3), fx=['sparkle']),
+    'starstruck': dict(es=1.08, mopen=1.15, mood='smile', nod=-5, eye='star', brow=(0.5, 0, 0.3)),
+    'love': dict(mopen=0.9, mood='smile', eye='heart', fx=['blush'], brow=(0.4, -6, 0.3), nod=-2),
+    'shy': dict(lid=0.25, mopen=0.3, mood='smile', look=(-0.5, 0.5), nod=7, fx=['blush'], brow=(0.15, -12, 0.05), mshape='smile'),
+    'embarrassed': dict(lid=0.12, tilt=-10, mopen=0.3, mood='frown', look=(-0.6, 0.2), nod=4, fx=['blush', 'sweat'], brow=(0.2, -16, 0.05), mshape='wavy'),
+    'proud': dict(lid=0.62, tilt=4, mopen=0.4, mood='smile', nod=-7, brow=(0.3, 2, 0.2), mshape='smile'),
+    'smirk': dict(lid=0.36, tilt=6, mopen=0.4, mood='smile', look=(0.5, 0.0), brow0=(0.4, 2, 0.2), brow1=(-0.15, 12, 0), mshape='smirk'),
+    'cheeky': dict(blink0=1, mopen=0.5, mood='smile', brow0=(-0.05, 8, 0), brow1=(0.4, 0, 0.2), mshape='tongue'),
+    'wink': dict(blink0=1, mopen=0.9, mood='smile', brow0=(-0.05, 8, 0), brow1=(0.42, 0, 0.25)),
+    'determined': dict(lid=0.2, tilt=17, mopen=0.4, mood='smile', pup=0.9, nod=4, brow=(-0.2, 22, 0), mshape='smirk'),
+    'furious': dict(lid=0.3, tilt=28, mopen=0.9, mood='frown', pup=0.72, nod=6, brow=(-0.28, 30, 0), fx=['anger'], mshape='grit', energy=1.2),
+    'annoyed': dict(lid=0.46, tilt=14, mopen=0.2, mood='frown', look=(0.4, -0.2), brow=(-0.24, 14, 0), mshape='flat'),
+    'suspicious': dict(lid=0.5, low=0.35, tilt=8, mopen=0.2, mood='flat', look=(0.7, 0.0), brow0=(-0.22, 14, 0), brow1=(0.25, 0, 0.12), mshape='flat'),
+    'bored': dict(lid=0.56, mopen=0.15, mood='flat', look=(0.3, 0.3), nod=5, brow=(-0.3, 0, -0.06), mshape='flat'),
+    'sleepy': dict(lid=0.74, low=0.1, mopen=0.25, mood='flat', nod=10, droop=0.6, brow=(-0.05, -8, 0), mshape='o'),
+    'thinking': dict(lid=0.2, mopen=0.2, mood='flat', look=(0.4, -0.7), nod=-3, brow0=(0.45, 0, 0.2), brow1=(-0.15, 10, 0), mshape='pout'),
+    'confused': dict(tilt=-4, mopen=0.3, mood='frown', pup=0.85, nod=-2, brow0=(0.5, -4, 0.25), brow1=(-0.15, 12, 0), mshape='wavy'),
+    'nervous': dict(lid=0.05, tilt=-12, pup=0.7, mopen=0.4, mood='frown', nod=2, brow=(0.25, -17, 0.08), fx=['sweat'], mshape='wavy'),
+    'scared': dict(es=1.08, pup=0.52, tilt=-10, mopen=1.1, mwide=0.8, mood='frown', nod=-3, brow=(0.42, -20, 0.2), fx=['sweat'], mshape='zigzag'),
+    'shocked': dict(es=1.13, pup=0.46, mopen=1.4, mwide=0.7, mood='smile', nod=-7, brow=(0.62, 0, 0.42), mshape='gasp'),
+    'hurt': dict(mopen=1.0, mood='frown', nod=6, eye='gt', brow=(0.05, -18, 0), mshape='zigzag'),
+    'ko': dict(mopen=0.4, mood='frown', nod=10, droop=1.0, eye='cross', brow=(0.1, -10, 0), mshape='wavy'),
+    'dizzy': dict(mopen=0.5, mood='frown', nod=4, eye='spiral', brow=(0.15, -12, 0), mshape='wavy'),
+    'gloom': dict(lid=0.46, tilt=-16, mopen=0.25, mood='frown', pup=1.05, nod=12, droop=1.0, brow=(0.05, -18, 0), fx=['gloom'], mshape='frown'),
+    'cry': dict(lid=0.34, tilt=-22, mopen=0.8, mood='frown', pup=1.15, nod=9, droop=1.0, brow=(0.18, -26, 0.05), fx=['tears']),
+    'bawl': dict(happy=1, mopen=1.4, mood='frown', nod=-8, droop=1.0, energy=1.2, brow=(0.3, -28, 0.1), fx=['bawl']),
+    'plead': dict(es=1.12, pup=1.28, tilt=-12, mopen=0.3, mood='frown', nod=-4, brow=(0.3, -24, 0.12), fx=['sparkle'], mshape='wavy'),
+    'disgust': dict(lid=0.5, tilt=-9, mopen=0.5, mood='frown', pup=0.8, nod=4, look=(-0.3, 0.3), brow0=(-0.12, 16, 0), brow1=(0.28, -6, 0.1), fx=['gloom'], mshape='tongue'),
+    'scream': dict(es=1.1, pup=0.6, mopen=1.5, mood='smile', nod=-7, energy=1.25, brow=(0.56, -6, 0.38)),
+    'yell': dict(lid=0.15, tilt=16, mopen=1.35, mood='smile', nod=-3, energy=1.15, brow=(-0.18, 22, 0)),
+    'awe': dict(es=1.06, pup=1.2, mopen=0.6, mwide=0.8, mood='smile', nod=-6, brow=(0.5, -4, 0.32), fx=['sparkle'], mshape='o'),
+    'giggle': dict(happy=1, mopen=0.7, mood='smile', nod=2, energy=1.1, brow=(0.35, -6, 0.22), fx=['blush']),
 }
 MOUTH = {'closed': (0.22, 1.0), 'small': (0.5, 1.0), 'ee': (0.72, 1.07), 'open': (1.0, 1.0), 'wide': (1.32, 1.0), 'o': (1.05, 0.68),
          'wavy': (0.3, 1.1), 'kiss': (0.5, 0.55), 'rest': (1.0, 1.0)}
@@ -185,8 +224,10 @@ def face_of(R, emo):
     e = dict(EMO.get(emo, {})) if isinstance(emo, str) else dict(emo or {})
     if isinstance(emo, str) and emo in R.emo: e.update(R.emo[emo])
     T = {}; S = {}
-    for k in ('lid', 'low', 'tilt', 'pup', 'es', 'look'):
+    for k in ('lid', 'low', 'tilt', 'pup', 'es', 'look', 'brow', 'brow0', 'brow1', 'fx', 'eye', 'eye0', 'eye1', 'blink0', 'blink1'):
         if k in e: S[k] = e[k]
+    if e.get('happy'): S['blink'] = 1.0; S['happy'] = True
+    if e.get('mshape'): S['_mshape'] = e['mshape']
     S['m_open'] = e.get('mopen', 1.0); S['m_wide'] = e.get('mwide', 1.0); S['m_flip'] = _flip_for(R, e.get('mood'))
     if 'nod' in e: nod(R, T, e['nod'])
     if e.get('droop'):
@@ -225,9 +266,43 @@ def _gest(R, T, name, beatf, ph, amp):
         _add(T, p.name, v * p.up)
 
 
+def face_state(R, name, t, vox, emo, talk, look, show, T, S):
+    """the face for this frame: emotion, blinks, lip-sync, gaze.  Adds the emotion's head / ear moves to T; -> S"""
+    Te, Se = face_of(R, emo)
+    _merge(T, Te); S.update(Se)
+    sh = show or {}
+    ev = sh.get('eyes')
+    sym = S.get('eye') or S.get('eye0') or S.get('eye1')
+    if ev == 'blink': S['blink'] = 1.0
+    elif ev == 'happy': S['blink'] = 1.0; S['happy'] = True
+    elif ev != 'open' and S.get('lid', 0) < 0.9 and not sym and AN.blinking(name, t): S['blink'] = 1.0
+    if sym:                                                  # paper symbols instead of eyes: nothing else on them
+        for k in ('lid', 'low', 'blink', 'tilt'): S.pop(k, None)
+    cls = None
+    if talk is True: cls = AN.vox_mouth(vox)
+    elif isinstance(talk, str): cls = AN.speaking(talk, t)
+    mv = sh.get('mouth')
+    shape = S.pop('_mshape', None)
+    if mv in MOUTH: S = mouth_state(R, mv, S); shape = None
+    elif mv in ('smile', 'frown', 'flat', 'smirk', 'wavy', 'zigzag', 'cat', 'gasp', 'grit', 'grin', 'tongue', 'tri', 'pout'): shape = mv
+    elif cls is not None and cls != 'closed': S = mouth_state(R, cls, S); shape = None
+    elif cls == 'closed' and shape is None: S = mouth_state(R, cls, S)
+    elif talk is not None and talk is not False and emo is None:
+        S['m_open'] = 0.5                                   # singer between phrases: mouth eases shut
+    if shape and R.mouth is not None: S['m_shape'] = shape   # a mouth cut from paper, while nothing is being said
+    if cls is not None and cls not in ('closed',) and 'head' in R.parts:
+        _add(T, 'head', 0, 0, 1.5)                          # tiny jaw bob with each syllable
+    if look: S['look'] = look
+    S['_t'] = t
+    S.pop('_energy', None)
+    return S
+
+
 def make(R, name, t, beatf, vox, anim='idle', amp=1.0, ph=0.0, pose=None, emo=None, talk=None, look=None, show=None,
          bones=None, gest=True):
     """-> (T part transforms incl. optional 'root', S face state)"""
+    if CP.jointed(R):
+        return CP.make(R, name, t, beatf, vox, anim, amp, ph, pose, emo, talk, look, show, bones, gest)
     T = {}; S = {}
     bp = beatf + ph
     bi = math.floor(bp); bf = bp - bi
@@ -277,8 +352,8 @@ def make(R, name, t, beatf, vox, anim='idle', amp=1.0, ph=0.0, pose=None, emo=No
         for p in WG: _add(T, p.name, 16 * math.sin(t * 15) * p.up)
         for p in HR: _add(T, p.name, 3 * math.sin(t * 2.0 + 1))
         nod(R, T, 3 * math.sin(t * 1.5))
-    elif anim == 'trot':
-        a_ = t * 9 + ph * 6
+    elif anim in ('trot', 'walk', 'run'):
+        a_ = (beatf + ph) * math.pi * 2 if anim != 'trot' else t * 9 + ph * 6
         for i, p in enumerate(A + LG): _add(T, p.name, 13 * amp * math.sin(a_ + i * math.pi))
         for p in TL: _add(T, p.name, 9 * math.sin(a_ - 0.6))
         for p in HR: _add(T, p.name, 3 * math.sin(a_ - 0.9))
@@ -301,29 +376,10 @@ def make(R, name, t, beatf, vox, anim='idle', amp=1.0, ph=0.0, pose=None, emo=No
     fn = getattr(R, 'animate', None)
     if fn: fn(T, S, dict(t=t, beatf=bp, s1=s1, s2=s2, hit=hit, vox=vox, anim=anim, amp=amp, pose=pn, emo=emo))
 
-    # ---- face
-    Te, Se = face_of(R, emo)
-    _merge(T, Te); S.update(Se)
-    sh = show or {}
-    ev = sh.get('eyes')
-    if ev == 'blink': S['blink'] = 1.0
-    elif ev == 'happy': S['blink'] = 1.0; S['happy'] = True
-    elif ev != 'open' and S.get('lid', 0) < 0.9 and AN.blinking(name, t): S['blink'] = 1.0
-    cls = None
-    if talk is True: cls = AN.vox_mouth(vox)
-    elif isinstance(talk, str): cls = AN.speaking(talk, t)
-    mv = sh.get('mouth')
-    if mv in MOUTH: S = mouth_state(R, mv, S)
-    elif cls is not None: S = mouth_state(R, cls, S)
-    elif talk is not None and talk is not False and emo is None:
-        S['m_open'] = 0.5                                   # singer between phrases: mouth eases shut
-    if cls is not None and cls not in ('closed',) and 'head' in R.parts:
-        _add(T, 'head', 0, 0, 1.5)                          # tiny jaw bob with each syllable
-    if look: S['look'] = look
+    S = face_state(R, name, t, vox, emo, talk, look, show, T, S)
     if bones:
         for n, v in bones.items():
             if n in R.parts or n == 'root': _merge(T, {n: v})
-    S.pop('_energy', None)
     # soft zones (ears, hair, tail tips drawn into the body) only bend so far before the paper would tear
     for p in R.order:
         if p.is_piece or p.name == 'head' or p.name not in T: continue

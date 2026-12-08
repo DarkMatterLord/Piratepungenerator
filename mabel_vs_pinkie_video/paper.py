@@ -42,8 +42,8 @@ def paper_sprite(R, T, S, hpx, outline=True, gray=0.0, dark=1.0, tint=None, sil=
     br = max(1.6, hpx * 0.0105)
     if br >= 2.2 and not sil:
         img = img.copy()
-        for p in R.pieces:
-            if p.z <= 0 or getattr(p, 'nobrad', False): continue
+        for z_, p in R.shown(T):
+            if z_ <= 0 or getattr(p, 'nobrad', False): continue
             fx_, fy_ = R.forward_pt(p.pivot[0], p.pivot[1], T, p.name)
             c = (int(round(((fx_ + R.ox) * k - x0) * 16)), int(round(((fy_ + R.oy) * k - y0) * 16)))
             cv2.circle(img, c, int(br * 16), (28, 78, 122, 255), -1, cv2.LINE_AA, 4)

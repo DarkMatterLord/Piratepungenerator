@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 from engine import *
 import engine as E
 import anim as AN
+import cutpose as CP
 from rig import get_rig, has_rig
 
 # STYLE=rig (default): characters are the code-drawn rigs.  STYLE=cutout: characters are the supplied pictures,
@@ -522,9 +523,38 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
     if u < t0: return Act(None, None, x, y, h / 900.0, rot, 1, sx, sy)
     a = u - t0
     flip = face < 0
+    if abs(face) < 1: sx *= max(abs(face), 0.04)                 # a paper puppet turns round by being flipped over
+    wk = enter[0] if isinstance(enter, tuple) else enter
+    wox = 0.0
+    if wk in ('walk', 'run', 'trot'):                              # comes in on its own feet
+        dist = enter[1] if isinstance(enter, tuple) else ((x + h * 0.6) if face > 0 else (W - x + h * 0.6))
+        ed = edur if edur != 0.32 else (1.0 if wk != 'walk' else 1.4)
+        k = clamp(a / ed)
+        if k < 1:
+            kk = 1 - (1 - k) ** 1.5
+            wox = -dist * (1 - kk) * (1 if face > 0 else -1)
+            stride = h * (0.17 if wk == 'walk' else 0.26)
+            steps = min(abs(dist) / stride, ed * 6.5) * kk
+            anim = wk; amp = 1.0; pose = None; gest = False
+            ph = steps / (1.0 if wk == 'walk' else 2.0) - G.beatf
+        enter = None
+    xk = exit[0] if isinstance(exit, tuple) else exit
+    if xk in ('walk', 'run', 'trot') and t1 is not None and u > t1:   # ... and leaves on them
+        dist = exit[1] if isinstance(exit, tuple) else ((W - x + h * 0.6) if face > 0 else (x + h * 0.6))
+        ed = 1.0 if xk != 'walk' else 1.4
+        k = clamp((u - t1) / ed)
+        if k >= 1 and not isinstance(exit, tuple): return Act(None, None, x, y, h / 900.0, rot, 1, sx, sy)
+        kk = k ** 1.5
+        wox = dist * kk * (1 if face > 0 else -1)
+        stride = h * (0.17 if xk == 'walk' else 0.26)
+        steps = min(abs(dist) / stride, ed * 6.5) * kk
+        if k < 1:
+            anim = xk; amp = 1.0; pose = None; gest = False
+            ph = steps / (1.0 if xk == 'walk' else 2.0) - G.beatf
+        exit = None
     cutp = CUTOUT and CUT.has_cut(name) and (not _ONLY or name in _ONLY)
     cutin = None
-    ox = oy = 0.0; sc = 1.0; hop = 0.0
+    ox = wox; oy = 0.0; sc = 1.0; hop = 0.0
     bp = (G.beatf + ph); bfrac = bp - math.floor(bp); bint = int(math.floor(bp))
     if anim == 'rap':
         hop = (math.sin(math.pi * bfrac) ** 0.7) * 14 * amp
@@ -617,6 +647,9 @@ def actor(G, name, x, y, h, u=1e3, face=1, rot=0.0, alpha=1.0, anim='idle', amp=
         return Act(None, None, x + ox, y + oy - hop, h * sc / 900.0, rot, -1 if flip else 1, sx, sy)
     R = get_rig(name)
     if talk is None: talk = name if name in ('mabel', 'pinkie') else False
+    if anim in ('walk', 'run'): anim = 'trot'
+    if isinstance(emo, str) and emo not in R.emo: emo = EMO_RIG.get(emo, emo)
+    if isinstance(pose, dict) and any(k_ in pose for k_ in CP.LIMBS_H + CP.LIMBS_P + CP.NUM): pose = None
     P, S = AN.make(R, name, G.t, G.beatf, G.vox, anim, amp, ph, pose, emo, talk, look, show, bones, gest)
     zoom = getattr(G, 'zoom', 1.0) if cam is True else 1.0
     hpx = clamp(h * sc * RS * zoom * max(abs(sx), abs(sy)), 20.0, 1400.0 * max(RS, 1.0))
@@ -639,6 +672,7 @@ def _cut_actor(G, name, x, y, h, u, face, rot, al, anim, amp, outline, gray, dar
     root = T.pop('root', None)
     if root:
         rot += root[0] * fx; ox += root[1] * unit * fx; oy += root[2] * unit; sx *= root[3]; sy *= root[4]
+        if len(root) > 5: hop *= root[5]                     # (a sitting puppet does not hop)
     # hand-placed paper never lands twice in exactly the same spot
     rb = rng(int(G.t * 8) * 131 + sum(map(ord, name)) * 7 + int(x))
     rot += rb.uniform(-0.4, 0.4); ox += rb.uniform(-0.6, 0.6); oy += rb.uniform(-0.6, 0.6)
@@ -660,12 +694,47 @@ def _cut_actor(G, name, x, y, h, u, face, rot, al, anim, amp, outline, gray, dar
     return Act(R, T, X, Y, unit, rot, fx, sx, sy)
 
 
+# emotions the cutout puppets have and the code-drawn rigs do not: the nearest thing a rig can do
+EMO_RIG = {'grin': 'happy', 'laugh': 'joy', 'excited': 'joy', 'starstruck': 'wow', 'love': 'joy', 'shy': 'soft', 'embarrassed': 'uneasy',
+           'proud': 'smug', 'smirk': 'smug', 'cheeky': 'smug', 'wink': 'smug', 'determined': 'angry', 'furious': 'shout',
+           'annoyed': 'angry', 'suspicious': 'smug', 'bored': 'flat', 'sleepy': 'flat', 'thinking': 'flat', 'confused': 'uneasy',
+           'nervous': 'uneasy', 'scared': 'uneasy', 'shocked': 'wow', 'hurt': 'sad', 'ko': 'flat', 'dizzy': 'uneasy', 'gloom': 'sad',
+           'cry': 'sad', 'bawl': 'sad', 'plead': 'sad', 'disgust': 'gross', 'scream': 'wow', 'yell': 'shout', 'awe': 'wow', 'giggle': 'joy'}
+
+
+def turn(u, t, a=1, b=-1, d=0.26):
+    """face value for a puppet that turns round at time t: it is flipped over like the piece of paper it is"""
+    return lerp(a, b, ease_io(clamp((u - t) / d)))
+
+
+def flipflop(G, beats=2.0, a=-1, d=0.16):
+    """face value of a puppet that turns round every `beats` beats (flipped over like the piece of paper it is)"""
+    q = G.beatf / beats; i = math.floor(q); fr = q - i
+    cur = a if int(i) % 2 == 0 else -a
+    return lerp(-cur, cur, ease_io(clamp(fr / d)))
+
+
+def dance(G, names, beats=2.0, ph=0, d=0.22):
+    """a pose that steps through `names` in time with the music: a new one every `beats` beats"""
+    q = G.beatf / beats; i = int(math.floor(q)); fr = q - i
+    a = names[(i - 1 + ph) % len(names)]; b = names[(i + ph) % len(names)]
+    k = clamp(fr / d)
+    return b if k >= 1 else (a, b, k)
+
+
+def seq(u, *steps, d=0.26):
+    """a pose that changes during the shot: seq(u, 'stand', 1.5, 'point', 3.0, 'cheer')"""
+    return CP.seq(u, *steps, d=d)
+
+
 def rig_pt(name, anchor, x, y, h, face=1, pose='rest'):
     """logical position of a rig anchor for a character standing at (x,y) in a static pose (no animation)"""
     if CUTOUT and CUT.has_cut(name):
         R = CUT.get_cut(name)
-        T, _ = CA.pose_of(R, pose); T.pop('root', None)
-        return Act(R, T, x, y, h / R.height, 0.0, -1 if face * R.faces < 0 else 1, 1.0, 1.0).pt(anchor)
+        T, _ = CA.pose_of(R, pose); root = T.pop('root', None)
+        fx = -1 if face * R.faces < 0 else 1; unit = h / R.height; rot = 0.0
+        if root: rot = root[0] * fx; x += root[1] * unit * fx; y += root[2] * unit
+        return Act(R, T, x, y, unit, rot, fx, 1.0, 1.0).pt(anchor)
     R = get_rig(name)
     P = {}
     AN.pmerge(P, R.poses.get(pose, {}) if isinstance(pose, str) else pose)
