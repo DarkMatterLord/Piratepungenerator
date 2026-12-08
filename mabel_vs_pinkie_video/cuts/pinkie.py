@@ -30,7 +30,7 @@ def build():
            (690, 472), (665, 458), (640, 430), (620, 395)], pupil=(668, 398, 36), skin=(700, 270), angle=22, inner=1, pr=52, cover=13)
     R.eye([(808, 255), (822, 243), (842, 246), (862, 262), (876, 290), (885, 330), (888, 362), (870, 368), (845, 372), (830, 350),
            (815, 310), (806, 280)], pupil=(850, 318, 20), skin=(700, 270), angle=8, inner=-1, pr=30, cover=12)
-    R.set_mouth((822, 495), 46, 62, angle=3, art='open', mood='smile')
+    R.set_mouth((822, 495), 46, 62, angle=3, art='open', mood='smile', mmax=1.12, mmaxf=0.9)
     R.meta['look'] = 7
     R.anchor('head_top', 700, 24); R.anchor('face', 740, 400); R.anchor('mouth', 822, 495); R.anchor('eye', 690, 390)
     R.anchor('cutie', 470, 780); R.anchor('back', 560, 690); R.anchor('chest', 770, 690); R.anchor('feet', 575, 1196)

@@ -13,10 +13,10 @@ def build():
     # the fez tassel swings
     R.part('hairT', [(170, -20), (268, -20), (272, 70), (266, 170), (170, 170)], pivot=(258, 26), parent='head', feather=8,
            ramp=((256, 34), (224, 130)), tip=(222, 128))
-    R.eye(ell(381, 174, 22, 22, 0, 12), pupil=(388, 161, 6), skin=(338, 186), pr=20)
-    R.eye(ell(456, 153, 22, 22, 0, 12), pupil=(448, 150, 6), skin=(338, 186), pr=20)
+    R.eye(ell(392.5, 164.5, 21.5, 20.5, 0, 12), pupil=(391.5, 160, 5.5), skin=(338, 186), pr=17)
+    R.eye(ell(439, 151.5, 18.5, 18.5, 0, 12), pupil=(430, 151, 5.5), skin=(338, 186), pr=15)
     R.meta['look'] = 4
-    R.anchor('head_top', 370, 10); R.anchor('face', 400, 190); R.anchor('mouth', 400, 245); R.anchor('eye', 381, 174)
+    R.anchor('head_top', 370, 10); R.anchor('face', 400, 190); R.anchor('mouth', 400, 245); R.anchor('eye', 392, 164)
     R.anchor('chest', 400, 450); R.anchor('feet', 350, 818)
     R.anchor('handL', 90, 505, on='armL'); R.anchor('handR', 555, 520)
     return R

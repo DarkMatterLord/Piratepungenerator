@@ -123,18 +123,23 @@ class Cut:
         self.parts[name] = p; self.order.append(p)
         return p
 
-    def eye(self, poly, pupil=None, skin=None, line=None, lw=None, inner=None, angle=0.0, pr=None, cover=None):
+    def eye(self, poly, pupil=None, skin=None, line=None, lw=None, inner=None, angle=0.0, pr=None, cover=None, full=None,
+            low=1.0, lash=None):
         """poly: the eye opening just INSIDE its outline (6-12 points, smoothed).  pupil=(x,y,r).  skin: a point of
         bare skin to take the eyelid colour from, or '#rrggbb'.  line: lid-line colour (default: the darkest
         colour around the eye).  inner: +1 if the nose is to the right of this eye, -1 if to the left.
-        cover: when the eye shuts, how many px beyond the opening the skin-coloured lid also hides (0 keeps the
-        eye's outline visible, e.g. round outlined cartoon eyes; ponies need about the thickness of the upper lash
-        line; default: 0, or 16% of the eye height for kind='pony')."""
+        cover: 0 = a ball eye whose outline always stays (round outlined cartoon eyes): the lids are paper laid
+        inside the outline.  >0 = a lash eye (ponies): the lids hide that many px of the outline around the opening
+        and carry the lash line down with them; use about 1.3x the thickness of the upper lash line
+        (default: 0, or 32% of the eye height for kind='pony').
+        full: the whole eye shape when part of it is hidden behind something (the lids follow this shape, and
+        show only inside poly).  low: scale for the lower lid of this eye (0 = never).  lash: thickness of the
+        upper lash line in px (default: measured from the picture)."""
         self.eyes.append(dict(poly=[tuple(q) for q in poly], pupil=pupil, skin=skin, line=line, lw=lw, inner=inner,
-                              angle=angle, pr=pr, cover=cover))
+                              angle=angle, pr=pr, cover=cover, full=full, lowk=low, lash=lash))
 
     def set_mouth(self, c, rx, ry, angle=0.0, art='open', hinge=-1.0, flip=True, mood='smile', tol=30, pad=1.2, skin=None,
-                  line=None, sag=0.3, mmin=0.0, erase=None, **_old):
+                  line=None, sag=0.3, mmin=0.0, mmax=1.6, mmaxf=None, erase=None, **_old):
         """The mouth is a swappable paper piece: the drawn mouth is lifted off the face (the skin under it is
         painted in), then stuck back on at whatever size the syllable needs, bent the other way for a frown (teeth
         stay on top), or replaced by a drawn lip line when shut.
@@ -146,9 +151,11 @@ class Cut:
         tol: how different from the skin colour a pixel must be to count as mouth.  pad: the search ellipse is
         this much bigger than rx/ry.  skin: a point of bare skin (default: found around the mouth).
         sag: depth of the shut-lip curve in units of rx.  mmin: never shut further than this (0..1).
+        mmax: never open further than this (1 = as drawn); keep the mouth inside the chin.  mmaxf: the same limit
+        while the mouth is bent into the opposite mood (its far edge is then flat, so it reaches the chin sooner).
         erase: [(x, y, r), ...] extra spots to paint over with skin on the face (stray ends of the mouth line)."""
         self.mouth = dict(c=tuple(c), rx=float(rx), ry=float(ry), angle=angle, art=art, hinge=hinge, flip=flip, mood=mood,
-                          tol=tol, pad=pad, skin=skin, line=line, sag=sag, mmin=mmin, erase=erase or [])
+                          tol=tol, pad=pad, skin=skin, line=line, sag=sag, mmin=mmin, mmax=mmax, mmaxf=mmaxf if mmaxf is not None else mmax, erase=erase or [])
 
     def anchor(self, name, x, y, on=None):
         """a named point that follows the puppet; on = name of the piece it sits on (default: the base)"""
@@ -312,7 +319,6 @@ class Cut:
         ba = base[..., 3]
         pm = base.copy(); pm[..., :3] = (base[..., :3].astype(np.float32) * (ba[..., None] / 255.0) + 0.5).astype(np.uint8)
         self.base = self._mips(pm)
-        if self.mouth is not None: self._mouth_build(base, pad)
         self.pieces.sort(key=lambda p: p.z)
         # ---- soft zones
         wh, ww = int(math.ceil(self.ch * WS)), int(math.ceil(self.cw * WS))
@@ -345,9 +351,18 @@ class Cut:
             P = spline(e['poly'], 5); e['P'] = P
             c = P.mean(axis=0); e['c'] = c
             an = math.radians(e['angle']); ca, sa = math.cos(an), math.sin(an)
-            U = (P[:, 0] - c[0]) * ca + (P[:, 1] - c[1]) * sa; V = -(P[:, 0] - c[0]) * sa + (P[:, 1] - c[1]) * ca
+            G = spline(e['full'], 5) if e['full'] is not None else P       # the shape the lids follow
+            U = (G[:, 0] - c[0]) * ca + (G[:, 1] - c[1]) * sa; V = -(G[:, 0] - c[0]) * sa + (G[:, 1] - c[1]) * ca
             e['rx'] = float((U.max() - U.min()) / 2); e['ry'] = float((V.max() - V.min()) / 2)
             e['uc'] = float((U.max() + U.min()) / 2); e['vc'] = float((V.max() + V.min()) / 2)
+            # upper and lower outline as functions of u (eye coords about the middle of the opening)
+            Pu = U - e['uc']; Pv = V - e['vc']; n_ = len(Pu)
+            us_ = np.linspace(-e['rx'], e['rx'], 41); tp_ = []; bt_ = []
+            for u_ in us_ * 0.998:
+                vs_ = [Pv[j] + (u_ - Pu[j]) / (Pu[(j + 1) % n_] - Pu[j]) * (Pv[(j + 1) % n_] - Pv[j]) for j in range(n_)
+                       if (Pu[j] - u_) * (Pu[(j + 1) % n_] - u_) <= 0 and Pu[j] != Pu[(j + 1) % n_]]
+                tp_.append(min(vs_) if vs_ else 0.0); bt_.append(max(vs_) if vs_ else 0.0)
+            e['us'] = us_; e['top'] = np.array(tp_); e['bot'] = np.array(bt_)
             if e['cover'] is None: e['cover'] = 0.32 * e['ry'] if self.kind == 'pony' else 0.0
             if e['inner'] is None:
                 if len(self.eyes) == 2:
@@ -368,6 +383,35 @@ class Cut:
                 e['linec'] = np.median(px[lum <= np.percentile(lum, 4)], axis=0)
             else: e['linec'] = np.array(C(e['line']), np.float32)
             if e['lw'] is None: e['lw'] = max(2.5, self.height * 0.0052)
+            # the outline just outside the opening (above = lash line, below = lower rim): thickness and colour
+            def rim(tab, sgn, reach):
+                ths = []; cols = []
+                for u_ in (-0.35 * e['rx'], 0.0, 0.35 * e['rx']):
+                    v0_ = float(np.interp(u_, us_, tab)); run = 0; gap = 0
+                    for k_ in range(int(reach * 2) + 6):
+                        v_ = v0_ + sgn * k_ * 0.5
+                        px_ = c[0] + (e['uc'] + u_) * ca - (e['vc'] + v_) * sa; py_ = c[1] + (e['uc'] + u_) * sa + (e['vc'] + v_) * ca
+                        q_ = can[int(round(py_)) + pad, int(round(px_)) + pad]
+                        ink = q_[3] > 128 and np.abs(q_[:3].astype(np.float32) - e['skinc']).max() > 45 and q_[:3].astype(np.float32).sum() < e['skinc'].sum() - 60
+                        if ink: run += 1; cols.append(q_[:3].astype(np.float32))
+                        elif run: break
+                        else:
+                            gap += 1
+                            if gap > 10: break
+                    if run: ths.append(run * 0.5)
+                return (float(np.median(ths)) if ths else 0.0), (np.median(np.array(cols), axis=0) if cols else None)
+            reach = e['cover'] if e['cover'] > 0 else e['lw'] * 2
+            th_, _c = rim(e['top'], -1, reach)
+            if e['lash'] is None: e['lash'] = clamp(th_ if th_ > 0 else e['lw'], e['lw'] * 0.8, max(e['lw'], e['cover'] * 0.85) if e['cover'] > 0 else e['lw'] * 2)
+            th_, col_ = rim(e['bot'], 1, reach)
+            if e['cover'] > 0:      # a pony's raised lower lid is drawn in the coat's outline colour, thin
+                e['lashb'] = e['lw'] * 0.6; e['linecb'] = e['skinc'] * 0.74
+            else: e['lashb'] = e['lw']; e['linecb'] = e['linec']
+            # the white of the eye (what a small pupil leaves behind when it moves)
+            mk_ = np.zeros(can.shape[:2], np.uint8); cv2.fillPoly(mk_, [np.round(P + pad).astype(np.int32)], 1)
+            px_ = can[mk_ > 0][:, :3].astype(np.float32)
+            e['white'] = np.median(px_[px_.sum(axis=1) >= np.percentile(px_.sum(axis=1), 60)], axis=0) if len(px_) else np.array([255.0, 255, 255])
+        if self.mouth is not None: self._mouth_build(base, pad)
         self._built = True
         return self
 
@@ -493,6 +537,18 @@ class Cut:
         M['skinc'] = skin
         diff = np.abs(bgr.astype(np.float32) - skin[None, None]).max(axis=2)
         mm = ((diff > M['tol']) & (big > 0) & (al > 60)).astype(np.uint8)
+        # the eyes are no part of the mouth, even where their outlines touch it
+        ez = np.zeros(sh, np.uint8)
+        for e_ in self.eyes:
+            z_ = np.zeros(sh, np.uint8); cv2.fillPoly(z_, [np.round(e_['P'] + pad).astype(np.int32)], 1)
+            r_e = int(round(e_['lash'] + 0.5))                 # the opening plus its outline
+            ez |= cv2.dilate(z_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r_e + 1, 2 * r_e + 1)))
+        mm[ez > 0] = 0
+        # nor is the outline round the edge of the face, where a smile often runs into it: that stretch is lifted
+        # off the face with the mouth, inked back on the face afterwards, and left out of the mouth piece itself
+        r_b = int(round(self.height * 0.008)) + 2
+        band = cv2.dilate((al < 128).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r_b + 1, 2 * r_b + 1)))
+        mm_raw = mm & (1 - band)
         mm = cv2.morphologyEx(mm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
         n, lab, st, _ = cv2.connectedComponentsWithStats(mm, 8)
         core = el(0.55); keep = np.zeros(sh, np.uint8)
@@ -502,20 +558,50 @@ class Cut:
         cs, _ = cv2.findContours(keep, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         cv2.drawContours(keep, cs, -1, 1, -1)
         g = max(2, int(round(self.height * 0.003)))
-        keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1)))
-        M['mask'] = self._mips(np.clip(cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.3) * 255, 0, 255).astype(np.uint8))
+        keep0 = keep & (1 - band)
+        if not keep0.any(): keep0 = keep.copy()
+        keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1))) & (1 - ez)
+        # an open mouth is re-cut along its own outline each time it is stuck back on; a line mouth keeps a soft rim
+        M['mask'] = self._mips(np.clip(cv2.GaussianBlur((keep0 if M['art'] == 'open' else keep).astype(np.float32), (0, 0), 1.3) * 255, 0, 255).astype(np.uint8))
+        if M['art'] == 'open':
+            # the piece itself carries no outline: the drawn one is painted out from the inside (it would smear when
+            # the piece is stretched or bent) and a fresh one is inked round the piece every time it is stuck on
+            E_ = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+            rim3 = cv2.erode(keep0, E_(2)) & (1 - cv2.erode(keep0, E_(4)))        # the middle of the drawn outline
+            px = bgr[rim3 > 0].astype(np.float32)
+            M['edgec'] = np.median(px, axis=0) if len(px) else skin
+            rb = int(round(max(2.5, self.height * 0.0055) * 1.35)) + 1
+            unk = cv2.dilate(keep0, E_(rb + 4)) & (1 - cv2.erode(keep0, E_(rb)))
+            sp = base.copy(); sp[..., :3] = cv2.inpaint(bgr, unk * 255, rb, cv2.INPAINT_TELEA)
+            sp[..., :3] = (sp[..., :3].astype(np.float32) * (al[..., None] / 255.0) + 0.5).astype(np.uint8)
+            M['spr'] = self._mips(sp)
         # ink colour of the lips
         px = bgr[(keep > 0)].astype(np.float32); lum = px.sum(axis=1)
         M['linec'] = np.array(C(M['line']), np.float32) if M['line'] else np.median(px[lum <= np.percentile(lum, 12)], axis=0)
+        if M['art'] == 'line' and not M['line']:
+            px = bgr[(keep0 & mm_raw) > 0].astype(np.float32)
+            if len(px) > 8:
+                lum = px.sum(axis=1); M['linec'] = np.median(px[lum <= np.percentile(lum, 45)], axis=0)
         M['lw'] = max(2.5, self.height * 0.0055)
         # the face with the mouth lifted off
         hm = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 3, 2 * g + 3)))
         ex = np.zeros(sh, np.uint8)
         for (ex_, ey_, er_) in M['erase']: cv2.circle(ex, (int(round(ex_ + pad)), int(round(ey_ + pad))), int(er_), 1, -1)
+        hm = hm & (1 - ez)
         hm0 = hm.copy(); hm = hm | ex
-        fill = cv2.inpaint(bgr, hm * 255, 4, cv2.INPAINT_TELEA).astype(np.float32)
+        opq = bgr.copy(); opq[al < 128] = np.clip(skin, 0, 255).astype(np.uint8)       # never paint in from beyond the paper
+        fill = cv2.inpaint(opq, hm * 255, 4, cv2.INPAINT_TELEA).astype(np.float32)
         inner = cv2.GaussianBlur(cv2.erode(hm0, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 5, 2 * g + 5))).astype(np.float32), (0, 0), g * 1.5)[..., None]
         fill = fill * (1 - inner) + skin[None, None] * inner
+        # ink the face's edge outline back where the mouth ran into it
+        dist = cv2.distanceTransform((al >= 128).astype(np.uint8), cv2.DIST_L2, 3)
+        rr_ = int(max(M['rx'], M['ry']) * 0.8) + 4
+        near = cv2.dilate(hm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * rr_ + 1, 2 * rr_ + 1))) & (1 - hm)
+        cand = (dist > 0.5) & (dist < r_b) & (near > 0) & (diff > M['tol'])
+        if cand.sum() > 20 and ((hm > 0) & (dist > 0.5) & (dist < r_b)).any():
+            t_o = float(np.percentile(dist[cand], 85)); col_o = np.median(bgr[cand].astype(np.float32), axis=0)
+            wo = np.clip(t_o + 0.5 - dist, 0, 1)[..., None] * (hm > 0)[..., None]
+            fill = fill * (1 - wo) + col_o[None, None] * wo
         w = cv2.GaussianBlur(hm.astype(np.float32), (0, 0), 1.0)[..., None]
         pl = base.copy()
         pl[..., :3] = np.clip(bgr * (1 - w) + fill * w + 0.5, 0, 255).astype(np.uint8)
@@ -539,11 +625,35 @@ class Cut:
         mid = np.interp(np.arange(nb), np.flatnonzero(ok), mid[ok]).astype(np.float32)
         mid = np.convolve(np.pad(mid, 3, mode='edge'), np.ones(7, np.float32) / 7, mode='valid')
         M['mid_u'] = ((edges[:-1] + edges[1:]) / 2).astype(np.float32); M['mid_v'] = mid.astype(np.float32)
+        if M['art'] == 'line':
+            # a line mouth is re-inked each time rather than stretched: its centre line and the weight of its stroke
+            ys0, xs0 = np.nonzero(keep0 & mm_raw)
+            U0 = (xs0 - cx) * ca + (ys0 - cy) * sa; V0 = -(xs0 - cx) * sa + (ys0 - cy) * ca
+            b0 = np.clip(np.digitize(U0, edges) - 1, 0, nb - 1)
+            cen = np.full(nb, np.nan, np.float32); wt = np.zeros(nb, np.float32)
+            bw = (edges[1] - edges[0])
+            for i in range(nb):
+                vv = V0[b0 == i]
+                if len(vv) >= 2:
+                    lo_, hi_ = np.percentile(vv, 10), np.percentile(vv, 90)
+                    core_ = vv[(vv >= lo_) & (vv <= hi_)]
+                    cen[i] = np.median(vv); wt[i] = min(len(vv) / bw, (hi_ - lo_) * 1.25 + 1.0) * 0.82      # less the soft fringe
+            ok = ~np.isnan(cen)
+            if ok.sum() >= 4:
+                cen = np.interp(np.arange(nb), np.flatnonzero(ok), cen[ok]).astype(np.float32)
+                cen = np.convolve(np.pad(cen, 3, mode='edge'), np.ones(7, np.float32) / 7, mode='valid')
+                slope = np.gradient(cen) / bw
+                wt = wt * np.cos(np.arctan(slope))                      # across the stroke, not down the column
+                body = np.median(wt[ok & (wt > 0)]) if (ok & (wt > 0)).any() else M['lw']
+                wt = np.clip(np.convolve(np.pad(wt, 4, mode='edge'), np.ones(9, np.float32) / 9, mode='valid'), body * 0.55, body * 1.25)
+                i0, i1 = np.flatnonzero(ok)[0], np.flatnonzero(ok)[-1]
+                M['ln'] = (M['mid_u'][i0:i1 + 1].copy(), cen[i0:i1 + 1].astype(np.float32), np.maximum(wt[i0:i1 + 1], 1.2), float(body))
+            else: M['ln'] = None
 
     def _mouth_op(self, out, src, m, L, f, g, flip):
         M = self.mouth
         cx, cy = M['c']; rx, ry = M['rx'], M['ry']
-        f = max(f, M['mmin'])
+        f = min(max(f, M['mmin']), M['mmax'] + (M['mmaxf'] - M['mmax']) * clamp(flip))
         R = 1.5 * max(rx * max(1.0, g), ry * max(1.0, f)) + 6
         roi = self._roi(m, cx, cy, R, R, src.shape)
         x0, y0, x1, y1 = roi
@@ -554,7 +664,28 @@ class Cut:
         u = (X - cx) * ca + (Y - cy) * sa; v = -(X - cx) * sa + (Y - cy) * ca
         uc = (M['u0'] + M['u1']) / 2; vt, vb = M['v0'], M['v1']
         hv = (vt + vb) / 2 + M['hinge'] * (vb - vt) / 2          # the line that stays put
-        if M['art'] == 'open' and f <= 0.3:
+        if M['art'] == 'line' and M.get('ln') is not None:
+            lu0, lv0, lt0, body = M['ln']
+            res = plate
+            mm_ = lv0 * (1 - 2 * flip) + flip * (vt + vb)
+            lu = uc + (lu0 - uc) * g; lv = hv + (mm_ - hv) * f
+            if len(lu) >= 9:
+                k5 = np.ones(5) / 5.0
+                lv = np.convolve(np.pad(lv, 2, mode='edge'), k5, mode='valid')
+            du = np.gradient(lu); dv = np.gradient(lv); nn = np.sqrt(du * du + dv * dv) + 1e-6
+            nx, ny = -dv / nn, du / nn
+            hw = lt0 * 0.5
+            pu = np.concatenate([lu + nx * hw, (lu - nx * hw)[::-1]]); pv = np.concatenate([lv + ny * hw, (lv - ny * hw)[::-1]])
+            px = (cx + pu * ca - pv * sa + self.ox) * m - x0 - 0.5; py = (cy + pu * sa + pv * ca + self.oy) * m - y0 - 0.5
+            lay = np.zeros(res.shape[:2], np.uint8)
+            cv2.fillPoly(lay, [np.round(np.stack([px, py], axis=1) * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
+            for j in (0, -1):
+                ex_ = (cx + lu[j] * ca - lv[j] * sa + self.ox) * m - x0 - 0.5; ey_ = (cy + lu[j] * sa + lv[j] * ca + self.oy) * m - y0 - 0.5
+                cv2.circle(lay, (int(round(ex_ * 16)), int(round(ey_ * 16))), max(1, int(round(hw[j] * m * 16))), 255, -1, cv2.LINE_AA, 4)
+            la = (lay.astype(np.float32) / 255.0 * (plate[..., 3] / 255.0))[..., None]
+            ink = np.append(M['linec'], 255.0)[None, None]
+            res = res * (1 - la) + ink * la
+        elif M['art'] == 'open' and f <= 0.3:
             # shut: a drawn lip line
             res = plate
             w2 = (M['u1'] - M['u0']) / 2 * g * 0.86
@@ -577,18 +708,29 @@ class Cut:
                 mid = np.interp(us, M['mid_u'], M['mid_v']).astype(np.float32)
                 vs = vs - flip * ((vt + vb) - 2 * mid)
             sx_ = cx + us * ca - vs * sa; sy_ = cy + us * sa + vs * ca
-            spr = self._sample(src, m, sx_, sy_).astype(np.float32)
-            a_ = self._sample(M['mask'][L], m, sx_, sy_).astype(np.float32)[..., None] / 255.0
-            res = plate * (1 - a_) + spr * a_
+            spr = self._sample(M['spr'][L] if M['art'] == 'open' else src, m, sx_, sy_).astype(np.float32)
+            a_ = self._sample(M['mask'][L], m, sx_, sy_).astype(np.float32) / 255.0
+            if M['art'] == 'open':
+                # cut crisp, then ink a fresh outline of even weight all round: stretching or bending the piece
+                # would otherwise leave the drawn outline fat in one place and thin in another
+                aa = np.clip((a_ - 0.5) * 3.2 + 0.5, 0, 1) * (plate[..., 3] / 255.0)       # never past the face's own edge
+                d = cv2.distanceTransform((a_ > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
+                ink = np.clip(M['lw'] * 1.05 * m + 0.5 - d, 0, 1) * aa
+                lc = np.append(M['edgec'], 255.0)[None, None]
+                res = plate * (1 - aa[..., None]) + spr * aa[..., None]
+                res = res * (1 - ink[..., None]) + lc * (plate[..., 3:4] / 255.0) * ink[..., None]
+            else:
+                res = plate * (1 - a_[..., None]) + spr * a_[..., None]
         out[y0:y1, x0:x1] = np.clip(res + 0.5, 0, 255).astype(np.uint8)
 
     def _eye_op(self, out, src, m, e, st):
-        """paper eyelids + pupil nudge + blink for one eye (st = dict of the eye state)"""
-        lid = clamp(st.get('lid', 0.0)); low = clamp(st.get('low', 0.0), 0, 0.8); tilt = st.get('tilt', 0.0)
+        """paper eyelids + pupil + blink for one eye (st = dict of the eye state)"""
+        lid = clamp(st.get('lid', 0.0)); low = clamp(st.get('low', 0.0), 0, 0.8) * e['lowk']; tilt = st.get('tilt', 0.0)
         blink = clamp(st.get('blink', 0.0)); look = st.get('look'); pup = st.get('pup', 1.0); happy = st.get('happy', False)
         es = st.get('es', 1.0)
         cx, cy = e['c']; rx, ry = e['rx'], e['ry']
-        Rr = 1.6 * max(rx, ry)
+        lash = e['cover'] > 0
+        Rr = 1.6 * max(rx, ry) + e['cover']
         roi = self._roi(m, cx, cy, Rr, Rr, src.shape)
         x0, y0, x1, y1 = roi
         if x1 <= x0 or y1 <= y0: return
@@ -599,79 +741,161 @@ class Cut:
             q = (np.asarray(pts, np.float64) + (self.ox, self.oy)) * m - (x0, y0) - 0.5
             return (q * (1 << S)).astype(np.int32)
         Me = np.zeros((h, w), np.uint8); cv2.fillPoly(Me, [P2(e['P'])], 255, lineType=cv2.LINE_AA, shift=S)
-        # ---- pupil
+        Mef = Me.astype(np.float32) / 255.0
+        an = math.radians(e['angle']); ca, sa = math.cos(an), math.sin(an)
+        closed = max(blink, 1.0 if lid >= 0.97 else 0.0)
+        # ---- lid edges in eye coords (u along the eye, v down, from the middle of the opening).  A lid is hinged at
+        # the corners of the eye and follows the eye's own outline on its way down, like a real one; a strong brow
+        # tilt (anger, worry) straightens it into a slanted cut.
+        ut = e['us']
+        tu = math.tan(math.radians(clamp(e['inner'] * tilt, -42, 42))) * min(1.0, lid / 0.18)
+        tl = math.tan(math.radians(clamp(-e['inner'] * tilt * 0.3, -42, 42))) * min(1.0, low / 0.18)
+        keep = (1.0 if lash else 0.3) * (1 - 0.8 * clamp((abs(tilt) - 5) / 17.0))
+        top0 = float(np.interp(0.0, ut, e['top']))
+        A0 = top0 + lid * (0.46 * ry - top0)
+        def edge_up(u_):
+            u_ = np.asarray(u_, np.float64); uh = np.clip(u_ / rx, -1, 1)
+            tp = np.interp(u_, ut, e['top'])
+            A = tp + lid * ((0.10 + 0.36 * (1 - uh * uh)) * ry - tp)
+            return A0 + (A - A0) * keep + tu * u_
+        def edge_low(u_):
+            u_ = np.asarray(u_, np.float64); uh = np.clip(u_ / rx, -1, 1)
+            bt = np.interp(u_, ut, e['bot'])
+            return bt + low * ((0.30 - 0.70 * (1 - uh * uh)) * ry - bt) + tl * u_
+        def E2P(u_, v_):
+            u_ = np.asarray(u_, np.float64) + e['uc']; v_ = np.asarray(v_, np.float64) + e['vc']
+            return np.stack([cx + u_ * ca - v_ * sa, cy + u_ * sa + v_ * ca], axis=-1)
+        # ---- pupil: a paper dot that travels whole (never squashed); only the white around it gives way
         pu = e['pupil']
-        if pu is not None and ((look is not None and (abs(look[0]) + abs(look[1])) > 0.02) or abs(pup - 1) > 0.02):
+        lx = ly = 0.0
+        if pu is not None and look is not None:
+            amt = self.meta.get('look', pu[2] * 0.9)
+            lx, ly = look[0] * amt * self.faces, look[1] * amt
+        small = pu is not None and pu[2] < 0.45 * min(rx, ry)
+        if small and closed < 0.5 and (lid > 0.02 or low > 0.02):
+            # a lid never chops a small pupil in half: the pupil slides until most of it shows
+            dxp, dyp = pu[0] + lx - cx, pu[1] + ly - cy
+            up_ = dxp * ca + dyp * sa - e['uc']; vp_ = -dxp * sa + dyp * ca - e['vc']
+            r_ = pu[2]
+            lo = float(edge_up(up_)) + 0.4 * r_ if lid > 0.02 else -1e9
+            hi = float(edge_low(up_)) - 0.4 * r_ if low > 0.02 else 1e9
+            hi = min(hi, max(float(np.interp(up_, ut, e['bot'])) - 1.15 * r_, vp_))
+            tgt = (lo + hi) / 2 if lo > hi else clamp(vp_, lo, hi)
+            dv = tgt - vp_
+            lx += -sa * dv; ly += ca * dv
+        if pu is not None and closed < 0.5 and (abs(lx) + abs(ly) > 0.02 or abs(pup - 1) > 0.02):
             X, Y = self._grid(m, roi)
-            pr = e['pr'] or pu[2] * 2.3
-            ddx = X - pu[0]; ddy = Y - pu[1]
-            if look is not None:
-                amt = self.meta.get('look', pu[2] * 0.9)
-                lx, ly = look[0] * amt * self.faces, look[1] * amt
-                z = np.sqrt((ddx - lx * 0.5) ** 2 + (ddy - ly * 0.5) ** 2) / pr
-                bmp = np.where(z < 1, (1 - z * z) ** 2, 0.0)
-                ddx = ddx - lx * bmp; ddy = ddy - ly * bmp
+            r_in = pu[2] * 1.18
+            pr = max(e['pr'] or pu[2] * 2.3, r_in + (2.0 if small else 3.0) * math.hypot(lx, ly))
+            ddx = X - (pu[0] + lx); ddy = Y - (pu[1] + ly)               # from where the pupil now sits
+            z = np.clip((np.sqrt(ddx * ddx + ddy * ddy) - r_in) / (pr - r_in), 0, 1)
+            bmp = 1 - z * z * (3 - 2 * z)
+            if not small:
+                # a big iris is pinned where it meets the rim of the eye: it stretches rather than tears
+                dist = cv2.distanceTransform((Me > 127).astype(np.uint8), cv2.DIST_L2, 3) / m
+                z = np.clip(dist / (3.0 * math.hypot(lx, ly) + 2.0), 0, 1)
+                bmp = bmp * (z * z * (3 - 2 * z))
+            sxx = X - lx * bmp; syy = Y - ly * bmp
             if abs(pup - 1) > 0.02:
+                ddx = sxx - pu[0]; ddy = syy - pu[1]
                 rr = np.sqrt(ddx * ddx + ddy * ddy) + 1e-4
-                r0 = pu[2] * 1.12
-                r2 = _sym(rr, r0, np.full_like(rr, pup), pr)
-                ddx = ddx * r2 / rr; ddy = ddy * r2 / rr
-            moved = self._sample(src, m, pu[0] + ddx, pu[1] + ddy)
-            k = (Me.astype(np.float32) / 255.0)[..., None]
-            patch = (patch.astype(np.float32) * (1 - k) + moved.astype(np.float32) * k + 0.5).astype(np.uint8)
-        # ---- lids (paper pieces in the skin colour, laid over the opening)
-        an = math.radians(e['angle'])
-        def halfplane(frac, tdeg, upper=True):
-            # line through the eye at height frac (0 top .. 1 bottom), tilted
-            ta = an + math.radians(tdeg)
-            d = np.array([math.cos(ta), math.sin(ta)]); n = np.array([-math.sin(an), math.cos(an)])   # n = eye 'down'
-            p = np.array([cx, cy]) + n * ((frac * 2 - 1) * ry + e['vc'])
-            L = 6 * max(rx, ry)
-            nn = np.array([-d[1], d[0]])
-            if not upper: nn = -nn
-            quad = [p - L * d, p + L * d, p + L * d - L * nn, p - L * d - L * nn]
+                r2 = _sym(rr, pu[2] * 1.12, np.full_like(rr, pup), pr)
+                sxx = pu[0] + ddx * r2 / rr; syy = pu[1] + ddy * r2 / rr
+            moved = self._sample(src, m, sxx, syy)
+            # only paper from inside the opening may slide: nothing of the outline is dragged in
+            ins = cv2.remap(Me, ((sxx + self.ox) * m - 0.5 - x0).astype(np.float32), ((syy + self.oy) * m - 0.5 - y0).astype(np.float32),
+                            cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(np.float32) / 255.0
+            moved = moved.astype(np.float32)
+            if small:       # what the dot uncovers at the rim is the white of the eye
+                wh = np.concatenate([e['white'], [255.0]])[None, None] * (moved[..., 3:4] / 255.0)
+                moved = moved * ins[..., None] + wh * (1 - ins[..., None])
+            k = Mef[..., None]
+            patch = (patch.astype(np.float32) * (1 - k) + moved * k + 0.5).astype(np.uint8)
+        # ---- lids (paper pieces in the skin colour)
+        fill = np.zeros((h, w), np.float32); line = np.zeros((h, w), np.float32); lineb = np.zeros((h, w), np.float32)
+        lwe = min(e['lw'], 0.10 * min(rx, ry) + 1.0)          # a small eye gets a finer lid line
+        cv_ = int(round(e['cover'] * m))
+        if cv_ > 0:
+            big = cv2.dilate(Me, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * cv_ + 1, 2 * cv_ + 1)))
+            D = cv2.GaussianBlur(big, (0, 0), max(0.8, 1.6 * m)).astype(np.float32) / 255.0
+        def shape(us_, vs_, far, th):
+            cur = E2P(us_, vs_)
+            quad = np.concatenate([cur, E2P([us_[-1], us_[0]], [far, far])])
             mk = np.zeros((h, w), np.uint8); cv2.fillPoly(mk, [P2(quad)], 255, lineType=cv2.LINE_AA, shift=S)
             ln = np.zeros((h, w), np.uint8)
-            cv2.line(ln, tuple(int(v) for v in P2([p - L * d])[0]), tuple(int(v) for v in P2([p + L * d])[0]), 255,
-                     max(1, int(round(e['lw'] * m))), cv2.LINE_AA, S)
-            return mk, ln
-        closed = max(blink, 1.0 if lid >= 0.97 else 0.0)
-        fill = np.zeros((h, w), np.float32); line = np.zeros((h, w), np.float32)
-        Mef = Me.astype(np.float32) / 255.0
-        ca, sa = math.cos(an), math.sin(an)
+            cv2.polylines(ln, [P2(cur)], False, 255, max(1, int(round(th * m))), cv2.LINE_AA, S)
+            return mk.astype(np.float32) / 255.0, ln.astype(np.float32) / 255.0
         if closed > 0.5:
-            fill = Mef.copy()
-            cv_ = int(round(e['cover'] * m))
-            if cv_ > 0:
-                big = cv2.dilate(Me, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * cv_ + 1, 2 * cv_ + 1)))
-                fill = cv2.GaussianBlur(big, (0, 0), max(0.8, 1.6 * m)).astype(np.float32) / 255.0
+            fill = D if cv_ > 0 else Mef.copy()
             # the lid line: sagging curve for a blink, an arch for happy-shut eyes
-            us = np.linspace(-1.08, 1.08, 25)
-            vs = (0.30 - 0.70 * (1 - np.clip(np.abs(us), 0, 1) ** 2)) if happy else (0.10 + 0.36 * (1 - np.clip(np.abs(us), 0, 1) ** 2))
-            pts = [(cx + (e['uc'] + u_ * rx) * ca - (e['vc'] + v_ * ry) * sa, cy + (e['uc'] + u_ * rx) * sa + (e['vc'] + v_ * ry) * ca)
-                   for u_, v_ in zip(us, vs)]
+            us = np.linspace(-1.08, 1.08, 25); uq = np.clip(np.abs(us), 0, 1) ** 2
+            vs = (0.30 - 0.70 * (1 - uq)) if happy else (0.10 + 0.36 * (1 - uq))
             ln = np.zeros((h, w), np.uint8)
-            cv2.polylines(ln, [P2(pts)], False, 255, max(1, int(round(e['lw'] * 1.2 * m))), cv2.LINE_AA, S)
+            cv2.polylines(ln, [P2(E2P(us * rx, vs * ry))], False, 255, max(1, int(round((e['lash'] if lash else lwe * 1.2) * m))), cv2.LINE_AA, S)
             grown = cv2.dilate(Me, np.ones((3, 3), np.uint8)) if cv_ <= 0 else big
             line = ln.astype(np.float32) / 255.0 * (grown.astype(np.float32) / 255.0)
-        else:
+        elif lash:
+            # lash eye: the lid hides the outline it leaves behind and carries the lash line down with it
+            def runs(sel):
+                out_ = []; i0 = None
+                for i, v_ in enumerate(list(sel) + [False]):
+                    if v_ and i0 is None: i0 = i
+                    elif not v_ and i0 is not None:
+                        if i - i0 >= 3: out_.append(slice(i0, i))
+                        i0 = None
+                return out_
+            far = 6 * max(rx, ry)
             if lid > 0.02:
-                mk, ln = halfplane(lid, e['inner'] * tilt, True)
-                fill = np.maximum(fill, Mef * mk / 255.0); line = np.maximum(line, Mef * ln / 255.0)
+                th = e['lash']; us_ = np.linspace(-rx - th, rx + th, 81)
+                eu = edge_up(us_); d = eu - np.interp(us_, ut, e['top'])
+                wv = np.clip(d / (0.5 * th), 0, 1)             # 0 where the lid has not come down past the outline
+                mk, _ = shape(us_, eu - th * 0.5 - (1 - wv) * e['cover'] * 2.5, -far, th)
+                fill = np.maximum(fill, D * mk)
+                for r_ in runs((np.abs(us_) <= rx + th * 0.35) & (d > 0.12 * th)):
+                    _, ln = shape(us_[r_], eu[r_] - th * 0.5, -far, th)
+                    line = np.maximum(line, D * ln)
             if low > 0.02:
-                mk, ln = halfplane(1 - low, -e['inner'] * tilt * 0.3, False)
-                fill = np.maximum(fill, Mef * mk / 255.0); line = np.maximum(line, Mef * ln / 255.0)
+                th = e['lashb']; us_ = np.linspace(-rx - th, rx + th, 81)
+                el = edge_low(us_); d = np.interp(us_, ut, e['bot']) - el
+                wv = np.clip(d / (0.5 * th), 0, 1)
+                mk, _ = shape(us_, el + th * 0.5 + (1 - wv) * e['cover'] * 2.5, far, th)
+                fill = np.maximum(fill, D * mk)
+                for r_ in runs((np.abs(us_) <= rx * 0.94) & (d > 0.12 * th)):
+                    _, ln = shape(us_[r_], el[r_] + th * 0.5, far, th)
+                    lineb = np.maximum(lineb, D * ln)
+        else:
+            # ball eye: the outline stays, the lids are laid inside it
+            us_ = np.linspace(-1.5 * rx, 1.5 * rx, 61)
+            if lid > 0.02:
+                mk, ln = shape(us_, edge_up(us_), -6 * max(rx, ry), lwe)
+                fill = np.maximum(fill, Mef * mk); line = np.maximum(line, Mef * ln)
+            if low > 0.02:
+                mk, ln = shape(us_, edge_low(us_), 6 * max(rx, ry), lwe)
+                fill = np.maximum(fill, Mef * mk); line = np.maximum(line, Mef * ln)
         if fill.max() > 0:
             pf = patch.astype(np.float32)
             a_ = pf[..., 3:4] / 255.0
             sk = np.concatenate([e['skinc'], [255.0]])[None, None] * a_
             pf = pf * (1 - fill[..., None]) + sk * fill[..., None]
+            if lineb.max() > 0:
+                lc = np.concatenate([e['linecb'], [255.0]])[None, None] * a_
+                pf = pf * (1 - lineb[..., None]) + lc * lineb[..., None]
             lc = np.concatenate([e['linec'], [255.0]])[None, None] * a_
             pf = pf * (1 - line[..., None]) + lc * line[..., None]
             patch = np.clip(pf + 0.5, 0, 255).astype(np.uint8)
         out[y0:y1, x0:x1] = patch
-        # ---- widen / narrow the whole eye (surprise, suspicion)
+
+    def _eye_wide(self, out, m, e, st):
+        """widen / narrow the whole eye (surprise, suspicion); run once every eye has its lids and pupil"""
+        es = st.get('es', 1.0)
+        closed = max(clamp(st.get('blink', 0.0)), 1.0 if clamp(st.get('lid', 0.0)) >= 0.97 else 0.0)
         if abs(es - 1) > 0.01 and closed < 0.5:
+            cx, cy = e['c']; rx, ry = e['rx'], e['ry']
+            Rr = 1.6 * max(rx, ry) + e['cover']
+            roi = self._roi(m, cx, cy, Rr, Rr, out.shape)
+            x0, y0, x1, y1 = roi
+            if x1 <= x0 or y1 <= y0: return
+            an = math.radians(e['angle']); ca, sa = math.cos(an), math.sin(an)
             X, Y = self._grid(m, roi)
             u = (X - cx) * ca + (Y - cy) * sa - e['uc']; v = -(X - cx) * sa + (Y - cy) * ca - e['vc']
             ow = 1.16; r_x = rx * ow; r_y = ry * ow
@@ -701,11 +925,14 @@ class Cut:
             if on:
                 if out is None: out = src.copy()
                 base = out.copy() if M is not None and out is not src else src
+                sts = []
                 for i, e in enumerate(self.eyes):
                     s2 = dict(st)
                     for k in keys:
                         if (k + str(i)) in S: s2[k] = S[k + str(i)]
+                    sts.append(s2)
                     self._eye_op(out, base, m, e, s2)
+                for e, s2 in zip(self.eyes, sts): self._eye_wide(out, m, e, s2)
         return src if out is None else out
 
     # ------------------------------------------------------------ render

@@ -156,9 +156,9 @@ def pose_of(R, name):
 # ---------------------------------------------------------------- faces
 EMO = {
     'joy': dict(pup=1.08, mopen=1.0, mood='smile'),
-    'happy': dict(low=0.20, mopen=0.92, mood='smile'),
-    'smile': dict(low=0.10, mopen=0.55, mood='smile'),
-    'soft': dict(lid=0.22, low=0.08, mopen=0.42, mood='smile', nod=3),
+    'happy': dict(mopen=0.92, mood='smile'),
+    'smile': dict(mopen=0.55, mood='smile'),
+    'soft': dict(lid=0.22, mopen=0.42, mood='smile', nod=3),
     'smug': dict(lid=0.42, tilt=7, mopen=0.45, mood='smile', look=(0.55, 0.1), nod=-3),
     'angry': dict(lid=0.36, tilt=24, mopen=0.62, mood='frown', pup=0.85, nod=5),
     'shout': dict(lid=0.22, tilt=20, mopen=1.35, mood='frown', nod=-2, energy=1.15),
