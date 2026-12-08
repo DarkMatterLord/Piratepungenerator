@@ -213,11 +213,13 @@ def build_pony(name, coat, line, eye=('#1d79b0', '#8fdcf9'), mane_back='', forel
         'rest': {},
         # rearing up on the hind legs, front legs prancing
         'rear': {'body': (-34,), 'legBL': (30,), 'legBR': (44,), 'shinBR': (-16,), 'head': (26,), 'legFL': (-50,), 'shinFL': (96,),
-                 'legFR': (-84,), 'shinFR': (70,), 'tail': (26,)},
-        'sit': {'body': (-24, 0, 70), 'legBL': (-70,), 'shinBL': (92,), 'legBR': (-70,), 'shinBR': (92,), 'head': (18,),
-                'legFL': (24,), 'legFR': (24,), 'tail': (34,)},
+                 'legFR': (-24,), 'shinFR': (84,), 'tail': (26,)},
+        # sitting on her haunches: rump on the ground, hind legs folded forward (their outline is lifted above the body
+        # by '_z', otherwise the folded leg would melt into the belly), forelegs planted in front
+        'sit': {'body': (-54, 0, 212), 'legBL': (-26,), 'shinBL': (-16,), 'legBR': (-34,), 'shinBR': (-12,), 'head': (46,),
+                'legFL': (24,), 'legFR': (20,), 'tail': (88,), '_z': {'legBL_o': 3.9, 'shinBL_o': 3.92}},
         'point': {'legFL': (-84,), 'shinFL': (6,), 'head': (-2,)},
-        'wave': {'legFL': (-124,), 'shinFL': (34,), 'head': (-4,)},
+        'wave': {'legFL': (-102,), 'shinFL': (-12,), 'head': (-4,)},
         'trot': {'legFL': (-40,), 'shinFL': (62,), 'legBR': (-22,), 'shinBR': (36,), 'legFR': (16,), 'legBL': (14,)},
         'leap': {'body': (-14,), 'legFL': (-74,), 'shinFL': (34,), 'legFR': (-54,), 'shinFR': (22,), 'legBL': (60,), 'shinBL': (-20,),
                  'legBR': (46,), 'shinBR': (-14,), 'head': (10,), 'tail': (-20,)},
@@ -225,8 +227,8 @@ def build_pony(name, coat, line, eye=('#1d79b0', '#8fdcf9'), mane_back='', forel
         'proud': {'head': (-8,), 'body': (-3,), 'legFL': (-34,), 'shinFL': (70,)},
         'cower': {'body': (4, 0, 30), 'head': (16, 0, 10), 'legFL': (-14,), 'shinFL': (34,), 'legFR': (-16,), 'shinFR': (34,),
                   'legBL': (-20,), 'shinBL': (38,), 'legBR': (-20,), 'shinBR': (38,), 'ear': (-24,), 'tail': (-22,)},
-        'cheer': {'body': (-30,), 'legBL': (28,), 'legBR': (34,), 'head': (20,), 'legFL': (-118,), 'shinFL': (24,),
-                  'legFR': (-142,), 'shinFR': (18,), 'tail': (22,)},
+        'cheer': {'body': (-32,), 'legBL': (28,), 'legBR': (34,), 'head': (22,), 'legFL': (-96,), 'shinFL': (-14,),
+                  'legFR': (-112,), 'shinFR': (-8,), 'tail': (22,)},
         'hug': {'body': (-26,), 'legBL': (24,), 'legBR': (30,), 'head': (18,), 'legFL': (-72,), 'shinFL': (44,),
                 'legFR': (-98,), 'shinFR': (44,)},
     }

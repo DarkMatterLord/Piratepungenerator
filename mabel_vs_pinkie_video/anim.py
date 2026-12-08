@@ -77,7 +77,7 @@ PONY_GEST = [
     {'legFL': (-96,), 'shinFL': (20,)},                                          # pointing
     {'body': (-10,), 'legBL': (9,), 'legBR': (10,), 'legFL': (-60,), 'shinFL': (80,), 'legFR': (-84,), 'shinFR': (60,), 'head': (8,)},
     {'legFR': (-64,), 'shinFR': (80,)},
-    {'legFL': (-120,), 'shinFL': (30,)},                                         # wave
+    {'legFL': (-102,), 'shinFL': (-12,)},                                        # wave (kept below the chin so the leg never hides behind the head)
 ]
 
 

@@ -22,13 +22,16 @@ every jointed puppet, human or pony. A shot that asks for nothing still gets a r
 attitude that follows the emotion.
 
 Three characters (Maud Pie, Starlight Glimmer, Cheese Sandwich) had no supplied picture; their cutouts are printed
-from the code-drawn versions.
+from the code-drawn versions. Applejack joined the cast later, also without a picture: she is drawn in code on the
+shared pony kit (`chars/applejack.py`) and stands with the rest of Pinkie's friends (Twilight, Rainbow Dash, Rarity,
+Fluttershy and Spike) in every scene that shows them. A character with no cutout is shown as its code-drawn rig in
+the cutout edition too.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `chars/` | The cast: Mabel, Pinkie and 19 supporting rigs (`ponybase.py` / `ponyparts.py` are the shared pony kit) |
+| `chars/` | The cast: Mabel, Pinkie and 20 supporting rigs (`ponybase.py` / `ponyparts.py` are the shared pony kit) |
 | `rig.py`, `anim.py` | Rig system (parts, bones, variants, anchors) and procedural animation / lip-sync |
 | `cutouts/`, `cuts/` | Cutout edition: the supplied pictures and one puppet description per character (`cuts/AUTHORING.md` explains the format) |
 | `cut.py`, `cutanim.py`, `paper.py` | Cutout puppet engine (pieces, soft zones, eyelids, mouth swap), expressions and legacy acting, and the paper-craft look and effects |
@@ -42,7 +45,7 @@ from the code-drawn versions.
 | `emoji/`, `fonts/` | Emoji prop graphics and display fonts (see credits) |
 | `tools/` | Helpers: emoji import; puppet review sheets (`sheet.py` poses, `strip.py` motion strips, `emos.py` expressions, `pieces.py`, `posedbg.py`, `basezoom.py`, `gridzoom.py`); and `prep_*.py`, which tidied the supplied pictures for the cutout edition (removed the stray line on Mabel's cheek, restored Twilight's lost outline, cleaned Bill's fringe); they read the original pictures from `../refs` |
 | `Mabel_vs_Pinkie_Rap_Battle_720p.mp4` | The rig edition, 720p |
-| `Mabel_vs_Pinkie_Rap_Battle_Cutout_720p.mp4` | The paper cutout edition, 720p |
+| `Mabel_vs_Pinkie_Rap_Battle_Cutout_720p.mp4` | The paper cutout edition, 720p (rendered before Applejack joined the cast) |
 
 ## Rendering
 

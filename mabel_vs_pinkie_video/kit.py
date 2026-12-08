@@ -26,7 +26,7 @@ INK = '#1a0b2e'
 CONF = ['#ff4d6d', '#ff9f1c', '#ffe14d', '#59d96b', '#3fb8ff', '#9b6bff', '#ff7ad9', '#ffffff']
 GLIT = ['#ffffff', '#ffe14d', '#ff7ad9', '#7af0ff', '#ffd1f0', '#c9a6ff']
 FACE_RIGHT = dict(mabel=1, dipper=1, stan=1, ford=1, waddles=1, gnome=1, bill=1, cooldipper=1, robbie=1, pinkie=1,
-                  twilight=1, gummy=1, rainbow=1, rarity=1, fluttershy=-1, spike=1, cranky=1, matilda=1)
+                  twilight=1, gummy=1, rainbow=1, rarity=1, applejack=1, fluttershy=-1, spike=1, cranky=1, matilda=1)
 
 
 # ------------------------------------------------------------------ particles

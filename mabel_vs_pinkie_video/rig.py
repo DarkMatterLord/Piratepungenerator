@@ -293,6 +293,7 @@ class Rig:
         buf = np.zeros((bh, bw, 4), np.uint8)
         Ms = self.matrices(pose)
         order = self._zsorted
+        zov = zov or pose.get('_z')
         if zov:
             order = sorted(self.order, key=lambda q: zov.get(q.name, q.z))
         pre = m_s(k) @ m_t(self.ox, self.oy); post = m_t(-self.ox, -self.oy) @ m_s(1.0 / RASTER)
@@ -369,6 +370,9 @@ def pmerge(pose, preset, k=1.0):
     """add a preset {bone: (r, dx, dy[, sx, sy])} scaled by k"""
     if not preset: return pose
     for bone, v in preset.items():
+        if bone == '_z':                      # z-order overrides {part: z} ride along with whichever pose dominates
+            if k >= 0.5: pose['_z'] = v
+            continue
         v = tuple(v) + (0, 0, 1, 1)[len(v) - 1:] if len(v) < 5 else v
         if not isinstance(v, tuple): v = tuple(v)
         r = v[0] if len(v) > 0 else 0; dx = v[1] if len(v) > 1 else 0; dy = v[2] if len(v) > 2 else 0

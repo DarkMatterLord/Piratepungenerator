@@ -25,7 +25,7 @@ def l31(G):
     cam(G, 1.0, 1.1)
     bgP(G, 3)
     emoji_rain(G, ['🍓'], n=18, seed=4, speed=300, size=64, t0=G.t0 + t1)
-    actor(G, 'pinkie', 640, 640, 430, u, face=kit.flipflop(G, 2), anim='bounce', amp=1.2, emo=ent('joy' if u > t3 else 'happy', 'scream' if u > t3 else 'excited' if u > t2 else 'love'),
+    actor(G, 'pinkie', 640, 640, 430, u, face=ent(-1 if int(G.beatf / 2) % 2 == 0 else 1, kit.flipflop(G, 2)), anim='bounce', amp=1.2, emo=ent('joy' if u > t3 else 'happy', 'scream' if u > t3 else 'excited' if u > t2 else 'love'),
           pose=ent('cheer' if u > t3 else None, kit.seq(u, 'plead', t2, 'rear', t3, 'cheer')))
     big(G, 'STRAWBERRIES!', 300, 150, 76, u, t1, fill='#ff4f6d', stroke='#ffffff', stroke2=INK, rot=-6, out=t3 + 0.2)
     big(G, 'STICKERS!', 990, 170, 84, u, t2, fill=PNK['b'], stroke='#ffffff', stroke2=INK, rot=6, out=t3 + 0.2)
@@ -48,7 +48,7 @@ def l32(G):
     cam(G, 1.0, 1.08)
     G.halftone('#ff8fc7', '#ffb3da', 30)
     side = -1 if u < tb - 0.15 else 1
-    actor(G, 'pinkie', 640, 640, 420, u, face=kit.turn(u, tb - 0.2, -1, 1), anim='idle', emo=ent('uneasy' if u < tb + 1.0 else 'wow', 'confused' if u < tf else 'yell' if u < tb - 0.2 else 'love'), look=(-side * 0.9, -0.2),
+    actor(G, 'pinkie', 640, 640, 420, u, face=ent(-1, kit.turn(u, tb - 0.2, -1, 1)), anim='idle', emo=ent('uneasy' if u < tb + 1.0 else 'wow', 'confused' if u < tf else 'yell' if u < tb - 0.2 else 'love'), look=(-side * 0.9, -0.2),
           pose=ent('sit' if u > 0.2 else None, kit.seq(u, 'think', tf, 'fists', tb - 0.2, 'plead')))
     G.em('❓', 640, 150 + math.sin(G.t * 5) * 8, 90 * pop(u, 0.15), cam=True)
     if u > tf:
@@ -263,14 +263,15 @@ def l43(G):
     t5, tb, tm = at(G, 43, 'five'), at(G, 43, 'betcha'), at(G, 43, 'magic')
     cam(G, 1.0, 1.08)
     bgP(G, 1)
-    crew = [('twilight', 360), ('rainbow', 360), ('rarity', 360), ('fluttershy', 360), ('spike', 250)]
-    step = max(0.12, (tb - t5 + 0.5) / 5.0)
+    # the other five of the Mane 6 are counted in, then Spike as the honorary plus-one
+    crew = [('twilight', 290), ('rainbow', 290), ('applejack', 290), ('rarity', 290), ('fluttershy', 290), ('spike', 215)]
+    step = max(0.12, (tb - t5 + 0.5) / 6.0)
     for k, (c, h) in enumerate(crew):
-        x = 150 + k * 245
+        x = (150, 315, 480, 800, 965, 1135)[k]          # three on each side, Pinkie in the gap
         t_in = t5 + k * step
         actor(G, c, x, 650 - (k % 2) * 30, h, u, face=1 if k < 3 else -1, enter='bottom', t0=t_in, edur=0.22, anim='bounce', amp=0.6, ph=k * 0.4,
               emo='happy')
-        numtag(G, str(k + 1), x, 250 - (k % 2) * 30, 36, u, t_in + 0.1, color=RAINBOW[(k * 5 + 1) % len(RAINBOW)], cam_=False)
+        numtag(G, str(k + 1) if k < 5 else '+1', x, 250 - (k % 2) * 30, 36, u, t_in + 0.1, color=RAINBOW[(k * 5 + 1) % len(RAINBOW)], cam_=False)
     if u > tm:
         rainbow_arc(G, 640, 700, 640, 20, k=ramp(u, tm, 0.5), cam_=False, alpha=0.9)
         big(G, 'MAGIC!', 640, 110, 120, u, tm, grad=('#b48cff', '#47c8ff'), stroke='#ffffff', stroke2=INK, rot=-3, shake=8)
@@ -284,10 +285,10 @@ def l44(G):
     th, tc, tw = at(G, 44, 'hog'), at(G, 44, 'credit'), at(G, 44, 'heavyweight')
     cam(G, 1.0, 1.08)
     bgP(G, 3)
-    crew = ['twilight', 'rainbow', 'rarity', 'fluttershy']
+    crew = ['twilight', 'rainbow', 'applejack', 'rarity', 'fluttershy', 'spike']
     for k, c in enumerate(crew):
-        x = 520 + k * 200
-        a = actor(G, c, x, 640 - (k % 2) * 26, 300, u, face=-1, anim='idle', ph=k * 0.3, emo='joy' if u > tc + 0.2 + k * 0.12 else 'smile')
+        x = 480 + k * 140
+        a = actor(G, c, x, 640 - (k % 2) * 26, 190 if c == 'spike' else 280, u, face=-1, anim='idle', ph=k * 0.3, emo='joy' if u > tc + 0.2 + k * 0.12 else 'smile')
         hx, hy = a.pt('chest')
         G.em('🏅', hx, hy, 74 * pop(u, tc + 0.2 + k * 0.12), cam=True)
     actor(G, 'pinkie', 220, 650, 400, u, face=1, anim='rap', emo=ent('happy', 'smirk' if u < tc else 'proud' if u < tw else 'yell'), pose=ent(None, kit.seq(u, 'shrug', tc, 'proud', tw, 'flex')))
@@ -591,10 +592,10 @@ def l58(G):
     big(G, 'NOT THE QUEEN', 800, 110, 80, u, tq - 0.15, fill='#ffffff', stroke=PNK['dark'], rot=3, shake=6)
     big(G, 'OF FRIENDSHIP', 820, 200, 80, u, tq + 0.35, fill=PNK['c'], stroke=PNK['dark'], rot=3, shake=6)
     if u > tf:
-        for k, c in enumerate(('twilight', 'rainbow', 'rarity', 'fluttershy')):
-            x = 620 + k * 110
-            G.em('🗳️', x, 470, 90 * pop(u, tf + k * 0.08), cam=False, outline=True)
-            check(G, x, 400, 26, 10, u=u, t0=tf + 0.2 + k * 0.08, cam=False)
+        for k in range(6):                      # one vote each for the five ponies and Spike
+            x = 590 + k * 92
+            G.em('🗳️', x, 470, 80 * pop(u, tf + k * 0.08), cam=False, outline=True)
+            check(G, x, 404, 24, 9, u=u, t0=tf + 0.2 + k * 0.08, cam=False)
     big(G, 'GET A VOTE!', 820, 320, 110, u, tv - 0.15, grad=('#fff06a', '#ffffff'), stroke=PNK['dark'], stroke2='#ffffff', rot=-3, shake=14)
     impact(G, tv - 0.15, 14)
 

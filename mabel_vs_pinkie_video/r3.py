@@ -1,7 +1,7 @@
 """Round 3 (Mabel) — lyric lines 60..94"""
 from base import *
 
-BRIGADE = ['twilight', 'rainbow', 'rarity', 'fluttershy']
+BRIGADE = ['twilight', 'rainbow', 'applejack', 'rarity', 'fluttershy']
 
 
 def guest(G, kind, x, y, s, u, t0, name=None, cam_=True, hat=True, sad=False):
@@ -226,7 +226,7 @@ def l71(G):
     cam(G, 1.0, 1.1, cx=640, cx1=600)
     G.image('pony_day')
     for i, c in enumerate(BRIGADE):
-        x = 760 + i * 130
+        x = 770 + i * 102
         actor(G, c, x, 600 - (i % 2) * 24, 250, u, face=1 if i < 2 else -1, anim='idle', ph=i * 0.4, emo='smile', dark=0.9)
     G.em('🤫', 960, 300, 90 * pop(u, tb), cam=True); G.em('🎁', 1100, 320, 70 * pop(u, tb + 0.2), cam=True)
     label(G, 'BUSY (PLANNING HER SURPRISE)', 950, 190, 30, u, tb, bg='#ffffff', rot=2)
@@ -316,7 +316,7 @@ def l76(G):
     cam(G, 1.0, 1.22, cx=640, cx1=420, cy1=400, pulse=0.03 * (1 - k))
     G.image('pony_day')
     for i, c in enumerate(BRIGADE):
-        actor(G, c, 760 + i * 135, 610 - (i % 2) * 22, 250, u, face=-1, anim='bounce' if u < ts else 'still', amp=0.5, ph=i * 0.4,
+        actor(G, c, 780 + i * 98, 610 - (i % 2) * 22, 250, u, face=-1, anim='bounce' if u < ts else 'still', amp=0.5, ph=i * 0.4,
               emo='joy' if u < ts else 'uneasy', gray=k, dark=1 - 0.2 * k)
     if u > tm:
         fall = ease_in(ramp(u, ts + 0.1, 1.1))
@@ -605,8 +605,8 @@ def l91(G):
     G.rays('#3b2a9c', '#2b1d7a', n=14, rot=G.t * 0.03)
     crew = BRIGADE + ['pinkie']
     for k, c in enumerate(crew):
-        x = 560 + k * 150
-        actor(G, c, x, 640 - (k % 2) * 30, 280 if c != 'pinkie' else 300, u, face=-1, enter='right', t0=tb - 0.4 + k * 0.06, anim='idle', ph=k * 0.3,
+        x = 520 + k * 128
+        actor(G, c, x, 640 - (k % 2) * 30, 260 if c != 'pinkie' else 290, u, face=-1, enter='right', t0=tb - 0.4 + k * 0.06, anim='idle', ph=k * 0.3,
               emo='uneasy', talk=False)
         G.em('❓', x - 20, 300 - (k % 2) * 30 + math.sin(G.t * 4 + k) * 6, 64 * pop(u, tb + 0.2 + k * 0.08), cam=True)
     actor(G, 'mabel', 220, 660, 440, u, face=1, anim='rap', amp=0.7, pose=ent('point', kit.seq(u, 'pointup', tq + 0.4, 'think', tb, 'point')), emo=ent('smug', 'smirk' if u < tb else 'suspicious'))
