@@ -56,7 +56,7 @@ def l62(G):
     cam(G, 1.0, 1.12)
     G.rays('#b3001b', '#7a0012', n=16, rot=G.t * 0.06, dark=120)
     actor(G, 'mabel', 380, 660, 460, u, anim='idle', pose=ent('hips', kit.seq(u, 'hips', tw, 'pointdown', tp, 'fists')), emo=ent('angry', 'annoyed' if u < tp else 'determined'))
-    aw = actor(G, 'waddles', 880, 650, 300, u, face=-1, enter='drop', t0=tw, edur=0.3, anim='idle', emo='angry')
+    aw = actor(G, 'waddles', 880, 650, 300, u, face=-1, enter='drop', t0=tw, edur=0.3, anim='idle', emo='angry', pose=ent(None, kit.seq(u, 'stand', tw + 0.5, 'fists')))
     if aw:
         fx, fy = aw.pt('face')
         k = ease_out(ramp(u, tp - 0.2, 0.3))
@@ -183,7 +183,7 @@ def l69(G):
     tp, tu = at(G, 69, 'pies'), at(G, 69, 'undercover')
     cam(G, 1.0, 1.1)
     G.image('pony_day')
-    actor(G, 'rainbow', 380, 640, 380, u, face=1, anim='idle', emo='gross', look=(0.6, 0.4))
+    actor(G, 'rainbow', 380, 640, 380, u, face=1, anim='idle', emo='gross', look=(0.6, 0.4), pose=ent(None, kit.seq(u, 'stand', tp - 0.1, 'recoil')))
     G.em('🥧', 600, 560, 150 * pop(u, tp - 0.15), cam=True, outline=True)
     cross(G, 600, 560, 80, 16, u=u, t0=tp + 0.2)
     label(G, 'NO THANKS', 380, 190, 44, u, tp, bg='#9edbf9')
@@ -208,7 +208,7 @@ def l70(G):
     for k, (x0, y0, x1, y1) in enumerate(panels):
         G.rect(x0, y0, x1, y1, ['#1f3a34', '#22304a', '#3a2f1f', '#2f1f3a'][k], r=8)
         an, em, f = acts[k]
-        actor(G, 'rainbow', (x0 + x1) / 2 + (math.sin(G.t * 2 + k) * 60 if k == 1 else 0), y1 - 20, 230, u, face=f, anim=an, emo=em, cam=False,
+        actor(G, 'rainbow', (x0 + x1) / 2 + (math.sin(G.t * 2 + k) * 60 if k == 1 else 0), y1 - 20, 230, u, face=f, anim=an, emo=em, cam=False, pose=ent(None, ('nervous', None, 'sit', 'cower')[k]),
               outline=False, shadow=False, gray=0.55)
         rec_frame(G, x0 + 14, y0 + 14, x1 - 14, y1 - 14, label_='CAM 0%d' % (k + 1))
     scanlines(G, 0.22)
@@ -457,7 +457,7 @@ def l83(G):
         cam(G, 1.0, 1.12, shake=8 * math.exp(-v * 4))
         G.image('gf_weird')
         fly = ease_out(ramp(v, 0.12, 0.6))
-        actor(G, 'bill', 760 + fly * 420, 380 - fly * 220, 280, u, rot=fly * 400, anim='shake', shadow=False, show={'eyes': 'blink'})
+        actor(G, 'bill', 760 + fly * 420, 380 - fly * 220, 280, u, rot=fly * 400, anim='shake', shadow=False, show={'eyes': 'blink'}, pose=ent(None, 'ow'))
         actor(G, 'mabel', 420, 660, 430, u, anim='still', pose='punch', emo=ent('shout', 'yell'))
         if v > 0.1:
             a = v - 0.1

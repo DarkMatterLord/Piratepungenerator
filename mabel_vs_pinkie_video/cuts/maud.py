@@ -1,5 +1,5 @@
-"""Maud Pie - the supplied picture cut into a fully jointed paper puppet: four legs that each bend at the knee (the two
-far ones are copies of the near ones, pinned on behind her dress), her tail, and the soft zones of head, ear and mane."""
+"""Maud Pie - the supplied picture cut into a fully jointed paper puppet: a head that turns on its neck (mane and all), four
+legs that each bend at the knee (the two far ones are copies of the near ones, pinned on behind her dress), and her tail."""
 import math
 from cut import Cut, ell
 
@@ -28,11 +28,11 @@ def build():
             kb=0, cg=1, caps=[KNB + (42,)], tip=(172, 927), seeds=[(160, 830), (170, 900)], nobrad=True)
 
     # ---- near front leg: comes out from under the mane and the dress
-    R.piece('fnU', [(397.5, 676), (404, 676.5), (420, 678.5), (436, 677.5), (452, 675.5), (468, 671.5), (484, 667.5), (492, 664.5),
-                    (499, 661), (506, 668), (506, 782), (385, 782), (385, 708), (391, 703), (397.5, 703)],
+    R.piece('fnU', [(397.5, 678), (404, 679), (420, 681), (436, 680), (452, 678), (468, 674), (484, 670), (492, 667), (497.8, 664),
+                    (497.8, 680), (496.8, 700), (495.8, 740), (494.8, 782), (385, 782), (385, 708), (391, 703), (397.5, 703)],
             pivot=SHO, z=-2, cg=1, caps=[KNF + (42,)], tip=KNF, seeds=[(445, 720), (445, 770), (420, 690)],
             shapes=[('circ', KNF, 44.5, COAT, LINE, 7), ('cap', SHO, KNF, 45.5, 44.5, COAT, LINE, 7)])
-    R.piece('fnL', [(385, 782), (506, 782), (515, 860), (520, 945), (380, 945)], pivot=KNF, z=-1.9, parent='fnU', cg=1,
+    R.piece('fnL', [(385, 782), (494.8, 782), (494.8, 800), (496.8, 840), (500.8, 880), (504.8, 910), (507, 945), (380, 945)], pivot=KNF, z=-1.9, parent='fnU', cg=1,
             caps=[KNF + (42,)], tip=(449, 927), seeds=[(445, 820), (445, 900)], nobrad=True)
 
     # ---- the far legs of the picture are half hidden: they are cut away, and copies of the near legs stand in for them
@@ -54,15 +54,31 @@ def build():
              ('line', [(131, 640), (134, 662), (146, 684), (166, 698), (200, 702), (238, 701.5)], RIM, 7),
              ('line', [(238, 701.5), (262, 703.5), (292, 705), (336, 704), (372, 701.5), (396, 699)], RIM, 6.5)], 'over')
 
-    # ---- soft zones
-    R.part('head', [(720, 478), (650, 502), (560, 498), (480, 478), (420, 440), (385, 400), (360, 360), (300, 340), (240, 340),
-                    (240, -150), (950, -150), (950, 478)], pivot=(492, 468), feather=22)
-    R.part('ear', [(296, 106), (400, 118), (452, 200), (456, 292), (385, 312), (335, 290)], pivot=(426, 252), parent='head',
+    # ---- head: the face, the ear and the whole mane as one rigid piece that turns on the neck.  Everywhere it touches the
+    # body it has its own outline, so the zone simply follows the outer edge of that outline
+    R.piece('head', [(310, 430), (320.5, 458), (321, 470), (321.5, 480), (322.5, 496), (324, 512), (325.5, 528), (327.5, 544),
+                     (329.5, 560), (332.5, 576), (336, 592), (340.5, 608), (346, 624), (353, 640), (358.5, 648), (364.5, 656),
+                     (374, 664), (380, 668.5), (387, 672.5), (396, 676), (404, 677), (420, 679), (436, 678), (452, 676),
+                     (468, 672), (484, 668), (492, 664.5), (498, 660.5), (505, 652.5), (510, 644.5), (514, 636.5), (517, 628.5),
+                     (519, 620), (520, 612), (521, 604), (521.5, 596), (522, 588), (522.5, 580), (523, 560), (523, 530),
+                     (522, 512), (521.5, 496), (521.5, 481), (536, 480.5), (547, 482.5), (560, 500), (700, 520), (960, 480),
+                     (960, -160), (230, -160), (230, 430)],
+            pivot=(485, 468), z=5, under='clear', kb=0, cg=3, face=True, tip=(560, 200))
+    R.part('ear', [(296, 106), (400, 118), (452, 200), (456, 292), (385, 312), (335, 290)], pivot=(426, 252), piece='head',
            feather=10, tip=(326, 142))
     R.part('hairB', [(316, 400), (400, 450), (480, 486), (512, 494), (512, 640), (492, 668), (412, 692), (370, 672), (330, 640),
-                     (306, 560)], pivot=(440, 462), feather=11, ramp=((440, 480), (440, 680)), tip=(440, 680))
+                     (306, 560)], pivot=(440, 462), piece='head', feather=11, ramp=((440, 480), (440, 680)), tip=(440, 680))
     R.part('tailtip', [(-60, 640), (112, 640), (116, 850), (100, 900), (-60, 900)], pivot=(80, 670), piece='tail', feather=26,
            ramp=((84, 650), (74, 850)), tip=(74, 850))
+    # the body under the mane: her dress runs on to a collar behind the head and to a hem above the front legs
+    EDGE = [(532, 556), (531.5, 570), (530, 580), (528.5, 590), (526.5, 600), (523.5, 610), (520, 620), (515, 630), (508, 640),
+            (501, 648), (495, 656), (490, 659), (484, 661.5), (468, 665.5), (452, 669.5), (436, 671.5), (420, 672.5), (404, 670.5),
+            (399.5, 672)]                                  # chest and hem: just inside the outline of the mane that hides them
+    R.patch([('poly', [(317, 462), (400, 452), (480, 448), (520, 462), (532, 480)] + EDGE + [(398, 699), (340, 699), (317, 640)],
+              TEAL, None, None, False)], 'under')
+    R.patch([('line', [(321, 465), (400, 456), (470, 452), (515, 462), (530, 478), (532, 494)], RIM, 8),
+             ('line', [(532, 488)] + EDGE, RIM, 7), ('line', [(398.5, 673), (397.5, 686), (397.5, 701)], RIM, 4)], 'over')
+    R.erase('trimJaw', [(535.8, 481.5), (548, 483), (553, 490), (547, 518), (535.8, 518)], z=-9, cg=1)   # a grey smear under the chin
     # face (the eyes are drawn half shut: the opening is what shows under the lid bar)
     R.eye([(458, 284), (480, 281), (520, 280), (560, 281), (583, 284), (584, 300), (578, 325), (565, 348), (548, 366), (528, 377),
            (508, 379), (490, 370), (474, 350), (463, 325), (457, 300)], pupil=(525, 312, 28), skin=(600, 420), inner=1, pr=52, cover=0)
@@ -70,19 +86,13 @@ def build():
            (663, 290), (660, 270)], pupil=(688, 268, 13), skin=(600, 420), inner=-1, pr=24, cover=0)
     R.meta['look'] = 6
     R.meta['axis'] = 0.0; R.meta['centre'] = (330, 600); R.meta['tailfree'] = 1.0; R.meta['tail_clear'] = 70
-    R.anchor('head_top', 560, 28); R.anchor('face', 600, 360); R.anchor('mouth', 682, 412); R.anchor('eye', 522, 320)
+    R.anchor('head_top', 560, 28, on='head'); R.anchor('face', 600, 360, on='head'); R.anchor('mouth', 682, 412, on='head')
+    R.anchor('eye', 522, 320, on='head')
     R.anchor('chest', 545, 625); R.anchor('feet', 340, 924); R.anchor('back', 330, 478); R.anchor('cutie', 205, 600)
     R.anchor('tail', 70, 720, on='tail'); R.anchor('seat', 150, 700)
     R.anchor('hoofFL', 449, 922, on='fnL'); R.anchor('hoofFR', 510, 915, on='ffL')
     R.anchor('hoofFN', 449, 927, on='fnL'); R.anchor('hoofFF', 510, 920, on='ffL')
     R.anchor('hoofBN', 172, 927, on='bnL'); R.anchor('hoofBF', 232, 920, on='bfL')
     R.role('legFN', 'fnU', 'fnL'); R.role('legFF', 'ffU', 'ffL'); R.role('legBN', 'bnU', 'bnL'); R.role('legBF', 'bfU', 'bfL')
-    R.role('tail', 'tail')
-
-    def animate(T, S, ctx):
-        # her head is a soft zone, not a piece: when the body rears or sits up, tip the head back down as far as it bends
-        rr = (T.get('root') or [0.0])[0]
-        if abs(rr) > 0.5:
-            v = T.setdefault('head', [0.0, 0.0, 0.0, 1.0, 1.0]); v[0] -= rr
-    R.animate = animate
+    R.role('head', 'head'); R.role('tail', 'tail')
     return R

@@ -133,7 +133,7 @@ def l2(G):
             G.circle(sx, sy, 50 + math.sin(G.t * 10) * 5, MAB['c'], cam=True, w=9)
             sparkles(G, 8, 9, area=(sx - 90, sy - 90, sx + 90, sy + 90), size=18, rate=3, cam=True)
             if u < tw: label(G, 'SWEATER: CHECK ✓'.replace('✓', ''), 800, 300, 44, u, ts, bg='#ffffff'); G.em('✅', 1010, 296, 60 * pop(u, ts + 0.1), cam=False)
-        actor(G, 'waddles', 930, 620, 250, u, face=-1, enter='drop', t0=tw, edur=0.42, anim='bounce', amp=0.6)
+        actor(G, 'waddles', 930, 620, 250, u, face=-1, enter='drop', t0=tw, edur=0.42, anim='bounce', amp=0.6, emo=ent(None, 'happy'), pose=ent(None, kit.seq(u, 'stand', tw + 0.9, 'sit')))
         shockwave(G, G.t0 + tw + 0.32, 930, 610, MAB['c'], r1=380)
         big(G, 'DROP THAT BEAT!', 790, 150, 92, u, td, fill='#ffffff', stroke2=MAB['a'], rot=-4, shake=10)
 
@@ -312,7 +312,7 @@ def l11(G):
     G.image('gf_night')
     fireflies(G, 14, 9, '#9ff6ff')
     G.glow(1080, 250, 240, '#ffe14d', 0.5 * pop(u, tw - 0.15))
-    actor(G, 'bill', 1080, 360, 260, u, enter=ent('pop'), t0=tw - 0.15, anim='float', shadow=False)
+    actor(G, 'bill', 1080, 360, 260, u, enter=ent('pop'), t0=tw - 0.15, anim='float', shadow=False, emo=ent(None, 'smug'), pose=ent(None, kit.seq(u, 'open', tw + 0.5, 'point')))
     actor(G, 'gnome', 180, 620, 240, u, enter='bottom', t0=tw - 0.3, anim='bounce', amp=0.6)
     for k, (ch, x, y, s) in enumerate((('👻', 330, 210, 120), ('👽', 880, 150, 100), ('🦖', 1010, 600, 190), ('🧟', 400, 560, 150), ('🦇', 620, 110, 90), ('🛸', 180, 150, 110))):
         G.em(ch, x + math.sin(G.t * 2 + k) * 14, y + math.cos(G.t * 2.6 + k) * 10, s * pop(u, tw + k * 0.09), rot=math.sin(G.t * 3 + k) * 10, outline=True)
@@ -339,7 +339,7 @@ def l12(G):
             G.fill('#1a0b2e'); G.txt('?', 980, 330, 260, font='lucky', fill='#3b2a6c', stroke=None, sw=0)
         else:
             G.rays(*MRAY[1], rot=-G.t * 0.03, cx=960, cy=380)
-            actor(G, 'waddles', 970, 610, 360, u, face=-1, enter=ent('pop'), t0=tm, anim='bounce', amp=0.7)
+            actor(G, 'waddles', 970, 610, 360, u, face=-1, enter=ent('pop'), t0=tm, anim='bounce', amp=0.7, emo=ent(None, 'joy'), pose=ent(None, kit.seq(u, 'stand', tm + 0.6, 'cheer')))
             hearts_float(G, 970, 330)
             label(G, 'CUTEST HAM IN TOWN', 970, 130, 44, u, tc, bg=MAB['c'], rot=3)
             G.em('🎀', 1130, 250, 90 * pop(u, tc + 0.15), rot=14, cam=True)

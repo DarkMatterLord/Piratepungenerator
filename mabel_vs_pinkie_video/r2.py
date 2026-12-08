@@ -251,7 +251,7 @@ def l42(G):
         else: poof(G, x, y, t_out, size=110)
     haha(G, 9, seed=6, area=(120, 70, 1160, 330), u=u, t0=tg, step=0.1, fill=PNK['c'], size=66)
     actor(G, 'twilight', 760, 640, 360, u, face=-1, anim='bounce' if u > tg + 0.8 else 'idle', amp=0.5, emo='joy' if u > tg + 0.8 else 'wow',
-          dark=lerp(0.8, 1.0, k))
+          dark=lerp(0.8, 1.0, k), pose=ent(None, kit.seq(u, 'cower', tg + 0.3, 'shock', tg + 0.9, 'cheer')))
     actor(G, 'pinkie', 430, 640, 390, u, face=1, anim='bounce', amp=0.9, emo=ent('joy', 'giggle' if u < tg + 0.9 else 'laugh' if u < th else 'proud'), pose=ent(None, kit.seq(u, 'hug', tg, 'rear', th, 'cheer')))
     big(G, 'HOPE!', 640, 130, 130, u, th, grad=('#fff06a', '#7ce0b0'), rot=-3, shake=8)
     if u > th: sparkles(G, 24, 4, size=18, rate=2.2, area=(60, 40, W - 60, 460))
@@ -304,7 +304,7 @@ def l45(G):
     if u < tr_ - 0.1:
         cam(G, 1.1, 1.25, cx=640, cy=400, pulse=0)
         G.rays('#ffb7d9', '#ff9ccb', n=14, rot=G.t * 0.04, dark=170)
-        actor(G, 'waddles', 640, 640, 360, u, face=-1, anim='bounce', amp=0.5, enter='pop', emo='wow')
+        actor(G, 'waddles', 640, 640, 360, u, face=-1, anim='bounce', amp=0.5, enter='pop', emo='wow', pose=ent(None, 'shock'))
         label(G, '"HOGGING"?', 900, 200, 50, u, th, bg='#ffffff', rot=5)
         G.em('❓', 430, 240, 100 * pop(u, th + 0.15), cam=True)
     else:
@@ -627,4 +627,4 @@ def r3_card(G):
     cam(G, 1.0, 1.08)
     card(G, 'ROUND 3', 'MABEL PINES', '#6a2bb8', '#52209a', G.u, sub='THINGS ARE GETTING PERSONAL')
     actor(G, 'mabel', 150, 760, 380, G.u, face=1, enter=ent('left', 'run'), anim='bounce', pose=ent('hips', kit.seq(G.u, 'fists', 1.6, 'flex')), emo=ent('angry', 'determined'), cam=False)
-    actor(G, 'waddles', 1120, 730, 230, G.u, face=-1, enter='right', anim='bounce', emo='angry', cam=False)
+    actor(G, 'waddles', 1120, 730, 230, G.u, face=-1, enter=ent('right', 'trot'), anim='bounce', emo='angry', cam=False)
