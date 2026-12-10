@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destruction vs Digestion</title>
+<meta name="claude:search" content="An animated rap battle in four rounds between an original violet cat god of destruction and an original lazy ginger comic-strip cat. The god's verses play as glowing, storm-lit divine scenes; the cat's verses play out as hand-lettered newspaper comic strips. Press play to watch with a built-in soundtrack, or load your own song and tap along to sync the lyrics.">
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="Animated rap battle stage">
+    <svg id="world" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs id="defs"></defs>
+      <g id="back"></g>
+      <g id="cam"><g id="scene"></g></g>
+    </svg>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <svg id="over" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g id="inserts"></g>
+      <g id="hud"></g>
+      <rect id="flash" x="-10" y="-10" width="1620" height="920" fill="#fff" opacity="0" pointer-events="none"/>
+    </svg>
+    <div id="live" class="sr" aria-live="polite"></div>
+
+    <div id="start">
+      <button id="bigplay" type="button" aria-label="Play the rap battle">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14 L52 32 L22 50 Z"/></svg>
+      </button>
+      <p class="hint">Sound on. Space plays and pauses; the arrow keys skip lines.</p>
+    </div>
+  </div>
+
+  <div id="bar">
+    <div id="track" role="slider" tabindex="0" aria-label="Position in the battle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="sections"></div>
+      <div id="fill"></div>
+      <div id="knob"></div>
+    </div>
+    <div class="row">
+      <button id="prev" type="button" title="Previous line (Left arrow)" aria-label="Previous line">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" type="button" title="Play / pause (Space)" aria-label="Play">
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M7 4l13 8-13 8z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button id="next" type="button" title="Next line (Right arrow)" aria-label="Next line">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <span id="clock">0:00 / 0:00</span>
+      <span id="where"></span>
+      <span class="grow"></span>
+      <label class="sel" title="Playback speed when no song is loaded">Speed
+        <select id="speed">
+          <option value="0.8">0.8×</option>
+          <option value="0.9">0.9×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.1">1.1×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+      </label>
+      <button id="music" type="button" class="tog on" title="Built-in soundtrack (M)" aria-pressed="true">Soundtrack</button>
+      <button id="caps" type="button" class="tog on" title="Lyric captions (C)" aria-pressed="true">Captions</button>
+      <button id="songbtn" type="button" title="Play along with your own song file">Load song</button>
+      <input id="songfile" type="file" accept="audio/*" hidden>
+      <button id="syncbtn" type="button" title="Tap along to time every line to your song" disabled>Tap sync</button>
+      <button id="full" type="button" title="Fullscreen (F)" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM4 15h2v3h3v2H4zm14 3v-3h2v5h-5v-2z"/></svg></button>
+    </div>
+    <div id="syncrow" hidden>
+      <span id="syncmsg"></span>
+      <button id="tap" type="button">Tap: next line</button>
+      <button id="syncdone" type="button">Stop</button>
+      <button id="copyt" type="button">Copy timings</button>
+      <button id="pastet" type="button">Paste timings</button>
+      <button id="cleart" type="button">Clear timings</button>
+    </div>
+  </div>
+
+  <div id="dlg" hidden>
+    <div class="card">
+      <p>Paste timings copied from this page earlier:</p>
+      <textarea id="dlgtext" rows="6" spellcheck="false"></textarea>
+      <div class="row"><button id="dlgok" type="button">Use timings</button><button id="dlgno" type="button">Cancel</button></div>
+    </div>
+  </div>
+  <p class="fan">Unofficial fan-made parody with original character designs. Lyrics supplied by the requester.</p>
+</div>
+<script>
+{
+//__JS__
+}
+</script>
+</body>
+</html>

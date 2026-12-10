@@ -1,0 +1,124 @@
+/* VOICE   occasion: a cinematic music video, loud and comic
+   IDEA    two worlds colliding: a storm-lit divine anime battlefield vs a Sunday newspaper funnies page
+   PICTURE the 16:9 stage itself, edge to edge; every lyric is staged as a shot or a strip panel
+   COLOUR  night violet #0b0618 with ember gold #ffd36b and hakai violet #b45cff; newsprint #f4ecd2 with ink #141210 and tabby orange #f59a23
+   TYPE    Cinzel for the god, Comic Neue bold caps and Bangers for the strip; system sans for controls
+   LAYOUT  stage letterboxed in the viewport, a slim control bar under it that tucks away while playing */
+
+:root{color-scheme:dark;--bg:#07040f;--ink:#efe9ff;--dim:#a99fc4;--gold:#ffd36b;--violet:#b45cff;--bar:#120a22;--line:#2c2050}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative}
+#stage{position:relative;width:min(100vw,calc((100vh - 96px) * 16 / 9));aspect-ratio:16/9;background:#000;overflow:hidden;flex:none;user-select:none;-webkit-user-select:none}
+#stage>svg,#stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#over{pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6%;gap:10px;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 45%)}
+#start.gone{display:none}
+#bigplay{width:clamp(64px,9vw,104px);height:clamp(64px,9vw,104px);border-radius:50%;border:3px solid var(--gold);background:rgba(20,8,40,.72);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(180,92,255,.25),0 0 40px rgba(180,92,255,.55);transition:transform .15s}
+#bigplay:hover{transform:scale(1.06)}
+#bigplay:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#bigplay svg{width:46%;height:46%;fill:var(--gold);margin-left:6%}
+#start .hint{margin:0;color:#e9e2ff;font-size:clamp(12px,1.3vw,15px);text-shadow:0 1px 3px #000}
+
+#bar{width:min(100vw,calc((100vh - 96px) * 16 / 9));background:var(--bar);border-top:1px solid var(--line);padding:6px 12px 8px;flex:none;transition:opacity .4s}
+#app.idle #bar{opacity:.0}
+#app.idle{cursor:none}
+#track{position:relative;height:16px;cursor:pointer;margin:2px 0 6px;touch-action:none}
+#track:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sections{position:absolute;left:0;right:0;top:6px;height:4px;display:flex;border-radius:2px;overflow:hidden}
+#sections i{display:block;height:100%;border-right:2px solid var(--bar)}
+#sections i.g{background:#4a2c86}
+#sections i.c{background:#8a6420}
+#sections i.n{background:#3a3450}
+#fill{position:absolute;left:0;top:6px;height:4px;background:var(--gold);border-radius:2px;width:0;opacity:.85}
+#knob{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,211,107,.4);left:0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1}
+#bar button,#bar select,#dlg button{font:inherit;font-size:13px;color:var(--ink);background:#1d1236;border:1px solid var(--line);border-radius:8px;min-height:34px;padding:0 11px;cursor:pointer}
+#bar button:hover,#dlg button:hover{border-color:#6c4bb8;background:#251744}
+#bar button:focus-visible,#bar select:focus-visible,#dlg button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#bar button:disabled{opacity:.45;cursor:not-allowed}
+#bar button svg{width:18px;height:18px;fill:currentColor;display:block}
+#prev,#next,#play,#full{width:38px;padding:0!important;display:grid;place-items:center}
+#play .i-pause{display:none}
+#app.playing #play .i-pause{display:block}
+#app.playing #play .i-play{display:none}
+.tog{color:var(--dim)!important}
+.tog.on{color:var(--ink)!important;border-color:#6c4bb8!important;box-shadow:inset 0 -2px 0 var(--violet)}
+.sel{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
+#clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;white-space:nowrap}
+#where{color:var(--gold);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}
+#syncrow{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#syncrow[hidden]{display:none}
+#syncmsg{color:var(--gold);font-size:13px;flex:1 1 260px}
+#tap{background:#3b1d6e!important;border-color:var(--violet)!important;font-weight:600}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:5}
+#dlg[hidden]{display:none}
+#dlg .card{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(520px,92vw)}
+#dlg p{margin:0 0 8px}
+#dlg textarea{width:100%;font:13px/1.4 ui-monospace,monospace;background:#0b0618;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+#dlg .row{margin-top:10px;justify-content:flex-end}
+.fan{position:absolute;right:10px;bottom:2px;margin:0;font-size:11px;color:#5d5478;pointer-events:none}
+#app.idle .fan{opacity:0}
+@media (max-width:700px){
+  #where,.sel,.fan{display:none}
+  #bar{padding:4px 8px 6px}
+  #bar button{padding:0 8px;font-size:12px}
+}
+
+/* comic-strip idle motion (kept on wrapper <g>s so SVG transform attributes stay intact) */
+.bob{animation:bob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.breathe{animation:breathe 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.swish{animation:swish 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
+.jitter{animation:jitter .12s steps(2) infinite;transform-box:fill-box;transform-origin:50% 50%}
+.tremble{animation:jitter .08s steps(2) infinite;transform-box:fill-box;transform-origin:50% 50%}
+.zzz{animation:zzz 2.4s linear infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}
+.zzz.d2{animation-delay:.8s}.zzz.d3{animation-delay:1.6s}
+.pulse{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.spin{animation:spin 1.2s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+.spinfast{animation:spin .35s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+.fly{animation:fly 1.4s cubic-bezier(.2,.7,.4,1) forwards;transform-box:fill-box;transform-origin:50% 50%}
+.steam{animation:steam 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.steam.d2{animation-delay:.7s}
+.wag{animation:wag .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
+.ring{animation:ring .18s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+.sway{animation:sway 2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+.dance{animation:dance .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.blinkk{animation:blinkk .5s steps(1) infinite}
+.twinkle{animation:twinkle 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.shrink{animation:shrink 2s ease-in forwards;transform-box:fill-box;transform-origin:50% 100%}
+.drop{animation:drop .5s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 0%}
+.scratch{animation:scratch .22s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+@keyframes swish{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes jitter{0%{transform:translate(-1.5px,1px)}50%{transform:translate(1.5px,-1px)}}
+@keyframes zzz{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(26px,-60px) scale(1.15);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fly{0%{transform:translate(-60px,40px) rotate(0)}100%{transform:translate(150px,-190px) rotate(330deg)}}
+@keyframes steam{0%{transform:translateY(6px) scaleY(.8);opacity:0}40%{opacity:.9}100%{transform:translateY(-22px) scaleY(1.1);opacity:0}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes dance{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-10px)}}
+@keyframes blinkk{0%{opacity:1}50%{opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.4}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
+@keyframes shrink{to{transform:scale(.55)}}
+@keyframes drop{from{transform:translateY(-120px)}to{transform:translateY(0)}}
+@keyframes scratch{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+#app.paused-anim #stage *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  .jitter,.tremble{animation:none}
+}
+#app.sync #stage,#app.sync #bar{width:min(100vw,calc((100vh - 142px) * 16 / 9))}
+#app.sync .fan{display:none}
+#bar select:disabled{opacity:.45;cursor:not-allowed}
+@media (max-height:520px) and (min-width:560px){
+  #stage{width:min(100vw,calc((100vh - 70px) * 16 / 9))}
+  #bar,#app.sync #bar{width:100vw;padding:2px 10px 4px}
+  #app.sync #stage{width:min(100vw,calc((100vh - 112px) * 16 / 9))}
+  #where,.sel,.fan{display:none}
+}
