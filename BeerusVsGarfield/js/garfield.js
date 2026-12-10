@@ -188,36 +188,56 @@
   const BASE = { rot: 0, dx: 0, dy: 0, lean: 0, sq: 1, head: [12, -282, 0], aN: [-104, -92], aF: [108, -100], bN: 26, bF: -26, hN: 'mitt', hF: 'mitt', legs: 'stand', tail: 'up', front: 0, holdAt: [70, -138] };
   const POSES = {
     stand: {},
-    smug: { lean: -0.05, head: [10, -284, -0.06], aN: [50, -142], aF: [-22, -128], bN: 34, bF: 30, hF: 'none', front: 1, tail: 'curl' },
+    smug: { lean: -0.05, head: [10, -284, -0.06], aN: [50, -142], aF: [-30, -150], bN: 34, bF: 30, hF: 'none', front: 1, tail: 'curl' },
     table: { aN: [-44, -128], aF: [112, -132], bN: 16, bF: -14, front: 1, legs: 'none', tail: 'none', holdAt: [40, -150] },
     sit: { legs: 'sit', aN: [-70, -58], aF: [112, -84], bN: 24, bF: -20, tail: 'down' },
-    lieback: { rot: -Math.PI / 2, dx: 170, dy: -106, legs: 'sit', head: [10, -262, 1.12], aN: [-128, -236], aF: [96, -110], bN: -40, bF: 26, front: 1, tail: 'floor' },
-    lieside: { rot: -1.2, dx: 150, dy: -86, legs: 'sit', head: [40, -270, 1.12], aN: [-96, -262], bN: -60, aF: [128, -120], bF: 12, hN: 'fist', tail: 'floor' },
+    lieback: { rot: -1.45, dx: 120, dy: -108, legs: 'lie', head: [-12, -268, 0.95], aN: [65, -149], aF: [84, -71], bN: 40, bF: -20, front: 1, tail: 'floor' },   // flat on his back, paws on the belly
+    lieside: { rot: -1.35, dx: 120, dy: -104, legs: 'lie', head: [-2, -266, 1.15], aN: [-108, -263], aF: [62, -96], bN: -60, bF: 30, hN: 'fist', front: 1, tail: 'floor' },   // on his side, cheek propped on a paw
     sleep: { sq: 0.6, head: [70, -148, 0.22], hN: 'none', hF: 'none', aN: [-40, -40], aF: [60, -40], legs: 'tuck', tail: 'wrap' },
     walk: { lean: 0.06, legs: 'walk', aN: [-96, -116], aF: [124, -112], bN: 22, bF: -20 },
     kick: { lean: -0.3, legs: 'kick', head: [-4, -284, -0.12], aN: [-140, -150], aF: [60, -90], bN: 18, bF: -30, tail: 'straight', dy: 0 },
     point: { aN: [-104, -92], aF: [206, -196], bF: -8, hF: 'point', front: 1 },
-    shrug: { aN: [-164, -214], aF: [176, -220], bN: 56, bF: -56, hN: 'open', hF: 'open', head: [12, -274, 0], front: 1 },
-    eat: { aN: [16, -150], aF: [110, -128], bN: 30, bF: -20, front: 1, holdAt: [16, -150], holdOne: 1 },
+    shrug: { aN: [-178, -150], aF: [196, -156], bN: -46, bF: 46, hN: 'open', hF: 'open', head: [12, -272, 0.04], front: 1 },
+    eat: { aN: [16, -150], aF: [110, -128], bN: 30, bF: -20, front: 1, holdAt: [16, -150], holdOne: 1, tail: 'none' },
     hold: { aN: [30, -128], aF: [112, -138], bN: 34, bF: -18, front: 1, holdAt: [72, -140] },
-    cling: { sq: 1.12, head: [8, -300, 0], aN: [-66, -440], aF: [86, -440], bN: -10, bF: 10, hN: 'claw', hF: 'claw', legs: 'hang', tail: 'puff' },
-    yawn: { lean: -0.08, head: [6, -286, -0.2], aN: [-150, -330], aF: [176, -318], bN: 30, bF: -30, hN: 'fist', hF: 'fist', tail: 'straight' },
-    wave: { aN: [-104, -92], aF: [176, -300], bF: -34, hF: 'open', front: 1 },
+    cling: { sq: 1.12, head: [8, -300, 0], aN: [-128, -446], aF: [150, -446], bN: -14, bF: 14, hN: 'claw', hF: 'claw', legs: 'hang', tail: 'puff', back: 1 },   // arms up beside the head, not across the face
+    yawn: { lean: -0.08, head: [6, -286, -0.2], aN: [-168, -352], aF: [192, -340], bN: 24, bF: -24, hN: 'fist', hF: 'fist', tail: 'straight', back: 1 },
+    wave: { aN: [-104, -92], aF: [190, -316], bF: -34, hF: 'open' },
     hug: { aN: [70, -120], aF: [20, -150], bN: 40, bF: 30, front: 1, holdAt: [40, -150], hF: 'none', head: [6, -282, 0.1] },
     mic: { aN: [-150, -160], aF: [118, -214], bN: 30, bF: -40, hN: 'open', front: 1, holdAt: [118, -214], holdOne: 2, lean: 0.04 },
     facepalm: { aN: [-104, -92], aF: [40, -290], bF: 60, hF: 'palm', front: 1, head: [12, -278, 0.14] },
     slump: { lean: 0.16, head: [34, -262, 0.26], aN: [-86, -70], aF: [112, -66], bN: 10, bF: -10, tail: 'down' },
   };
+  /* paws: wrist at the origin, pointing +x. A mitten that widens out of the arm and ends in three rounded toes
+     (toe centres on a fan, k = how far the toes reach). Outline is left open at the wrist so it flows into the arm. */
+  function pawPath(ctx, k, r) {
+    const tx = 12 + 24 * k;
+    ctx.beginPath(); ctx.moveTo(-4, -17); ctx.quadraticCurveTo(6, -25, tx - 16, -23);
+    ctx.arc(tx - 5, -12, r, -2.0, 0.75); ctx.arc(tx, 0, r, -0.75, 0.75); ctx.arc(tx - 5, 12, r, -0.75, 2.0);
+    ctx.quadraticCurveTo(6, 25, -4, 17);
+    return tx;
+  }
+  function paw(ctx, col, k, r) {
+    const tx = pawPath(ctx, k, r);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 9;
+    ctx.shadowColor = INK; ctx.shadowOffsetX = 1.1 * K; ctx.shadowOffsetY = 1.8 * K; ctx.stroke(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
+    pawPath(ctx, k, r); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    pawPath(ctx, k, r); line(ctx, 4.5);                    // crisp outline on top of the fill (still open at the wrist)
+    const vx = tx - 5 + r * Math.cos(0.75), vy = -12 + r * Math.sin(0.75);
+    seg(ctx, vx, vy, vx - 9, vy + 1.5, 3.6); seg(ctx, vx, -vy, vx - 9, -vy - 1.5, 3.6);   // toe splits
+  }
   function hand(ctx, x, y, ang, kind, col) {
     if (kind === 'none') return;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    if (kind === 'point') { U.rrect(ctx, 8, -9, 44, 17, 8); ink(ctx, col, 8); }
-    if (kind === 'open' || kind === 'claw' || kind === 'palm') {
-      for (let i = -1; i <= 1; i++) { ctx.save(); ctx.rotate(i * 0.5); U.rrect(ctx, 8, -8, kind === 'claw' ? 26 : 32, 16, 8); ink(ctx, col, 8); if (kind === 'claw') { U.poly(ctx, [[32, -4], [44, 0], [32, 4]]); ink(ctx, P.white, 3); } ctx.restore(); }
-    }
-    U.ell(ctx, 6, 0, kind === 'fist' ? 22 : 24, kind === 'fist' ? 21 : 20); ink(ctx, col, 9);
-    if (kind === 'mitt') { arc(ctx, 20, -7, 9, 7, -0.5, 1.4, 3.5); arc(ctx, 22, 5, 9, 7, -0.9, 1.0, 3.5); }
-    if (kind === 'fist') { seg(ctx, 12, -10, 22, -6, 3.5); seg(ctx, 14, 1, 25, 2, 3.5); seg(ctx, 12, 11, 22, 9, 3.5); }
+    if (kind === 'open' || kind === 'claw' || kind === 'palm') {          // splayed: three stout toes fanning out of a pad
+      const sp = kind === 'palm' ? 0.22 : 0.46;
+      for (let i = -1; i <= 1; i++) { ctx.save(); ctx.translate(14, 0); ctx.rotate(i * sp); U.rrect(ctx, 0, -9.5, kind === 'claw' ? 30 : 34, 19, 9.5); ink(ctx, col, 8); if (kind === 'claw') { U.poly(ctx, [[30, -5], [44, 0], [30, 5]]); ink(ctx, P.white, 3); } ctx.restore(); }
+      ctx.beginPath(); ctx.moveTo(-4, -17); ctx.quadraticCurveTo(10, -26, 24, -18); ctx.quadraticCurveTo(30, 0, 24, 18); ctx.quadraticCurveTo(10, 26, -4, 17); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-4, -17); ctx.quadraticCurveTo(10, -26, 22, -19); ctx.moveTo(22, 19); ctx.quadraticCurveTo(10, 26, -4, 17); line(ctx, 4.5);
+    } else if (kind === 'point') {
+      U.rrect(ctx, 14, -14, 46, 17, 8.5); ink(ctx, col, 8);              // index toe sticking straight out
+      paw(ctx, col, 0.55, 9);
+    } else paw(ctx, col, kind === 'fist' ? 0.62 : 1, kind === 'fist' ? 9.5 : 10);
     ctx.restore();
   }
   function foot(ctx, x, y, r, sc) {
@@ -237,11 +257,18 @@
     else if (kind === 'wrap') { a = [-96, -40]; b = [30, -16]; bend = 92; }
     else if (kind === 'puff') { b = [-190, -150]; bend = -30; }
     else if (kind === 'floor') { b = [-100, 78]; bend = -16; }
-    const w = kind === 'puff' ? 44 : 30;
-    const r = limb(ctx, a, b, bend, w, P.fur, 14);
-    bars(ctx, a, r.c, b, [0.34, 0.52, 0.7], w, INK, 1);
-    if (kind === 'puff') { for (let i = 0; i < 7; i++) { const q = qpt(a, r.c, b, 0.2 + i * 0.12), sd = i % 2 ? 1 : -1; U.poly(ctx, [[q.x + q.nx * 14 * sd - 8, q.y + q.ny * 14 * sd], [q.x + q.nx * 42 * sd, q.y + q.ny * 42 * sd], [q.x + q.nx * 14 * sd + 10, q.y + q.ny * 14 * sd + 6]]); ink(ctx, P.fur, 6); } }
-    U.circ(ctx, b[0], b[1], w * 0.56); ink(ctx, P.fur, 8);
+    const w = kind === 'puff' ? 44 : 34, w1 = kind === 'puff' ? 30 : 20;
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, c = [mx - dy / L * bend, my + dx / L * bend];
+    const wAt = (u) => w + (w1 - w) * Math.pow(u, 1.2);
+    if (kind === 'puff') { for (let i = 0; i < 7; i++) { const q = qpt(a, c, b, 0.2 + i * 0.12), sd = i % 2 ? 1 : -1; U.poly(ctx, [[q.x + q.nx * 14 * sd - 8, q.y + q.ny * 14 * sd], [q.x + q.nx * 42 * sd, q.y + q.ny * 42 * sd], [q.x + q.nx * 14 * sd + 10, q.y + q.ny * 14 * sd + 6]]); ink(ctx, P.fur, 6); } }
+    const N = 22, Lp = [], Rp = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, q = qpt(a, c, b, u), hw = wAt(u) / 2; Lp.push([q.x + q.nx * hw, q.y + q.ny * hw]); Rp.push([q.x - q.nx * hw, q.y - q.ny * hw]); }
+    const e = qpt(a, c, b, 1), an = Math.atan2(e.ny, e.nx), ta = an - Math.PI / 2, tip = [e.x + Math.cos(ta) * w1 * 0.9, e.y + Math.sin(ta) * w1 * 0.9];
+    ctx.beginPath(); ctx.moveTo(Lp[0][0], Lp[0][1]); for (const q of Lp) ctx.lineTo(q[0], q[1]);
+    ctx.quadraticCurveTo(tip[0] + Math.cos(an) * w1 * 0.55, tip[1] + Math.sin(an) * w1 * 0.55, tip[0], tip[1]);      // soft, slightly pointed tip
+    ctx.quadraticCurveTo(tip[0] - Math.cos(an) * w1 * 0.55, tip[1] - Math.sin(an) * w1 * 0.55, Rp[N][0], Rp[N][1]);
+    for (let i = N; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]); ctx.closePath(); ink(ctx, P.fur, 9);
+    for (const u of [0.3, 0.48, 0.66, 0.84]) { const q = qpt(a, c, b, u), hw = wAt(u) / 2; ctx.beginPath(); ctx.moveTo(q.x + q.nx * hw, q.y + q.ny * hw); ctx.lineTo(q.x - q.nx * hw * 0.1, q.y - q.ny * hw * 0.1); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = hw * 0.62; ctx.stroke(); }
   }
   function catBody(ctx, sq) {
     const mp = (p) => [p[0] * (1 + (1 - sq) * 0.45), -22 + (p[1] + 22) * sq];
@@ -259,6 +286,7 @@
     else if (kind === 'sit') { limb(ctx, [50, -46], [112, -34], -4, 34, P.fur, 10); foot(ctx, 138, -32, -0.32, 0.9); limb(ctx, [10, -42], [70, -24], -4, 36, P.fur, 10); foot(ctx, 98, -20, -0.26, 0.96); }
     else if (kind === 'hang') { limb(ctx, [36, -46], [44, 6], 4, 32, P.fur, 10); foot(ctx, 52, 16, 0.5, 0.9); limb(ctx, [-34, -46], [-40, 10], -4, 32, P.fur, 10); foot(ctx, -34, 22, 0.6, 0.96); }
     else if (kind === 'tuck') { foot(ctx, 84, -12, 0, 0.8); }
+    else if (kind === 'lie') { limb(ctx, [-30, -50], [-36, 26], -4, 34, P.fur, 10); foot(ctx, -24, 34, 0.1, 0.96); limb(ctx, [36, -52], [44, 22], 4, 34, P.fur, 10); foot(ctx, 52, 30, 0.1, 0.92); }
   }
   const HOLD_S = { mug: 0.95, lasagna: 0.8, pudding: 1, teddy: 0.9, fork: 1, mic: 1, newspaper: 1, bell: 0.8, bowl: 0.8 };
   GF.cat = function (ctx, o) {
@@ -277,12 +305,13 @@
     };
     const arm = (S, H, bend, kind) => { if (kind === 'none' && !bend) return; const r = limb(ctx, S, H, bend, 30, P.fur, 16); hand(ctx, H[0], H[1], r.ang, kind, P.fur); };
     if (part !== 'arms') {
-      legs(ctx, p.legs === 'kick' || p.legs === 'walk' || p.legs === 'hang' ? 'none' : p.legs, t);
+      legs(ctx, p.legs === 'kick' || p.legs === 'walk' || p.legs === 'hang' || p.legs === 'lie' ? 'none' : p.legs, t);
       torso();
       tail(ctx, p.tail, t);
-      if (!p.front && p.hF !== 'none') arm(S_F, p.aF, p.bF, p.hF);
+      if (p.back) { arm(S_F, p.aF, p.bF, p.hF); arm(S_N, p.aN, p.bN, p.hN); }
+      else if (!p.front && p.hF !== 'none') arm(S_F, p.aF, p.bF, p.hF);
       ctx.restore();
-      if (p.legs === 'kick' || p.legs === 'walk' || p.legs === 'hang') legs(ctx, p.legs, t);
+      if (p.legs === 'kick' || p.legs === 'walk' || p.legs === 'hang' || p.legs === 'lie') legs(ctx, p.legs, t);
       torso();
       catBody(ctx, p.sq);
       // collar + tag
@@ -301,7 +330,7 @@
       if (!p.holdOne) drawHold();
       if (p.holdOne === 2) { drawHold(); arm(S_F, p.aF, p.bF, 'fist'); }
       if (p.holdOne === 1) drawHold();
-      if (p.hN !== 'none') arm(S_N, p.aN, p.bN, p.holdOne === 1 && o.hold ? 'fist' : p.hN);
+      if (p.hN !== 'none' && !p.back) arm(S_N, p.aN, p.bN, p.holdOne === 1 && o.hold ? 'fist' : p.hN);
       ctx.restore();
     }
     ctx.restore();
@@ -497,7 +526,14 @@
     // tail
     ctx.save(); ctx.translate(-118, sit ? -70 : -150); ctx.rotate(-0.9 + wag); U.rrect(ctx, 0, -9, 64, 18, 9); ink(ctx, W, 8); ctx.restore();
     // far legs
-    const leg = (x, y, a, len) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); U.rrect(ctx, -14, 0, 28, len, 13); ink(ctx, W, 8); U.ell(ctx, 6, len, 22, 12); ink(ctx, W, 8); ctx.restore(); };
+    const leg = (x, y, a, len) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-19, -6); ctx.quadraticCurveTo(-24, len * 0.5, -13, len - 4);
+      ctx.quadraticCurveTo(-24, len + 4, -18, len + 14); ctx.lineTo(30, len + 14); ctx.quadraticCurveTo(42, len + 12, 38, len + 2); ctx.quadraticCurveTo(30, len - 10, 12, len - 6);
+      ctx.quadraticCurveTo(18, len * 0.5, 17, -6); ctx.closePath(); ink(ctx, W, 8);
+      seg(ctx, 12, len + 13, 13, len + 4, 3.2); seg(ctx, 25, len + 13, 25, len + 5, 3.2);
+      ctx.restore();
+    };
     if (air) { leg(-70, -110, 0.9, 80); leg(60, -110, -1.0, 80); }
     else if (sit) { leg(40, -96, 0.05, 92); }
     else { leg(-70, -104, 0.08, 100); leg(70, -104, -0.06, 100); }
@@ -529,11 +565,18 @@
   GF.owner = function (ctx, o) {
     o = o || {}; open(ctx, o); const pose = o.pose || 'stand', t = o.t || 0, SK = '#f6cfa6', HD = '#7fb2e5', HDd = '#5a8fc8', HR = '#7b4a1e', ex = o.expr || 'plain';
     const part = o.part || 'all';
-    const armTo = (S, H, bend, front) => { const r = limb(ctx, S, H, bend, 44, HD, 18); U.ell(ctx, H[0] + Math.cos(r.ang) * 14, H[1] + Math.sin(r.ang) * 14, 26, 22, r.ang); ink(ctx, SK, 8); return r; };
+    const armTo = (S, H, bend, front) => {
+      const r = limb(ctx, S, H, bend, 44, HD, 18);
+      ctx.save(); ctx.translate(H[0], H[1]); ctx.rotate(r.ang); const up = pose === 'shrug' ? -1 : 1; ctx.scale(1, up * (S[0] < 0 ? -1 : 1));
+      U.ell(ctx, 4, -20, 13, 8, -0.7); ink(ctx, SK, 7);                       // thumb
+      ctx.beginPath(); ctx.moveTo(-6, -16); ctx.quadraticCurveTo(14, -24, 34, -16); ctx.quadraticCurveTo(46, -8, 44, 4); ctx.quadraticCurveTo(40, 18, 24, 19); ctx.quadraticCurveTo(4, 22, -6, 16); ctx.closePath(); ink(ctx, SK, 8);
+      seg(ctx, 44, -4, 32, -4, 3); seg(ctx, 42, 8, 31, 7, 3);                   // finger splits
+      ctx.restore(); return r;
+    };
     let aN = [-104, -300], aF = [116, -300], bN = 20, bF = -20;
     if (pose === 'hold') { aN = [70, -390]; aF = [160, -400]; bN = 60; bF = -30; }
     if (pose === 'bell') { aF = [180, -560]; bF = -40; }
-    if (pose === 'shrug') { aN = [-170, -470]; aF = [190, -470]; bN = 70; bF = -70; }
+    if (pose === 'shrug') { aN = [-206, -440]; aF = [222, -440]; bN = -78; bF = 78; }
     if (part !== 'arms') {
       // legs + shoes
       U.rrect(ctx, -66, -250, 60, 240, 20); ink(ctx, '#4b5a78', 9); U.rrect(ctx, 6, -250, 60, 240, 20); ink(ctx, '#4b5a78', 9);

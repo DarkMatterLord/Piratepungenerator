@@ -31,17 +31,6 @@
     GF.cat(c, { x: w * 0.46, y: h - 34 - 40 * w / 470, s: 0.78 * w / 560, pose: 'sleep', expr: 'asleep', t });
     GF.prop.bed(c, { x: w * 0.5, y: h - 34, s: w / 470, layer: 'front' });
   };
-  /* burning slit eyes for silhouette / darkened heads */
-  function eyesGlow(ctx, hx, hy, sc, a) {
-    if (a <= 0) return; ctx.save(); ctx.globalAlpha *= U.clamp(a);
-    [[-1, 35], [1, 30]].forEach(([sg, cx]) => {
-      const x = hx + sg * cx * sc, y = hy - 9 * sc;
-      FX.glow(ctx, x, y, 30 * sc, '#ffc93a', 0.75);
-      ctx.beginPath(); ctx.moveTo(x - sg * 15 * sc, y + 8 * sc); ctx.quadraticCurveTo(x + sg * 2 * sc, y - 9 * sc, x + sg * 20 * sc, y - 13 * sc); ctx.quadraticCurveTo(x + sg * 12 * sc, y + 6 * sc, x - sg * 15 * sc, y + 8 * sc); ctx.closePath(); ctx.fillStyle = '#ffe45a'; ctx.fill();
-      U.ell(ctx, x + sg * 3 * sc, y - 2 * sc, 1.5 * sc, 6.5 * sc, sg * 0.25); ctx.fillStyle = '#1a0a12'; ctx.fill();
-    });
-    ctx.restore();
-  }
   function castle(ctx, x, y, sc) {
     ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.fillStyle = '#1a0a1e';
     U.poly(ctx, [[-170, 0], [-170, -150], [-150, -150], [-150, -175], [-130, -175], [-130, -150], [-110, -150], [-110, -175], [-90, -175], [-90, -150], [-70, -150], [-70, -90], [-30, -90], [-30, -240], [-45, -240], [0, -320], [45, -240], [30, -240], [30, -90], [70, -90], [70, -200], [55, -200], [95, -270], [135, -200], [120, -200], [120, -60], [170, -60], [170, 0]]);
@@ -62,7 +51,8 @@
       B.throne(ctx, 960, 940, 0.85);
       const a = Beerus.draw(ctx, { x: 960, y: 940, s: 0.85, pose: 'sit', expr: e > 0.5 ? 'cold' : 'sleepy', t, blink: false });
       ctx.fillStyle = `rgba(6,2,16,${U.lerp(0.9, 0.28, U.smooth(U.inv(3.0, 5.2, lt)))})`; ctx.fillRect(-600, -600, W + 1200, H + 1200);
-      eyesGlow(ctx, a.head[0], a.head[1], 0.85 * 1.0, e * (0.95 - 0.5 * U.smooth(U.inv(3.6, 5.2, lt))));
+      const eg = e * (0.95 - 0.5 * U.smooth(U.inv(3.6, 5.2, lt)));
+      if (eg > 0) { ctx.save(); ctx.globalAlpha = eg; a.eyes(ctx, 1); ctx.restore(); }   // the real eyes, re-lit above the darkness
     });
     label(ctx, 'THIRTY-NINE YEARS OF SLUMBER', 960, 850, 46, U.clamp((lt - 0.5) / 0.8) * U.clamp((2.9 - lt) / 0.4), { ls: 7 });
     label(ctx, 'ENDED BY A PROPHECY', 960, 850, 46, U.clamp((lt - 3.5) / 0.5) * U.clamp((5.5 - lt) / 0.4), { ls: 7 });
@@ -190,7 +180,7 @@
     B.cosmos(ctx, t, { px: 420 + lt * 20 });
     B.vision(ctx, { x: 1190, y: 490, w: 900, h: 600, rot: 0.02, t, pop: lt / 0.3, label: 'EARTH · THE VET' }, (c, w, h) => {
       room(c, w, h, '#bfeedd', 0.84, '#9fb8c8');
-      GF.prop.table(c, { x: w * 0.36, y: h * 0.72, w: 420, h: 26, color: '#dfe6ea' });
+      GF.prop.table(c, { x: w * 0.36, y: h * 0.72, w: 420, h: 26, color: '#dfe6ea', legs: h * 0.12 - 22 });
       GF.cat(c, { x: w * 0.36, y: 14 + 445 * 0.88, s: 0.88, pose: 'cling', expr: 'shock', t });
       const jab = Math.sin(t * 9) * 8;
       U.rrect(c, w * 0.74 + jab, h * 0.47, w * 0.4, 84, 30); GF.ink(c, '#ffffff', 9);
@@ -281,8 +271,7 @@
   B.shot('r1_15', (ctx, lt, p, t) => {
     const g = U.ease.out(U.clamp(lt / 1.1)), k2 = U.smooth(U.inv(1.4, 2.7, lt));
     FX.space(ctx, t, { hue: 'purple', px: lt * 20 });
-    ctx.save(); ctx.globalAlpha = 0.9; Beerus.head(ctx, { x: 960, y: 450, s: 5.0, sil: '#1a0c30', t, neck: false }); ctx.restore();
-    eyesGlow(ctx, 960, 450, 5.0, 0.9);
+    ctx.save(); ctx.globalAlpha = 0.9; const hd = Beerus.head(ctx, { x: 960, y: 450, s: 5.0, sil: '#1a0c30', expr: 'cold', t, neck: false }); hd.eyes(ctx, 1); ctx.restore();
     FX.planet(ctx, 960, 1620, 800, { col: '#3a8ad6', col2: '#2e8a4a', seed: 7 });
     ctx.save(); ctx.globalAlpha = 1 - k2;
     for (let i = -9; i <= 9; i++) {
@@ -336,7 +325,7 @@
     B.vision(ctx, { x: 730, y: 490, w: 1000, h: 600, rot: -0.02, t, pop: lt / 0.3, label: 'EARTH · LIVE' }, (c, w, h) => {
       room(c, w, h, '#fbe58c', 0.86, '#d9a066');
       const ty = h * 0.64;
-      GF.prop.table(c, { x: w * 0.42, y: ty, w: 660, h: 28, color: '#b9814a', legs: 1 });
+      GF.prop.table(c, { x: w * 0.42, y: ty, w: 660, h: 28, color: '#b9814a', legs: h * 0.86 - ty - 24 });   // the kitchen table, legs down to the floor
       if (d < 0) { GF.dog(c, { x: w * 0.58, y: ty, s: 0.78, pose: 'sit', t }); GF.cat(c, { x: w * 0.27, y: ty, s: 0.74, pose: 'stand', expr: 'sly', t }); }
       else {
         const q = Math.min(d, 1.6);
@@ -427,8 +416,8 @@
     B.cam(ctx, { x: 960, y: U.lerp(600, 530, U.ease.inOut(p)), z: 1.05, shake: 3 + 5 * p, t }, () => {
       FX.space(ctx, t, { hue: 'purple', px: lt * 20, dim: 0.2 });
       FX.aura(ctx, 960, 1150, 1500, 1100, t, { pow: 0.7, n: 30 });
-      Beerus.head(ctx, { x: 960, y: 470 + (1 - rise) * 320, s: 5.4, sil: '#150826', t, neck: false });
-      eyesGlow(ctx, 960, 470 + (1 - rise) * 320, 5.4, rise);
+      const hd = Beerus.head(ctx, { x: 960, y: 470 + (1 - rise) * 320, s: 5.4, sil: '#150826', expr: 'cold', t, neck: false });
+      ctx.save(); ctx.globalAlpha = rise; hd.eyes(ctx, 1); ctx.restore();
       ctx.fillStyle = '#0c0616'; ctx.fillRect(-200, 985, W + 400, 300);
       const q = (x) => x + Math.sin(t * 38 + x) * 2.5;
       DB.shin(ctx, { x: q(320), y: 1010, s: 0.9, expr: 'worry', t });

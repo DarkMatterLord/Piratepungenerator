@@ -126,13 +126,14 @@
   const ikB = (g) => [98 - (g[0] + 48) * 1.5, -158 + (g[1] + 266) * 1.5];
   function god(ctx, o) {
     const s = (o.s || 1) * BS, t = o.t || 0, name = o.pose || 'stand', ar = o.arms || {};
-    const custom = !NATIVE[name] || (name !== 'chin' && name !== 'cross' && (ar.aL || ar.aR));
+    const custom = !NATIVE[name] || (name !== 'chin' && name !== 'cross' && (ar.aL || ar.aR || ar.atR));
     let pose = NATIVE[name] || 'stand';
     if (custom) {
       const g = Object.assign({}, GP[name] || GP.stand, ar), hd = GHAND[name] || GHAND.stand;
       pose = Object.assign({}, GEXTRA[name] || {}, { L: { a1: 0, a2: 0, hand: hd[0], hr: 0, ik: ikF(g.aR) }, R: { a1: 0, a2: 0, hand: hd[1], hr: 0, ik: ikB(g.aL) } });
     } else if (name === 'slump') pose = Object.assign({}, GEXTRA.slump);
     const jx = ar.shake ? (U.hash(Math.floor(t * 16)) - 0.5) * 7 * (o.s || 1) : 0;
+    if (ar.atR) pose.L = Object.assign({}, pose.L, { ikFig: [(o.flip ? 1 : -1) * (ar.atR[0] - o.x - jx) / s - 30, (ar.atR[1] - o.y) / s + 26] });   // front paw to a point in the caller's coords (wrist sits a little behind the paw)
     ctx.save(); if (o.alpha !== undefined) ctx.globalAlpha *= U.clamp(o.alpha);
     if (o.head === 0) { ctx.beginPath(); ctx.rect(o.x - 1000, o.y - 640 * s, 2000, 2000); ctx.clip(); }
     const b = Beerus.draw(ctx, { x: o.x + jx, y: o.y, s, flip: !o.flip, style: 'comic', pose, expr: gex(o.expr), t, vein: !!(o.vein || o.frazz), sweat: !!o.sweat });
@@ -169,7 +170,7 @@
     if (o.web) { web(ctx, hx - 60 * s, hy - 40 * s, 52 * s, PI * 0.55); web(ctx, hx + 30 * s, hy + 110 * s, 46 * s, 0.1); }
     return r;
   }
-  const champ = (ctx, o) => guest(ctx, Object.assign({}, o, { flip: !o.flip }), 150, DB.quitela, 360, { expr: o.pose === 'wave' ? 'smug' : 'strain' });
+  const champ = (ctx, o) => guest(ctx, Object.assign({}, o, { flip: !o.flip }), 150, DB.quitela, 360, { expr: o.expr || (o.pose === 'wave' ? 'smug' : 'strain'), arm: o.arm });
 
   /* ====================== staging helpers ====================== */
   const cat = (ctx, x, y, s, pose, expr, t, o) => kit(ctx, Object.assign({ x, y, s, pose, expr, t }, o));
@@ -361,11 +362,12 @@
   /* ====================== humbled by a rodent ====================== */
   strip({ s: S('r4_10') - 0.14, e: S('r4_12') - 0.14, panels: [
     { bg: 'blue', floor: { y: 0.88, color: '#6f9fd0' }, draw(ctx, w, h, lt, t) {
-      const ty = h * 0.74, k = U.ease.outBounce(U.inv(0.25, 0.7, lt));
-      GF.prop.table(ctx, { x: w * 0.36, y: ty, w: 340, h: 34, legs: 150 });
-      champ(ctx, { x: w * 0.38, y: ty, s: 1.6, pose: 'wave', t });
-      god(ctx, { x: w * 0.82, y: h * 0.97, s: 0.58, flip: 1, pose: 'wrestle', expr: 'strain', sweat: 1, arms: { aR: [U.lerp(196, 240, k), U.lerp(-384, -264, k)], bR: U.lerp(40, -50, k) }, t });
-      Comic.sfx(ctx, 'WHAM!', w * 0.4, h * 0.42, { size: 84, at: t - lt + 0.52, t });
+      const ty = h * 0.74, k = U.ease.outBounce(U.inv(0.25, 0.7, lt)), qx = w * 0.3, qs = 240 / 360;
+      const cl = [qx + U.lerp(98, 150, k) * qs, ty - U.lerp(126, 24, k) * qs];   // the locked paws: upright, then slammed flat on Beerus's side
+      god(ctx, { x: w * 0.66, y: h * 0.92, s: 0.7, flip: 1, pose: 'wrestle', expr: k > 0.6 ? 'shock' : 'strain', sweat: 1, arms: { atR: cl }, t });   // he stands behind the table
+      GF.prop.table(ctx, { x: w * 0.42, y: ty, w: 400, h: 34, legs: 150 });
+      champ(ctx, { x: qx, y: ty, s: 1.6, pose: 'wrestle', expr: 'smug', arm: [(qx - cl[0]) / qs, (cl[1] - ty) / qs], t });
+      Comic.sfx(ctx, 'WHAM!', w * 0.7, h * 0.3, { size: 84, at: t - lt + 0.52, t });
       cap(ctx, 'r4_10', t, w, { from: 0, to: 5 });
     } },
     { bg: 'mint', floor: { y: 0.82, color: '#8fd0b6' }, at: wS('r4_10', 5) - 0.1, draw(ctx, w, h, lt, t) {
@@ -397,10 +399,11 @@
       say(ctx, 'r4_12', t, w, c.top, { size: 31 });
     } },
     { bg: 'lilac', floor: { y: 0.88, color: '#a99ad6' }, at: S('r4_13') - 0.1, draw(ctx, w, h, lt, t) {
-      const ty = h * 0.74; GF.prop.table(ctx, { x: w * 0.36, y: ty, w: 340, h: 34, legs: 150 });
-      GF.prop.newspaper(ctx, { x: w * 0.2, y: ty - 6, s: 0.62 }); champ(ctx, { x: w * 0.4, y: ty, s: 1.6, pose: 'stand', t });
-      god(ctx, { x: w * 0.82, y: h * 0.97, s: 0.58, flip: 1, pose: 'wrestle', expr: 'strain', vein: 1, sweat: 1, arms: { aL: [206, -300], aR: [240, -264], front: 1, shake: 1 }, t });
-      txt(ctx, 'grrrnnk!', w * 0.74, h * 0.42, 40, INK, { rot: -0.1, f: 'Comic Neue', wt: 700 });
+      const ty = h * 0.74, qx = w * 0.34, qs = 240 / 360, cl = [qx + 98 * qs + Math.sin(t * 21) * 2.5, ty - 124 * qs];
+      god(ctx, { x: w * 0.69, y: h * 0.92, s: 0.7, flip: 1, pose: 'wrestle', expr: 'strain', vein: 1, sweat: 1, arms: { atR: cl, shake: 1 }, t });
+      GF.prop.table(ctx, { x: w * 0.44, y: ty, w: 400, h: 34, legs: 150 });
+      GF.prop.newspaper(ctx, { x: w * 0.16, y: ty - 6, s: 0.62 }); champ(ctx, { x: qx, y: ty, s: 1.6, pose: 'wrestle', expr: 'smug', arm: [(qx - cl[0]) / qs, (cl[1] - ty) / qs], t });
+      txt(ctx, 'grrrnnk!', w * 0.8, h * 0.3, 40, INK, { rot: -0.1, f: 'Comic Neue', wt: 700 });
       cap(ctx, 'r4_13', t, w, { size: 30 });
     } },
     { bg: 'yellow', floor: { y: 0.84, color: '#d9a55b' }, at: S('r4_14') - 0.08, draw(ctx, w, h, lt, t) {
@@ -571,7 +574,7 @@
         const turned = t > peekT - 0.8, g = god(ctx, { x: w * 0.48, y: h * 0.96, s: 0.62, flip: turned ? 0 : 1, pose: 'point', expr: turned ? 'look' : 'grump', arms: { aR: [150, -336], aL: [110, -330], front: 1 }, t });
         const k = turned ? 1 : -1; ctx.beginPath(); ctx.moveTo(g.handR[0] - k * 20, g.handR[1] + 4); ctx.lineTo(g.handR[0] + k * 96, g.handR[1] - 14); line(ctx, 30, INK); line(ctx, 20, '#f4c531'); blob(ctx, g.handR[0] + k * 100, g.handR[1] - 15, 9, 19, '#bfe3f2', 6, k * 0.14);
         if (!turned) txt(ctx, '?', g.top[0] - 70, g.top[1] + 30, 64, '#fff6c8', { rot: -0.2 });
-      } else god(ctx, { x: w - 74, y: h * 0.96, s: 0.62, pose: 'stand', arms: { aL: [60, -300], aR: [120, -296], front: 1 }, head: 0, t });
+      }   /* after peekT he is drawn by over(): one whole figure leaning out across the gutter */
       cap(ctx, 'r4_30', t, w, { w: w - 220 });
     } },
     { bg: 'peach', floor: { y: 0.84, color: '#c99a6b' }, at: S('r4_31') - 0.1, draw(ctx, w, h, lt, t) {
@@ -581,9 +584,12 @@
     } },
   ], over(ctx, t) {
     if (t < peekT) return;
-    const r = Comic.panelRect(defI, 0), k = U.ease.outBack(U.inv(peekT, peekT + 0.4, t));
-    godHead(ctx, { x: r.x + r.w - 96 + k * 100, y: r.y + r.h * 0.96 - 0.62 * 372, s: 0.62, expr: 'look', tilt: 0.14, t, look: [1, 0.4] });
-    if (t > peekT + 1.0) txt(ctx, 'sniff sniff', r.x + r.w - 190, r.y + r.h * 0.3, 34, '#fff6c8', { rot: -0.08, f: 'Comic Neue', wt: 700 });
+    const r = Comic.panelRect(defI, 0), r1 = Comic.panelRect(defI, 1), k = U.ease.outBack(U.inv(peekT, peekT + 0.45, t));
+    const sn = t > peekT + 1.0 ? Math.max(0, Math.sin((t - peekT) * 11)) * 1.5 : 0;   // little sniffing bob
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.rect(r.x + r.w - 2, r.y, r1.x - r.x - r.w + 170, r.h * 0.74); ctx.clip();
+    Beerus.draw(ctx, { x: r.x + r.w - 22, y: r.y + r.h * 0.96, s: 0.62 * BS, flip: true, style: 'comic', pose: Object.assign({}, Beerus.POSES.regal, { lean: -25 * k - sn, tilt: -14 * k, turn: 0.4 }), expr: gex('look'), t, look: [1, 0.3] });
+    ctx.restore();
+    if (t > peekT + 1.0) txt(ctx, 'sniff sniff', r.x + r.w - 170, r.y + r.h * 0.46, 34, '#fff6c8', { rot: -0.08, f: 'Comic Neue', wt: 700 });
   } };
   strip(defI);
 

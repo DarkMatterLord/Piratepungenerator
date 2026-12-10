@@ -157,7 +157,7 @@
       const lx = kind === 'caption' ? bx + padX : cx - ln.w / 2, ly = by + padY + li * lay.lh + size * 0.86;
       ln.words.forEach((wd) => {
         if (k < shown) {
-          if (k === shown - 1 && o.popT !== undefined && o.popT < 0.14) { const s = 1 + 0.28 * (1 - U.ease.out(o.popT / 0.14)); ctx.save(); ctx.translate(lx + wd.x + wd.w / 2, ly - size * 0.3); ctx.scale(s, s); ctx.fillText(wd.s, -wd.w / 2, size * 0.3); ctx.restore(); }
+          if (k === shown - 1 && o.popT !== undefined && o.popT < 0.14) { const s = 1 + 0.1 * (1 - U.ease.out(o.popT / 0.14)); ctx.save(); ctx.translate(lx + wd.x, ly - size * 0.3); ctx.scale(s, s); ctx.fillText(wd.s, 0, size * 0.3); ctx.restore(); }
           else ctx.fillText(wd.s, lx + wd.x, ly);
         }
         k++;

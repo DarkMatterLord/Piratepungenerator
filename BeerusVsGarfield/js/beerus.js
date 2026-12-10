@@ -69,14 +69,14 @@
     orb: P({ lean: -2, L: A(62, 172, 'open', -6, { up: 1 }), R: A(24, -52, 'fist', 0), legL: { a1: 20, a2: 10, f1: 1, f2: 1 }, legR: { a1: 22, a2: 8, f1: 1, f2: 1 }, tilt: 3 }),
     point: P({ lean: -4, L: A(78, 96, 'point', 0), R: A(20, -40, 'fist', 0), tilt: -4, turn: 0.45 }),
     flick: P({ lean: -3, L: A(70, 104, 'flick', 0), R: A(14, 8, 'relaxed', 0), tilt: 2, turn: 0.4 }),
-    hakai: P({ lean: -5, L: A(80, 92, 'palm', -90, { fs: 0.9 }), R: A(22, -30, 'fist', 0), legL: { a1: 22, a2: 12, f1: 1, f2: 1 }, legR: { a1: 20, a2: 4, f1: 1, f2: 1 }, turn: 0.5 }),
+    hakai: P({ lean: -5, L: A(80, 92, 'palm', 84, { fs: 0.9, up: 1 }), R: A(22, -30, 'fist', 0), legL: { a1: 22, a2: 12, f1: 1, f2: 1 }, legR: { a1: 20, a2: 4, f1: 1, f2: 1 }, turn: 0.5 }),
     cross: P({ L: A(26, -96, 'none', 0, { f1: 0.72, f2: 1.02 }), R: A(28, -100, 'tuck', 0, { f1: 0.78, f2: 1.02 }), tilt: -5, legL: { a1: 10, a2: 4, f1: 1, f2: 1 }, legR: { a1: 12, a2: 4, f1: 1, f2: 1 } }),
     power: P({ L: A(38, -40, 'fist', 0), R: A(40, -44, 'fist', 0), legL: { a1: 26, a2: 6, f1: 1, f2: 1 }, legR: { a1: 26, a2: 6, f1: 1, f2: 1 }, nod: 6, turn: 0.1 }),
-    shrug: P({ L: A(40, 118, 'open', -70, { up: 1 }), R: A(40, 118, 'open', -70, { up: 1 }), tilt: 7 }),
+    shrug: P({ L: A(40, 118, 'open', -18, { up: 1 }), R: A(40, 118, 'open', -18, { up: 1 }), tilt: 7 }),
     clap: P({ L: A(20, -112, 'palm', 30, { fs: 0.9 }), R: A(22, -108, 'palm', 30, { fs: 0.9 }), tilt: 6, turn: 0.3 }),
     yawn: P({ L: A(0, 0, 'palm', -30, { ikHead: [-52, 128], f1: 0.6, up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: 10, nod: -8 }),
     facepalm: P({ L: A(0, 0, 'palm', -20, { ikHead: [-40, 92], f1: 0.6, up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: -8, nod: 12, turn: 0.1 }),
-    chin: P({ L: A(0, 0, 'fist', -10, { ikHead: [-34, 150], f1: 0.55, up: 1 }), R: A(30, -98, 'none', 0, { f1: 0.74, f2: 1.02 }), tilt: 6 }),
+    chin: P({ L: A(0, 0, 'fist', -10, { ikHead: [-26, 116], f1: 0.55, up: 1 }), R: A(30, -98, 'none', 0, { f1: 0.74, f2: 1.02 }), tilt: 6 }),
     sit: P({ lean: 5, L: A(34, 60, 'relaxed', 0, { f1: 0.8 }), R: A(0, 0, 'fist', 0, { ikHead: [78, 128], f1: 0.6 }), tilt: 12, legL: { a1: 42, a2: 6, f1: 0.5, f2: 1 }, legR: { a1: 36, a2: 2, f1: 0.5, f2: 1 }, turn: 0.2 }),
     float: P({ lift: 150, L: A(26, -30, 'relaxed', 0, { f2: 0.9 }), R: A(26, -30, 'relaxed', 0, { f2: 0.9 }), legL: { a1: 78, a2: -66, f1: 0.62, f2: 0.6 }, legR: { a1: 78, a2: -66, f1: 0.62, f2: 0.6 }, turn: 0.05, tailCurl: 1.6 }),
     wave: P({ L: A(40, 150, 'relaxed', -30, { up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: 8, turn: 0.35 }),
@@ -152,9 +152,10 @@
     let eye = ex.eye; const jawDrop = ex.mouth === 'yawn' ? 30 * ex.open : ex.mouth === 'o' ? 10 * ex.open : ex.mouth === 'snarl' ? 6 + 12 * ex.open : talk * 9 + (ex.mouth === 'grin' ? 6 * ex.open : 0);
     if (o.blink !== false && eye > 0.2) { const bp = (t * 0.31 + 0.13) % 1; if (bp > 0.965) eye *= 0.08; }
     const fx = turn * 11;                                 // feature shift for the 3/4 turn
-    const lw = c.lw;
+    const lw = c.lw, EO = !!o.eyesOnly, j = jawDrop;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     /* ears */
+    if (!EO) {
     const twitch = Math.max(0, Math.sin(t * 0.9 + 1) - 0.96) * 60;
     for (const sg of [-1, 1]) {
       const far = sg * turn > 0 ? 1 : 0, k = 1 - 0.1 * far * Math.abs(turn) * 4, ox = -turn * 9 + sg * (far ? -4 : 2) * Math.abs(turn);
@@ -177,7 +178,6 @@
       }
     }
     /* skull */
-    const j = jawDrop;
     const face = [[0, -74], [44, -66], [68, -36], [70, -4], [57, 26], [38, 51 + j * 0.3], [20, 69 + j * 0.75], [0, 79 + j], [-20, 69 + j * 0.75], [-38, 51 + j * 0.3], [-57, 26], [-70, -4], [-68, -36], [-44, -66]];
     U.curve(ctx, face, true); ctx.fillStyle = c.skin; ctx.fill();
     if (!comic && !c.flat) {
@@ -189,12 +189,14 @@
       ctx.restore();
     }
     U.curve(ctx, face, true); ctx.strokeStyle = c.line; ctx.lineWidth = lw; ctx.stroke();
+    }
     /* eyes */
     for (const sg of [-1, 1]) {
       const far = sg * turn > 0, kx = far ? 1 - 0.28 * Math.abs(turn) : 1 + 0.06 * Math.abs(turn);
       const ix = fx + sg * 9 * kx, ox2 = fx + sg * 52 * kx, iy = -2 + ex.brow * 3, oy = -17 - ex.brow * 2, mx = (ix + ox2) / 2, my = (iy + oy) / 2;
       const op = Math.max(0, eye), up = 15 * op + 1.5, dn = 7 * Math.min(1, op * 1.4);
       const path = () => { ctx.beginPath(); ctx.moveTo(ix, iy); ctx.quadraticCurveTo(mx - sg * 2, my - up * 1.5, ox2, oy); ctx.quadraticCurveTo(mx + sg * 3, my + dn * 1.6, ix, iy); ctx.closePath(); };
+      if (EO && o.glow > 0 && op > 0.05) { const g = ctx.createRadialGradient(mx, my - 4, 0, mx, my - 4, 46); g.addColorStop(0, `rgba(255,214,70,${0.85 * o.glow})`); g.addColorStop(0.45, `rgba(255,190,40,${0.32 * o.glow})`); g.addColorStop(1, 'rgba(255,170,30,0)'); ctx.fillStyle = g; ctx.fillRect(mx - 50, my - 54, 100, 100); }
       if (op > 0.05) {
         path(); ctx.fillStyle = c.eye; ctx.fill();
         ctx.save(); path(); ctx.clip();
@@ -208,11 +210,13 @@
       } else {                                              // closed
         ctx.strokeStyle = c.line; ctx.lineWidth = lw * 1.3; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.quadraticCurveTo(mx, my + 7, ox2, oy + 2); ctx.stroke();
       }
+      if (EO) continue;
       /* brow ridge */
       const bi = [fx + sg * 6 * kx, -13 + ex.brow * 9 - ex.raise * (sg < 0 || !ex.asym ? 1 : 0.2)], bo = [fx + sg * 58 * kx, -31 - ex.brow * 5 - ex.raise * (sg < 0 || !ex.asym ? 1 : 0.2)];
       ctx.strokeStyle = c.line; ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.moveTo(bi[0], bi[1]); ctx.quadraticCurveTo((bi[0] + bo[0]) / 2, (bi[1] + bo[1]) / 2 - 8 + ex.brow * 3, bo[0], bo[1]); ctx.stroke();
       if (!c.flat) { ctx.lineWidth = lw * 0.55; ctx.strokeStyle = comic ? c.line : c.skinSh; ctx.beginPath(); ctx.moveTo(fx + sg * 20 * kx, 12); ctx.quadraticCurveTo(fx + sg * 32 * kx, 15, fx + sg * 44 * kx, 8); ctx.stroke(); }   // under-eye line
     }
+    if (EO) return { mouth: [0, 0] };
     if (ex.brow > 0.6 && !c.flat) { ctx.strokeStyle = c.line; ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(fx - 4, -22); ctx.lineTo(fx - 2, -12); ctx.moveTo(fx + 4, -22); ctx.lineTo(fx + 2, -12); ctx.stroke(); }
     /* nose + muzzle */
     const nx = fx * 1.35, ny = 27;
@@ -240,11 +244,12 @@
     } else {
       if (opening > 1.5) {                                  // open mouth under the cat lip
         const ow = mt === 'yawn' ? 26 : mt === 'o' ? 13 : 19 + talk * 3;
-        ctx.beginPath(); ctx.moveTo(nx - ow, mY + 1); ctx.quadraticCurveTo(nx, mY + 4, nx + ow, mY + 1); ctx.quadraticCurveTo(nx + ow * 0.9, mY + opening * 1.5, nx, mY + opening * 1.55); ctx.quadraticCurveTo(nx - ow * 0.9, mY + opening * 1.5, nx - ow, mY + 1); ctx.closePath();
-        ctx.fillStyle = c.mouth; ctx.fill();
+        const mp = () => { ctx.beginPath(); ctx.moveTo(nx - ow, mY + 1); ctx.quadraticCurveTo(nx, mY + 4, nx + ow, mY + 1); ctx.quadraticCurveTo(nx + ow * 0.9, mY + opening * 1.5, nx, mY + opening * 1.55); ctx.quadraticCurveTo(nx - ow * 0.9, mY + opening * 1.5, nx - ow, mY + 1); ctx.closePath(); };
+        mp(); ctx.fillStyle = c.mouth; ctx.fill();
         ctx.save(); ctx.clip(); ctx.fillStyle = c.tongue; ctx.beginPath(); ctx.ellipse(nx, mY + opening * 1.5, ow * 0.7, opening * 0.55, 0, 0, TAU); ctx.fill();
         ctx.fillStyle = c.teeth; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(nx + s * (ow * 0.45), mY); ctx.lineTo(nx + s * (ow * 0.62), mY + Math.min(11, opening * 0.9)); ctx.lineTo(nx + s * (ow * 0.82), mY); ctx.fill(); }
-        ctx.restore(); ctx.strokeStyle = c.line; ctx.lineWidth = lw * 0.8; ctx.stroke();
+        ctx.restore();
+        if (opening > 4) { ctx.beginPath(); ctx.moveTo(nx + ow, mY + 1); ctx.quadraticCurveTo(nx + ow * 0.9, mY + opening * 1.5, nx, mY + opening * 1.55); ctx.quadraticCurveTo(nx - ow * 0.9, mY + opening * 1.5, nx - ow, mY + 1); ctx.strokeStyle = c.line; ctx.lineWidth = lw * 0.7; ctx.stroke(); }   // outline the jaw only (the lip line is drawn below)
       }
       ctx.strokeStyle = c.line; ctx.lineWidth = lw;        // the W-shaped cat lip
       ctx.beginPath(); ctx.moveTo(nx, ny + 7); ctx.lineTo(nx, mY - 2);
@@ -288,8 +293,8 @@
     /* arm joints: either by angles (a1, a2) or by IK to a wrist target: ik:[x,y] in torso space (origin = pelvis), ikHead:[x,y] relative to the head centre */
     const armJ = (Aa, sg, sh) => {
       const l1 = 116 * (Aa.f1 || 1), l2 = 108 * (Aa.f2 || 1);
-      if (Aa.ik || Aa.ikHead) {
-        const T = Aa.ikHead ? [headC[0] + Aa.ikHead[0], headC[1] + Aa.ikHead[1]] : tp(Aa.ik[0], Aa.ik[1]);
+      if (Aa.ik || Aa.ikHead || Aa.ikFig) {   /* ikFig: wrist target in figure coords (feet origin, unscaled, unflipped) */
+        const T = Aa.ikFig ? Aa.ikFig : Aa.ikHead ? [headC[0] + Aa.ikHead[0], headC[1] + Aa.ikHead[1]] : tp(Aa.ik[0], Aa.ik[1]);
         let dx = T[0] - sh[0], dy = T[1] - sh[1], d = Math.hypot(dx, dy) || 1; const mx = l1 + l2 - 1, mn = Math.abs(l1 - l2) + 1;
         const dd = U.clamp(d, mn, mx); dx *= dd / d; dy *= dd / d;
         const a = Math.acos(U.clamp((l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd), -1, 1)), ea = Math.atan2(dy, dx) - sg * (Aa.bend || 1) * a;
@@ -418,9 +423,12 @@
     ctx.restore();
 
     /* head */
-    ctx.save(); ctx.translate(headC[0], headC[1]); ctx.rotate(lean * 0.6 + (pose.tilt || 0) * D + Math.sin(t * 0.8) * 0.012); ctx.scale(1.13, 1.13);
-    const hr = head(ctx, c, ex, { turn: -(pose.turn || 0) + (o.turn || 0), talk: o.talk, t, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink });
+    const hRot = lean * 0.6 + (pose.tilt || 0) * D + Math.sin(t * 0.8) * 0.012, hOpt = { turn: -(pose.turn || 0) + (o.turn || 0), talk: o.talk, t, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink };
+    ctx.save(); ctx.translate(headC[0], headC[1]); ctx.rotate(hRot); ctx.scale(1.13, 1.13);
+    const hr = head(ctx, c, ex, hOpt);
     ctx.restore();
+    /* out.eyes(ctx, glow, colours?) redraws only the eyes, exactly over the drawn ones (glowing eyes in the dark) */
+    out.eyes = (ctx2, glow, cc) => { const c2 = Object.assign({}, cc ? Object.assign({}, PAL, cc) : (o.sil ? PAL : c)); c2.lw = c.lw; c2.comic = comic; ctx2.save(); ctx2.translate(o.x || 0, o.y || 0); ctx2.scale((o.flip ? -1 : 1) * s, s); ctx2.translate(headC[0], headC[1]); ctx2.rotate(hRot); ctx2.scale(1.13, 1.13); head(ctx2, c2, ex, Object.assign({}, hOpt, { eyesOnly: true, glow: glow || 0 })); ctx2.restore(); };
     /* forearms + hands on top */
     const order = [aL, aR].filter((a) => !a.A.back);
     for (const a of order) drawFore(a);
@@ -443,9 +451,11 @@
       if (!c.flat) { ctx.strokeStyle = c.white; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 196, 140, 60, 0, Math.PI, TAU); ctx.stroke(); }
       U.rrect(ctx, -32, 108, 64, 21, 10); U.fs(ctx, c.gold, c.line, c.lw);
     }
-    const r = head(ctx, c, ex, { turn: o.turn === undefined ? -0.25 : o.turn, talk: o.talk, t: o.t || 0, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink });
+    const hOpt = { turn: o.turn === undefined ? -0.25 : o.turn, talk: o.talk, t: o.t || 0, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink };
+    const r = head(ctx, c, ex, hOpt);
     ctx.restore();
-    return { mouth: [(o.x || 0) + (o.flip ? -1 : 1) * r.mouth[0] * s, (o.y || 0) + r.mouth[1] * s] };
+    const eyes = (ctx2, glow, cc) => { const c2 = Object.assign({}, cc ? Object.assign({}, PAL, cc) : (o.sil ? PAL : c)); c2.lw = c.lw; c2.comic = comic; ctx2.save(); ctx2.translate(o.x || 0, o.y || 0); ctx2.rotate((o.tilt || 0) * D); ctx2.scale((o.flip ? -1 : 1) * s, s); head(ctx2, c2, ex, Object.assign({}, hOpt, { eyesOnly: true, glow: glow || 0 })); ctx2.restore(); };
+    return { eyes, mouth: [(o.x || 0) + (o.flip ? -1 : 1) * r.mouth[0] * s, (o.y || 0) + r.mouth[1] * s] };
   }
   function handOnly(ctx, kind, o) {
     o = o || {}; let c = Object.assign({}, o.style === 'comic' ? COMIC : PAL); c.lw = (o.style === 'comic' ? 6.5 : 3.6) * (o.lw || 1);

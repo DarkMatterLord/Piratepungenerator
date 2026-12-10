@@ -27,7 +27,7 @@
       const xs = (W - row.width) / 2, y = y0 + ri * lh;
       for (const it of row.items) {
         const txt = it.w.w.toUpperCase(), age = t - it.w.s, on = age >= 0;
-        const pop = on ? 1 + 0.32 * Math.max(0, 1 - age / 0.14) : 1, cx = xs + it.x + it.ww / 2;
+        const pop = on ? 1 + 0.07 * Math.max(0, 1 - age / 0.14) : 1, cx = xs + it.x + it.ww / 2;
         ctx.save(); ctx.translate(cx, y - size * 0.34); ctx.scale(pop, pop); ctx.translate(-it.ww / 2, size * 0.34);
         if (!on) { ctx.globalAlpha = alpha * 0.2; ctx.strokeStyle = '#0d0618'; ctx.lineWidth = size * 0.16; ctx.strokeText(txt, 0, 0); ctx.fillStyle = '#b9a6e6'; ctx.fillText(txt, 0, 0); }
         else {
@@ -46,9 +46,9 @@
     const lines = Show.T.lines.filter((l) => l.round === round);
     lines.forEach((L, i) => {
       if (o.skip && o.skip[L.id]) return;
-      const nx = lines[i + 1], end = Math.min(nx ? nx.s - 0.04 : L.e + 1.6, L.e + 1.6), s0 = L.s - 0.18;
+      const nx = lines[i + 1], end = Math.min(nx ? nx.s - 0.19 : L.e + 1.6, L.e + 1.6), s0 = L.s - 0.18;   // a line is gone before the next one fades in
       Show.add(s0, end, (ctx, lt, p, t) => {
-        const a = U.clamp(lt / 0.12) * U.clamp((end - t) / 0.16);
+        const a = U.clamp(lt / 0.12) * U.clamp((end - t) / 0.12);
         draw(ctx, L.id, t, { alpha: a, y: (o.y || 968) - (1 - U.ease.out(U.clamp(lt / 0.2))) * 14, size: o.big && o.big[L.id] ? 56 * o.big[L.id] : undefined });
       }, { z: 60 });
     });

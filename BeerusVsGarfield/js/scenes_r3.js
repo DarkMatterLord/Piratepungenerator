@@ -422,8 +422,9 @@
       }
       if (k === 2) {
         groundCracks(ctx, bx, 1040, ez.out(rp(q, 0, 0.2)));
+        FX.rocks(ctx, t, { n: 12, area: [820, 100, 900, 860], rise: 300, size: 44, seed: 4 });
         god(ctx, t, { x: bx, y: 1040, s: 0.92, pose: 'fistup', expr: 'grin', pow: 1.5, aw: 760, ah: 1200, col: '#e0382e', col2: '#ffb347' });
-        FX.rocks(ctx, t, { n: 12, area: [820, 100, 900, 860], rise: 300, size: 44, seed: 4 }); FX.ring(ctx, bx, 1000, q * 1800, Math.max(0, 1 - q / 0.35), { sy: 0.3 });
+        FX.ring(ctx, bx, 1000, q * 1800, Math.max(0, 1 - q / 0.35), { sy: 0.3 });
       }
       if (k === 3) {
         FX.streaks(ctx, t, { n: 46, col: '#e9c0ff', dir: 1, a: 0.5 });
@@ -794,11 +795,11 @@
       B.waste(ctx, t, { pow: 1.6, rocks: 16 });
       groundCracks(ctx, 960, 1050, 1);
       FX.speed(ctx, 960, 480, t, { n: 36, col: '#d890ff', inner: 640, a: 0.2 });
+      FX.rocks(ctx, t, { n: 22, area: [100, 40, 1720, 920], rise: 420, size: 50, seed: 9 });   // debris behind him, never across his face
       const a = god(ctx, t, { x: 1000, y: 1070, s: 0.96, pose: 'orb', expr: 'rage', pow: 1.7 + 0.2 * B.pulse(t), aw: 900, ah: 1400, n: 30 });
       const r = 70 + 60 * ez.out(rp(lt, 0, 1.2)) + 10 * B.pulse(t);
       FX.orb(ctx, a.handL[0] - 8, a.handL[1] - r - 40, r, t, { bolts: 5 });
       FX.storm(ctx, 960, 520, 900, t, { n: 8, pow: 1.2, w: 4 });
-      FX.rocks(ctx, t, { n: 22, area: [100, 40, 1720, 920], rise: 420, size: 50, seed: 9 });
     });
     FX.impact(ctx, lt, { x: 960, y: 520 });
     if (q > 0) B.slam(ctx, 'PURPOSE!', 1330, 330, 150, q, { col: 'gold', hold: 1 });
