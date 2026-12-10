@@ -134,9 +134,10 @@
     } else if (name === 'slump') pose = Object.assign({}, GEXTRA.slump);
     const jx = ar.shake ? (U.hash(Math.floor(t * 16)) - 0.5) * 7 * (o.s || 1) : 0;
     if (ar.atR) pose.L = Object.assign({}, pose.L, { ikFig: [(o.flip ? 1 : -1) * (ar.atR[0] - o.x - jx) / s - 30, (ar.atR[1] - o.y) / s + 26] });   // front paw to a point in the caller's coords (wrist sits a little behind the paw)
-    ctx.save(); if (o.alpha !== undefined) ctx.globalAlpha *= U.clamp(o.alpha);
+    ctx.save();
     if (o.head === 0) { ctx.beginPath(); ctx.rect(o.x - 1000, o.y - 640 * s, 2000, 2000); ctx.clip(); }
-    const b = Beerus.draw(ctx, { x: o.x + jx, y: o.y, s, flip: !o.flip, style: 'comic', pose, expr: gex(o.expr), t, vein: !!(o.vein || o.frazz), sweat: !!o.sweat });
+    const b = U.fade(ctx, o.alpha === undefined ? 1 : o.alpha, (c) => Beerus.draw(c, { x: o.x + jx, y: o.y, s, flip: !o.flip, style: 'comic', pose, expr: gex(o.expr), t, vein: !!(o.vein || o.frazz), sweat: !!o.sweat }))
+      || { head: [o.x, o.y - 400 * s], top: o.y - 500 * s, handL: [o.x, o.y - 250 * s], handR: [o.x, o.y - 250 * s], chest: [o.x, o.y - 300 * s] };
     ctx.restore();
     return { head: b.head, top: [b.head[0], b.top], handL: b.handR, handR: b.handL, chest: b.chest };
   }

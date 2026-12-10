@@ -86,5 +86,21 @@
   /* point on a polyline of joints: from (x,y) go len at angle a (radians, 0 = right, +π/2 = down) */
   U.polar = (x, y, len, a) => [x + Math.cos(a) * len, y + Math.sin(a) * len];
   U.deg = (d) => d * Math.PI / 180;
+  /* draw fn(ctx2) as ONE layer and composite it at opacity a. Fading a figure by setting globalAlpha and drawing it part by part lets every
+     overlapping part show through the one above it (an X-ray look: chin through the neck, legs through the shirt). Returns fn's result. */
+  const layers = []; let depth = 0;
+  U.fade = (ctx, a, fn) => {
+    a = U.clamp(a);
+    if (a <= 0.003) return undefined;
+    if (a >= 0.997) return fn(ctx);
+    const cv = ctx.canvas; let L = layers[depth];
+    if (!L) L = layers[depth] = document.createElement('canvas');
+    if (L.width !== cv.width || L.height !== cv.height) { L.width = cv.width; L.height = cv.height; }
+    const lc = L.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, L.width, L.height);
+    lc.setTransform(ctx.getTransform()); lc.lineJoin = ctx.lineJoin; lc.lineCap = ctx.lineCap; lc.font = ctx.font;
+    depth++; let r; try { r = fn(lc); } finally { depth--; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha *= a; ctx.drawImage(L, 0, 0); ctx.restore();
+    return r;
+  };
   window.U = U;
 })();

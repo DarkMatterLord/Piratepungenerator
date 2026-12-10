@@ -157,16 +157,18 @@
       ctx.beginPath(); ctx.moveTo(-44, 44); ctx.quadraticCurveTo(mx, 54, 100, 40); ctx.quadraticCurveTo(84, 86, mx, 88); ctx.quadraticCurveTo(-22, 86, -44, 44); ctx.closePath(); ink(ctx, P.white, 6);
       for (let i = -2; i <= 3; i++) seg(ctx, mx - 6 + i * 20, 56, mx - 6 + i * 19, 84, 2.6);
       ctx.beginPath(); ctx.moveTo(-34, 66); ctx.quadraticCurveTo(mx, 74, 92, 62); line(ctx, 2.6);
-    } else if (e.mouth === 'gasp') { U.ell(ctx, mx + 2, 74, 15, 19); ink(ctx, P.mouth, 6); }
-    else if (e.mouth === 'open' || e.mouth === 'drool') {
-      ctx.beginPath(); ctx.moveTo(mx - 30, 58); ctx.quadraticCurveTo(mx, 100, mx + 34, 56); ctx.closePath(); ink(ctx, P.mouth, 6);
-      U.ell(ctx, mx + 2, 76, 15, 9); ctx.fillStyle = P.pink; ctx.fill();
+    } else if (e.mouth === 'gasp' || e.mouth === 'open' || e.mouth === 'drool') {
+      /* ONE open mouth hanging straight from the muzzle: its top is tucked under the puffs, so the puffs' lower lines are its upper lip
+         (no chin patch in between — that gap made the opening read as a second mouth under the chin) */
+      const g = e.mouth === 'gasp', mp = () => { if (g) U.ell(ctx, mx + 2, 62, 18, 26); else { ctx.beginPath(); ctx.moveTo(mx - 34, 48); ctx.quadraticCurveTo(mx, 118, mx + 38, 46); ctx.closePath(); } };
+      mp(); ink(ctx, P.mouth, 6);
+      ctx.save(); mp(); ctx.clip(); U.ell(ctx, mx + 2, g ? 88 : 86, g ? 12 : 18, g ? 7 : 10); ctx.fillStyle = P.pink; ctx.fill(); ctx.restore();
     }
-    // chin + muzzle puffs
-    if (e.mouth !== 'yawn') { U.ell(ctx, mx, 62, 30, 17); ctx.fillStyle = P.muz; ctx.fill(); if (e.mouth === 'smirk' || e.mouth === 'flat' || e.mouth === 'frown' || e.mouth === 'sadm') arc(ctx, mx, 62, 30, 17, 0.2 * Math.PI, 0.8 * Math.PI, 3.4); }
+    // chin (closed mouths only) + muzzle puffs
+    if (e.mouth !== 'yawn' && e.mouth !== 'gasp' && e.mouth !== 'open' && e.mouth !== 'drool') { U.ell(ctx, mx, 62, 30, 17); ctx.fillStyle = P.muz; ctx.fill(); if (e.mouth === 'smirk' || e.mouth === 'flat' || e.mouth === 'frown' || e.mouth === 'sadm') arc(ctx, mx, 62, 30, 17, 0.2 * Math.PI, 0.8 * Math.PI, 3.4); }
     const lift = e.mouth === 'yawn' ? -8 : 0;
     U.ell(ctx, 4, 44 + lift, 42, 28); ctx.fillStyle = P.muz; ctx.fill(); U.ell(ctx, 60, 42 + lift, 34, 25); ctx.fillStyle = P.muz; ctx.fill();
-    const a0 = e.mouth === 'frown' || e.mouth === 'sadm' ? 0.12 : 0.0, a1 = e.mouth === 'smirk' || e.mouth === 'grin' || e.mouth === 'open' || e.mouth === 'drool' ? 1.12 : 0.95;
+    const a0 = e.mouth === 'frown' || e.mouth === 'sadm' ? 0.12 : 0.0, a1 = e.mouth === 'smirk' || e.mouth === 'grin' || e.mouth === 'open' || e.mouth === 'drool' || e.mouth === 'gasp' ? 1.12 : 0.95;
     arc(ctx, 4, 44 + lift, 42, 28, a0 * Math.PI, a1 * Math.PI, 4.6); arc(ctx, 60, 42 + lift, 34, 25, (1 - a1 + 0.1) * Math.PI, (1 - a0) * Math.PI, 4.6);
     if (e.mouth === 'frown') { ctx.beginPath(); ctx.moveTo(mx - 20, 84); ctx.quadraticCurveTo(mx, 72, mx + 22, 84); line(ctx, 3.6); }
     // whisker dots + whiskers
@@ -191,8 +193,8 @@
     smug: { lean: -0.05, head: [10, -284, -0.06], aN: [50, -142], aF: [-30, -150], bN: 34, bF: 30, hF: 'none', front: 1, tail: 'curl' },
     table: { aN: [-44, -128], aF: [112, -132], bN: 16, bF: -14, front: 1, legs: 'none', tail: 'none', holdAt: [40, -150] },
     sit: { legs: 'sit', aN: [-70, -58], aF: [112, -84], bN: 24, bF: -20, tail: 'down' },
-    lieback: { rot: -1.45, dx: 120, dy: -108, legs: 'lie', head: [-12, -268, 0.95], aN: [65, -149], aF: [84, -71], bN: 40, bF: -20, front: 1, tail: 'floor' },   // flat on his back, paws on the belly
-    lieside: { rot: -1.35, dx: 120, dy: -104, legs: 'lie', head: [-2, -266, 1.15], aN: [-108, -263], aF: [62, -96], bN: -60, bF: 30, hN: 'fist', front: 1, tail: 'floor' },   // on his side, cheek propped on a paw
+    lieback: { lie: 'sleep' },   // stretched out on the floor, head resting low, front paws tucked under the chin (drawn by catLie)
+    lieside: { lie: 'side' },    // stretched out on his side, cheek propped up on the near paw (drawn by catLie)
     sleep: { sq: 0.6, head: [70, -148, 0.22], hN: 'none', hF: 'none', aN: [-40, -40], aF: [60, -40], legs: 'tuck', tail: 'wrap' },
     walk: { lean: 0.06, legs: 'walk', aN: [-96, -116], aF: [124, -112], bN: 22, bF: -20 },
     kick: { lean: -0.3, legs: 'kick', head: [-4, -284, -0.12], aN: [-140, -150], aF: [60, -90], bN: 18, bF: -30, tail: 'straight', dy: 0 },
@@ -288,12 +290,48 @@
     else if (kind === 'tuck') { foot(ctx, 84, -12, 0, 0.8); }
     else if (kind === 'lie') { limb(ctx, [-30, -50], [-36, 26], -4, 34, P.fur, 10); foot(ctx, -24, 34, 0.1, 0.96); limb(ctx, [36, -52], [44, 22], 4, 34, P.fur, 10); foot(ctx, 52, 30, 0.1, 0.92); }
   }
+  /* Garfield lying on the floor — built upright (not the standing figure rotated 90°, which hid the body behind the head and made the legs
+     look like they grew out of his skull). Head at the left; the long pear body runs right to the rump, with the hind feet flat on the
+     floor and the tail lying behind. kind 'side': cheek propped on the near paw · 'sleep': head resting low, front paws tucked under the chin */
+  function catLie(ctx, o, kind, ex, t, hair) {
+    const part = o.part || 'all', sl = kind === 'sleep', br = Math.sin((t || 0) * 1.6) * 2.5, OX = 24;
+    const H = sl ? [-128, -150, -0.3] : [-126, -212, -0.1];
+    const nearPaw = sl ? [-50, -26] : [-176, -112], farPaw = sl ? [10, -22] : [-6, -22];
+    const out = outer(o), Wp = (x, y) => out(x + OX, y);
+    if (part !== 'arms') {
+      open(ctx, o); ctx.translate(OX, 0);
+      ctx.save(); ctx.translate(152, -8); ctx.scale(-1, 1); tail(ctx, 'down', t); ctx.restore();      // tail along the floor behind the rump
+      foot(ctx, 252, -34, -0.14, 0.82);                                                                   // far hind foot, peeking out behind
+      const pts = bo([[-112, -12], [20, -4], [160, -6], [236, -38], [254, -104], [226, -168 - br], [148, -198 - br], [40, -192 - br], [-56, -178], [-112, -136], [-132, -72]], 71, 1.2);
+      U.curve(ctx, pts, true); ink(ctx, P.fur, 10);
+      ctx.save(); U.curve(ctx, pts, true); ctx.clip(); ctx.fillStyle = INK;
+      [6, 64, 122, 178].forEach((x, i) => { U.poly(ctx, bo([[x - 16, -222], [x + 6 + i * 2, -150], [x + 20, -222]], 80 + i * 6, 1)); ctx.fill(); });   // back stripes
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(118, -156); ctx.quadraticCurveTo(104, -62, 170, -22); line(ctx, 4.5);   // the haunch
+      foot(ctx, 262, -16, 0, 0.92);                                                                       // near hind foot, flat on the floor
+      const arm = (e, w, bend, kind, ang) => { const r = limb(ctx, e, w, bend, 30, P.fur, 10); hand(ctx, w[0], w[1], ang === undefined ? r.ang : ang, kind, P.fur); };
+      if (sl) arm([30, -70], farPaw, 10, 'mitt', 0.3);                                                    // far paw tucked forward
+      else arm([-20, -96], farPaw, -12, 'mitt', 0.5);                                                     // far paw resting on the floor
+      ctx.save(); ctx.translate(H[0], H[1] + (sl ? br * 0.4 : 0)); ctx.rotate(H[2]);
+      const eo = Object.assign({}, EXPR[ex] || EXPR.smug); if (o.look) eo.pup = o.look;
+      catHead(ctx, eo, ex, t, { hair, seed: o.seed });
+      ctx.restore();
+      if (sl) arm([-6, -58], nearPaw, 8, 'mitt', Math.PI - 0.2);                                          // near paw tucked under the chin
+      else arm([-118, -22], nearPaw, -14, 'mitt', -1.95);                                                 // elbow on the floor, paw under the cheek
+      ctx.restore();
+    }
+    const tp = rot2(0, -150, H[2]), mo = rot2(20, 80, H[2]);
+    const A = { head: Wp(H[0], H[1]), mouth: Wp(H[0] + mo[0], H[1] + mo[1]), top: Wp(H[0] + tp[0], H[1] + tp[1]), handN: Wp(nearPaw[0], nearPaw[1]), handF: Wp(farPaw[0], farPaw[1]), hold: Wp(-40, -110) };
+    if ((o.z !== undefined ? o.z : ex === 'asleep') && part !== 'arms') { const sc = (o.s || 1); GF.prop.zzz(ctx, { x: A.top[0] + 70 * sc, y: A.top[1] + 10 * sc, t, s: sc }); }
+    return A;
+  }
   const HOLD_S = { mug: 0.95, lasagna: 0.8, pudding: 1, teddy: 0.9, fork: 1, mic: 1, newspaper: 1, bell: 0.8, bowl: 0.8 };
   GF.cat = function (ctx, o) {
     o = o || {};
     const p = Object.assign({}, BASE, typeof o.pose === 'object' ? o.pose : (POSES[o.pose] || POSES.stand));
     const ex = o.expr || 'smug', t = o.t || 0, part = o.part || 'all';
     const hair = o.hair !== undefined ? o.hair : (ex === 'shock' && (o.pose === 'cling')) ? 1 : 0;
+    if (p.lie) return catLie(ctx, o, p.lie, ex, t, hair);
     open(ctx, o);
     ctx.translate(p.dx, p.dy); ctx.rotate(p.rot);
     const S_N = [-56, -22 + (-176 + 22) * p.sq], S_F = [64, -22 + (-172 + 22) * p.sq];

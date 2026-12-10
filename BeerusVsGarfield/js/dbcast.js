@@ -86,10 +86,9 @@
     // arms
     for (const sg of [-1, 1]) {
       const eat = o.eat && sg < 0;
-      const sh = [sg * 148, -420], el = eat ? [sg * 236, -398] : [sg * 228, -352], wr = eat ? [sg * 150, -492] : [sg * 204, -286];
+      const sh = [sg * 148, -420], el = eat ? [sg * 262, -404] : [sg * 228, -352], wr = eat ? [sg * 236, -540] : [sg * 204, -286];
       limb(ctx, c, [sh, el, wr], [27, 25, 22], skin); band(ctx, c, el, wr, 0.62, 0.9, 25, P.gold);
-      if (eat) { ctx.save(); ctx.translate(wr[0] + 14, wr[1] - 16); ctx.rotate(-0.5); U.rrect(ctx, -10, -92, 20, 104, 8); FS(ctx, c, '#f4ecd8'); U.ell(ctx, 0, -112, 46, 56); FS(ctx, c, '#a8581c'); ctx.restore(); }
-      hand(ctx, c, wr[0], wr[1], eat ? -0.25 : Math.PI / 2 + sg * 0.2, eat ? 'grip' : 'fist', skin, 25, eat ? false : sg > 0);
+      if (!eat) hand(ctx, c, wr[0], wr[1], Math.PI / 2 + sg * 0.2, 'fist', skin, 25, sg > 0);   // the eating paw + drumstick go on after the head (held up beside it, in front)
     }
     // collar
     ctx.beginPath(); ctx.ellipse(0, -470, 168, 78, 0, 0, TAU); FS(ctx, c, P.collar);
@@ -98,6 +97,17 @@
     // head: Beerus's head, widened
     const s = o.s === undefined ? 1 : o.s, hx = (o.x || 0), hy = (o.y || 0) - 560 * s;
     ctx.save(); ctx.translate(hx, hy); ctx.scale(1.28, 1); Beerus.head(ctx, { x: 0, y: 0, s: s * 0.95, flip: o.flip, expr: o.expr || 'grin', talk: o.talk, t, style: o.style, sil: o.sil, neck: false, turn: -0.15, lw: o.lw }); ctx.restore();
+    if (o.eat) {   // drumstick held up beside the face, gripped in a paw that is in front of everything (it used to sit behind his head)
+      const c2 = setup(ctx, o), wr = [-236, -540], bx = wr[0] + 24, wob = Math.sin(t * 3) * 0.05;
+      ctx.save(); ctx.translate(bx, wr[1]); ctx.rotate(-0.22 + wob);
+      U.rrect(ctx, -10, -112, 20, 150, 9); FS(ctx, c2, '#f4ecd8');
+      for (const k of [-1, 1]) { U.circ(ctx, k * 10, 40, 12); FS(ctx, c2, '#f4ecd8'); }
+      U.ell(ctx, 0, -142, 50, 62); FS(ctx, c2, '#a8581c');
+      if (!c2.flat) { ctx.fillStyle = 'rgba(255,220,160,0.45)'; U.ell(ctx, -16, -160, 14, 26, 0.3); ctx.fill(); }
+      ctx.restore();
+      hand(ctx, c2, wr[0], wr[1], 0, 'grip', c.comic ? '#a88ad6' : P.skin, 25, false);
+      ctx.restore();
+    }
     return { head: [hx, hy] };
   }
 

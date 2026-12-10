@@ -233,11 +233,11 @@
   }
   function takePanel(c, w, h, t, i, g) {
     room(c, w, h, ['pink', 'green', 'yellow'][i], '#c9a070', 0.8, ['#e86a9a', '#5aa85a', '#f0a030'][i]);
-    c.save(); c.globalAlpha = 1 - ez.in(g);
-    if (i === 0) GF.teddy(c, { x: w * 0.5, y: h * 0.92, s: 1.25, t });
-    if (i === 1) GF.owner(c, { x: w * 0.5, y: h * 1.5, s: 0.66, pose: 'stand', expr: g > 0 ? 'worried' : 'happy', t });
-    if (i === 2) GF.dog(c, { x: w * 0.5, y: h * 0.93, s: 0.72, pose: 'sit', expr: 'happy', t });
-    c.restore();
+    U.fade(c, 1 - ez.in(g), (c) => {
+      if (i === 0) GF.teddy(c, { x: w * 0.5, y: h * 0.92, s: 1.25, t });
+      if (i === 1) GF.owner(c, { x: w * 0.5, y: h * 1.5, s: 0.66, pose: 'stand', expr: g > 0 ? 'worried' : 'happy', t });
+      if (i === 2) GF.dog(c, { x: w * 0.5, y: h * 0.93, s: 0.72, pose: 'sit', expr: 'happy', t });
+    });
     if (g > 0) { c.fillStyle = `rgba(21,14,28,${0.9 * ez.out(g)})`; c.fillRect(0, 0, w, h); FX.dustAway(c, w * 0.25, h * 0.2, w * 0.5, h * 0.7, g * 1.25, { n: 70, col: '#e9a0ff', seed: i + 1, dir: [0.6, -0.8] }); }
   }
   function carePanel(c, w, h, t, q) {
@@ -274,7 +274,7 @@
   }
   function grinPanel(c, w, h, t, tsl, g) {
     room(c, w, h, 'yellow', '#d9b98a', 0.9, '#f0b030');
-    c.save(); c.globalAlpha = 1 - ez.in(g); GF.cat(c, { x: w * 0.4, y: h + 150, s: 1.3, pose: 'smug', expr: g > 0.05 ? 'shock' : 'grin', t }); c.restore();
+    U.fade(c, 1 - ez.in(g), (c) => GF.cat(c, { x: w * 0.4, y: h + 150, s: 1.3, pose: 'smug', expr: g > 0.05 ? 'shock' : 'grin', t }));
     const left = 3 - Math.floor(Math.max(0, t - tsl) / 0.16);                                                             // every syllable, silenced
     if (left > 0) Comic.bubble(c, { kind: 'thought', text: 'Blah blah blah.', x: w * 0.56, y: 16, w: 200, size: 32, tail: [w * 0.5, h * 0.42], shown: t < tsl ? 3 : left });
     else if (g <= 0) { c.save(); c.translate(w * 0.74, h * 0.22); const k = ez.outBack(rp(t, tsl + 0.48, tsl + 0.64)); c.scale(k, k); U.circ(c, 0, 0, 54); U.fs(c, '#fffdf4', INK, 6); ctext(c, '…', 0, -8, 60, INK); c.restore(); }
@@ -428,7 +428,7 @@
       }
       if (k === 3) {
         FX.streaks(ctx, t, { n: 46, col: '#e9c0ff', dir: 1, a: 0.5 });
-        for (let i = 4; i >= 1; i--) { ctx.save(); ctx.globalAlpha = 0.34 - i * 0.06; Beerus.draw(ctx, { x: bx + i * 150, y: 1040, s: 0.9, pose: 'flick', sil: '#c070ff', t }); ctx.restore(); }
+        for (let i = 4; i >= 1; i--) U.fade(ctx, 0.34 - i * 0.06, (c) => Beerus.draw(c, { x: bx + i * 150, y: 1040, s: 0.9, pose: 'flick', sil: '#c070ff', t }));
         god(ctx, t, { x: bx - 40 + 60 * Math.max(0, 1 - q / 0.15), y: 1040, s: 0.9, pose: 'flick', expr: 'smirk', pow: 0.5 });
       }
       if (k === 4) {
@@ -576,11 +576,11 @@
         FX.glow(ctx, x, y - 60, 300, lit ? '#ff5030' : '#6a8aff', 0.25 + 0.4 * lit);
         U.ell(ctx, x, y + 30, 160, 46); ctx.fillStyle = '#1c1430'; ctx.fill(); U.ell(ctx, x, y, 160, 42); U.fs(ctx, '#4a3a6a', '#160c26', 4);
         if (lit > 0) FX.aura(ctx, x, y, 300, 520, t, { pow: 1.3 * lit, col: '#e0382e', col2: '#ffb347' });
-        ctx.save(); if (dq > 0) ctx.globalAlpha = lerp(1, 0.4, rp(dq, 0, 0.3));
-        if (i === 0) DB.saiyan(ctx, { x, y: y - 4, s: 0.54, who: 'vegeta', pose: 'stand', sil: '#120a22', t });
-        if (i === 1) DB.buu(ctx, { x, y: y - 4, s: 0.6, sil: '#120a22', t });
-        if (i === 2) DB.saiyan(ctx, { x, y: y - 4, s: 0.56, who: 'goku', pose: 'stand', sil: lit > 0.3 ? '#3a0a12' : '#120a22', t });
-        ctx.restore();
+        U.fade(ctx, dq > 0 ? lerp(1, 0.4, rp(dq, 0, 0.3)) : 1, (ctx) => {
+          if (i === 0) DB.saiyan(ctx, { x, y: y - 4, s: 0.54, who: 'vegeta', pose: 'stand', sil: '#120a22', t });
+          if (i === 1) DB.buu(ctx, { x, y: y - 4, s: 0.6, sil: '#120a22', t });
+          if (i === 2) DB.saiyan(ctx, { x, y: y - 4, s: 0.56, who: 'goku', pose: 'stand', sil: lit > 0.3 ? '#3a0a12' : '#120a22', t });
+        });
         if (dq > 0) redX(ctx, x, y - 200, 110, dq);
       });
     });
@@ -652,7 +652,7 @@
       FX.ground(ctx, t, { y: 840, glow: 0.6 });
       const a = god(ctx, t, { x: 520, y: 1020, s: 0.9, flip: true, pose: ['regal', 'hakai', rp(t, te - 0.28, te - 0.06)], expr: 'cold', pow: 0.6 + 0.7 * rp(q, 0, 0.3) });
       const hx = a.handL[0] + 46, hy = a.handL[1];
-      ctx.save(); ctx.globalAlpha = 1 - ez.in(dp); DB.zamasu(ctx, { x: zx, y: zy, s: 1.02, expr: 'shock', t, flip: true }); ctx.restore();
+      U.fade(ctx, 1 - ez.in(dp), (c) => DB.zamasu(c, { x: zx, y: zy, s: 1.02, expr: 'shock', t, flip: true }));
       if (q > 0) {
         FX.glow(ctx, zx, zy - 400, 560, '#c050ff', 0.5 * (1 - dp) + 0.12);
         FX.dustAway(ctx, zx - 180, zy - 790, 360, 790, dp * 1.25, { n: 260, col: '#e9a0ff', dir: [0.85, -0.5], size: 1.5 });
@@ -735,7 +735,7 @@
   Show.add(S('r3_27'), S('r3_28'), (ctx, lt, p, t) => {
     const e = ez.inOut(rp(lt, 0, 2.5)), z = lerp(1.85, 0.92, e);
     B.cosmos(ctx, t, { hue: 'purple', dim: 0.62, px: lt * 8, seed: 51, planets: false });
-    ctx.save(); ctx.globalAlpha = 0.3 + 0.12 * e; Beerus.head(ctx, { x: 960, y: 420, s: 5.0, expr: 'cold', t, talk: talk(t), look: [0, 0.7], neck: false, turn: 0 }); ctx.restore();
+    U.fade(ctx, 0.3 + 0.12 * e, (c) => Beerus.head(c, { x: 960, y: 420, s: 5.0, expr: 'cold', t, talk: talk(t), look: [0, 0.7], neck: false, turn: 0 }));
     FX.vignette(ctx, 0.6, '#04010a');
     ctx.save(); ctx.translate(960, lerp(540, 650, e)); ctx.scale(z, z);
     [[-520, -210, -0.3], [540, -250, 0.25], [470, 150, 0.5]].forEach(([x, y, r], i) => { const d = 1 + lt * 0.22; ctx.save(); ctx.globalAlpha = 0.6 * (1 - 0.75 * e); B.vision(ctx, { x: x * d, y: y * d, w: 240, h: 190, rot: r + lt * 0.06 * (i - 1), t, seed: i, glow: '#20102a' }, (c, w, h) => { c.fillStyle = '#15101c'; c.fillRect(0, 0, w, h); }); ctx.restore(); });

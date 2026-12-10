@@ -264,14 +264,15 @@
     [0, 1, 2, 3, 4].forEach((i) => DB.pudding(ctx, { x: 190 + (i % 3) * 110 + (i > 2 ? 55 : 0), y: i > 2 ? 792 : 880, s: 1.25 }));
     bz(ctx, t, { x: 1500, y: 1050, s: 0.82, pose: 'wave', expr: 'annoyed', look: [-0.9, 0.1] });
     const a = U.clamp((lt - 0.3) / 0.3);
-    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,6,24,0.8)'; U.rrect(ctx, 110, 150, 560, 104, 10); ctx.fill(); ctx.fillStyle = '#e8b83a'; ctx.fillRect(110, 150, 10, 104); ctx.restore(); }
-    label(ctx, 'CHAMPA', 140, 186, 44, a, { align: 'left' }); label(ctx, 'GOD OF DESTRUCTION · UNIVERSE 6', 140, 230, 22, a, { align: 'left', col: '#e9dcff', ls: 3 });
+    const nx = 862;   // name plate sits in the clear sky between Champa and Beerus (it used to cover Champa's ear and drumstick)
+    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,6,24,0.8)'; U.rrect(ctx, nx, 150, 560, 104, 10); ctx.fill(); ctx.fillStyle = '#e8b83a'; ctx.fillRect(nx, 150, 10, 104); ctx.restore(); }
+    label(ctx, 'CHAMPA', nx + 30, 186, 44, a, { align: 'left' }); label(ctx, 'GOD OF DESTRUCTION · UNIVERSE 6', nx + 30, 230, 22, a, { align: 'left', col: '#e9dcff', ls: 3 });
   });
   // "I have witnessed civilizations blossom into dust,"
   B.shot('r1_15', (ctx, lt, p, t) => {
     const g = U.ease.out(U.clamp(lt / 1.1)), k2 = U.smooth(U.inv(1.4, 2.7, lt));
     FX.space(ctx, t, { hue: 'purple', px: lt * 20 });
-    ctx.save(); ctx.globalAlpha = 0.9; const hd = Beerus.head(ctx, { x: 960, y: 450, s: 5.0, sil: '#1a0c30', expr: 'cold', t, neck: false }); hd.eyes(ctx, 1); ctx.restore();
+    U.fade(ctx, 0.9, (c) => { const hd = Beerus.head(c, { x: 960, y: 450, s: 5.0, sil: '#1a0c30', expr: 'cold', t, neck: false }); hd.eyes(c, 1); });
     FX.planet(ctx, 960, 1620, 800, { col: '#3a8ad6', col2: '#2e8a4a', seed: 7 });
     ctx.save(); ctx.globalAlpha = 1 - k2;
     for (let i = -9; i <= 9; i++) {
@@ -362,7 +363,7 @@
     B.cosmos(ctx, t, { px: 1400 + lt * 20 });
     B.vision(ctx, { x: 700, y: 490, w: 1000, h: 600, rot: -0.02, t, pop: lt / 0.3, label: 'EARTH · DINNER TIME' }, (c, w, h) => {
       room(c, w, h, '#fbd2aa', 0.86, '#c9955a');
-      if (k < 1) { c.save(); c.globalAlpha = 1 - k; GF.owner(c, { x: w * 0.27, y: h * 0.99, s: 0.74, pose: 'hold', hold: 'lasagna', expr: 'happy', t }); c.restore(); }
+      if (k < 1) U.fade(c, 1 - k, (c2) => GF.owner(c2, { x: w * 0.27, y: h * 0.99, s: 0.74, pose: 'hold', hold: 'lasagna', expr: 'happy', t }));   // fades as one solid figure
       if (k > 0) FX.dustAway(c, w * 0.08, h * 0.06, 420, 540, k, { n: 180, col: '#a050f0', blend: 'source-over' });
       GF.prop.bowl(c, { x: w * 0.52, y: h * 0.95, s: 1.0, full: 0, label: 'CAT' });
       GF.cat(c, { x: w * 0.76, y: h * 0.95, s: 0.84, flip: true, pose: 'stand', expr: k > 0.25 ? 'shock' : 'hungry', t });
