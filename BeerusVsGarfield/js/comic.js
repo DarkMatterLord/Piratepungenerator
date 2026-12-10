@@ -135,7 +135,8 @@
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const tail = o.tail;
     if (kind === 'thought') {
-      if (tail) { const dx = tail[0] - cx, dy = tail[1] - cy, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, edge = Math.min(Math.abs(bw / 2 / (ux || 1e-6)), Math.abs(bh / 2 / (uy || 1e-6))), gap = Math.max(0, d - edge);
+      /* the trail stops short of the thinker's head (o.tailStop px) so the last bubble never sits on an ear or an eye */
+      if (tail) { const dx = tail[0] - cx, dy = tail[1] - cy, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, edge = Math.min(Math.abs(bw / 2 / (ux || 1e-6)), Math.abs(bh / 2 / (uy || 1e-6))), gap = Math.max(0, d - edge - (o.tailStop === undefined ? 44 : o.tailStop));
         [[0.3, 17], [0.58, 12], [0.82, 8]].forEach((b) => { const px = cx + ux * (edge + gap * b[0]), py = cy + uy * (edge + gap * b[0]); if (gap < 30) return; ctx.beginPath(); ctx.arc(px, py, b[1], 0, U.TAU); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = '#fffdf6'; ctx.fill(); }); }
       cloud(ctx, cx, cy, bw + 30, bh + 26, seed);
     } else if (kind === 'speech') {

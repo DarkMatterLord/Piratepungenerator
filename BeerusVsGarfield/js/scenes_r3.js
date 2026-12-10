@@ -20,6 +20,7 @@
     if (pow > 0.02) FX.aura(ctx, x, y + 14 * s, (o.aw || 620) * s, (o.ah || 1060) * s, t, { pow, col: o.col, col2: o.col2, n: o.n });
     return Beerus.draw(ctx, Object.assign({ t, talk: talk(t) }, o, { x, y, s }));
   }
+  const face = (a, s) => [a.head[0], a.head[1] - 40 * s, 150 * s];   // keep-out circle for lightning: face + ear roots
   function clipPoly(ctx, pts, fn) { ctx.save(); U.poly(ctx, pts); ctx.clip(); fn(); ctx.restore(); }
   /* FX.space whose star field (o.sx / o.sy) can drift forever: FX.space's own px slides the nebula off-frame beyond ~±1400 */
   function space(ctx, t, o) {
@@ -139,10 +140,10 @@
   function lasagnaPanel(c, w, h, t) {
     room(c, w, h, 'yellow', '#d9b98a', 0.78, '#f09a2a');
     c.save(); c.translate(w * 0.38, h * 0.42); c.rotate(t * 0.25); c.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(i / 12 * TAU - 0.09) * 700, Math.sin(i / 12 * TAU - 0.09) * 700); c.lineTo(Math.cos(i / 12 * TAU + 0.09) * 700, Math.sin(i / 12 * TAU + 0.09) * 700); c.fill(); } c.restore();
-    GF.cat(c, { x: w * 0.8, y: h + 70, s: 0.9, pose: 'table', expr: 'hungry', flip: true, t, part: 'body' });
+    GF.cat(c, { x: w * 0.73, y: h * 0.72 + 90, s: 0.86, pose: 'table', expr: 'hungry', flip: true, t, part: 'body' });
     tableTop(c, w, h, h * 0.72);
-    GF.prop.lasagna(c, { x: w * 0.38, y: h * 0.72, s: 1.55, steam: 1, t });
-    GF.cat(c, { x: w * 0.8, y: h + 70, s: 0.9, pose: 'table', expr: 'hungry', flip: true, t, part: 'arms' });
+    GF.prop.lasagna(c, { x: w * 0.33, y: h * 0.72, s: 1.45, steam: 1, t });
+    GF.cat(c, { x: w * 0.73, y: h * 0.72 + 90, s: 0.86, pose: 'table', expr: 'hungry', flip: true, t, part: 'arms' });
   }
   function avoidPanel(c, w, h, t) {
     room(c, w, h, 'mint', '#d9b98a', 0.72, '#5aa88a');
@@ -179,7 +180,7 @@
     GF.prop.window(c, { x: w * 0.8, y: h * 0.62, s: 0.78, t });
     GF.prop.tv(c, { x: w * 0.72, y: h * 0.97, s: 0.62, on: 1, t });
     GF.prop.armchair(c, { x: w * 0.3, y: h * 0.97, s: 0.98, layer: 'back', t });
-    GF.cat(c, { x: w * 0.3, y: h * 0.88, s: 0.84, pose: 'sit', expr: t > tpz + 0.2 && t < tdec ? 'deadpan' : 'smug', hold: 'mug', t });
+    GF.cat(c, { x: w * 0.3, y: h * 0.88, s: 0.84, pose: Object.assign({}, GF.POSES.hold, { legs: 'sit', tail: 'down' }), expr: t > tpz + 0.2 && t < tdec ? 'deadpan' : 'smug', hold: 'mug', t });   // seated, mug in both paws
     GF.prop.armchair(c, { x: w * 0.3, y: h * 0.97, s: 0.98, layer: 'front', t });
     const dq = t - tpz; if (dq < 0) return;
     const drop = h * (1 - ez.outBounce(rp(dq, 0, 0.45))), n = 10;                                                       // the bars come down
@@ -193,7 +194,7 @@
       for (let i = 0; i < 9; i++) { const kk = k(0.15 + i * 0.03); if (kk <= 0) continue; const x = w * (0.08 + i * 0.105), y = h * 0.085 + Math.sin(i * 1.3) * 5 + 30; U.poly(c, [[x - 20, 30], [x + 20, 30], [x, 30 + 40 * kk]]); U.fs(c, ['#e8344a', '#f4c531', '#5aa8e8', '#7ac86a'][i % 4], INK, 4); }
     }
     c.restore();
-    Comic.sfx(c, 'CLANG!', w * 0.52, h * 0.5, { size: 110, at: tpz + 0.28, t, hold: 0.42, fill: '#ffd23f' });
+    Comic.sfx(c, 'CLANG!', w * 0.66, h * 0.3, { size: 104, at: tpz + 0.28, t, hold: 0.42, fill: '#ffd23f' });
   }
   function bellPanel(c, w, h, t) {
     room(c, w, h, 'yellow', '#e8e2d0', 0.8, '#f0b030');
@@ -203,7 +204,9 @@
     const bob = Math.abs(Math.sin(t * 9)) * 10, a = GF.cat(c, { x: w * 0.24 + Math.sin(t * 4.5) * 14, y: h * 0.95 - bob, s: 0.8, pose: 'walk', expr: 'hungry', t });
     GF.prop.motion(c, { x: w * 0.1, y: h * 0.7, s: 1, len: 110, n: 4 });
     const bx = (o.hold || o.handN || [w * 0.66, h * 0.4])[0], by = (o.hold || o.handN || [w * 0.66, h * 0.4])[1];           // strings from the bell to the cat
-    c.strokeStyle = INK; c.lineWidth = 3; [a.head, a.handN, a.handF].forEach((pt) => { if (!pt) return; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo((bx + pt[0]) / 2, Math.min(by, pt[1]) - 120, pt[0], pt[1]); c.stroke(); });
+    c.strokeStyle = INK; c.lineWidth = 3;   // to the crown of his head (from above) and to the paws (from the side, low) — never across his face
+    if (a.top) { c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo((bx + a.top[0]) / 2, Math.min(by, a.top[1]) - 120, a.top[0], a.top[1] + 8); c.stroke(); }
+    [a.handN, a.handF].forEach((pt) => { if (!pt) return; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo((bx + pt[0]) / 2 + 60, pt[1] - 20, pt[0], pt[1]); c.stroke(); });
     const dk = Math.floor(t * 2.6); Comic.sfx(c, 'DING!', w * (0.56 + 0.1 * (dk % 2)), h * (0.16 + 0.1 * (dk % 2)), { size: 70, at: dk / 2.6, t, hold: 0.34, rot: dk % 2 ? 0.1 : -0.1 });
   }
   function superiorPanel(c, w, h, t, tn) {
@@ -255,10 +258,10 @@
   }
   function gutPanel(c, w, h, t, q) {
     room(c, w, h, 'orange', '#d9b98a', 0.74, '#e07a1a');
-    GF.cat(c, { x: w * 0.42, y: h + 40, s: 1.02, pose: q > 0 ? 'table' : 'eat', expr: q > 0 ? 'shock' : 'hungry', t, part: 'body' });
+    GF.cat(c, { x: w * 0.42, y: h * 0.76 + 102, s: 1.02, pose: q > 0 ? 'table' : 'eat', expr: q > 0 ? 'shock' : 'hungry', t, part: 'body' });
     tableTop(c, w, h, h * 0.76);
     GF.prop.lasagna(c, { x: w * 0.74, y: h * 0.76, s: 1.2, steam: 1, t }); GF.prop.lasagna(c, { x: w * 0.76, y: h * 0.76 - 70, s: 1.0, t });
-    GF.cat(c, { x: w * 0.42, y: h + 40, s: 1.02, pose: q > 0 ? 'table' : 'eat', expr: q > 0 ? 'shock' : 'hungry', t, part: 'arms' });
+    GF.cat(c, { x: w * 0.42, y: h * 0.76 + 102, s: 1.02, pose: q > 0 ? 'table' : 'eat', expr: q > 0 ? 'shock' : 'hungry', t, part: 'arms', hold: q > 0 ? undefined : 'fork' });   /* the paw at his mouth holds a fork, not an empty paw on the chin */
     if (q < 0) { const k = Math.floor(t * 3.2); Comic.sfx(c, k % 2 ? 'CHOMP' : 'GULP', w * (0.2 + 0.12 * (k % 2)), h * 0.16, { size: 60, at: k / 3.2, t, hold: 0.28, fill: '#fff0cc' }); }
     else for (let i = 0; i < 5; i++) crack(c, w * 0.5, h * 0.45, i / 5 * TAU + 0.4, 420, 90 + i, ez.out(rp(q, 0, 0.18)), { w: 5 });
   }
@@ -270,7 +273,7 @@
     GF.cat(c, { x: w * 0.56, y: h * 0.86, s: 0.78, pose: 'sleep', expr: 'asleep', t });
     GF.prop.bed(c, { x: w * 0.56, y: h * 0.96, s: 1.2, layer: 'front', t });
     const k = ez.outBack(rp(t, tc - 0.1, tc + 0.12)); if (k > 0) { c.save(); c.translate(w * 0.72, h * 0.36); c.scale(k, k); c.rotate(0.05); signBoard(c, 0, 0, 250, 84, 'SHORTCUT ↓', 34, '#fbe58c'); c.restore(); }
-    for (let i = 0; i < 3; i++) crack(c, w * 0.98, h * 0.02, 2.2 + i * 0.4, 380, 70 + i, 0.8 * rp(t, ts + 0.2 + i * 0.15, tc + 0.4), { w: 3.5, branch: 0 });
+    for (let i = 0; i < 3; i++) crack(c, w * 0.98, h * 0.02, 2.75 + i * 0.17, 300, 70 + i, 0.8 * rp(t, ts + 0.2 + i * 0.15, tc + 0.4), { w: 3.5, branch: 0 });   // cracks run along the top of the screen, clear of the sleeper's face
   }
   function grinPanel(c, w, h, t, tsl, g) {
     room(c, w, h, 'yellow', '#d9b98a', 0.9, '#f0b030');
@@ -349,7 +352,7 @@
     B.cosmos(ctx, t, { hue: 'purple', dim: 0.62, planets: false, px: lt * 6 });
     B.cam(ctx, { x: 960, y: 540, z: 1 + 0.07 * p }, () => {
       FX.glow(ctx, 860, 560, 900, '#7a2bd6', 0.18 + 0.05 * Math.sin(t * 2));
-      Beerus.head(ctx, { x: 850, y: 620, s: 6.2, t, talk: talk(t) * 0.45, turn: -0.12, look: [0.2, 0.05], tilt: -2 + tw * 0.5, blink: false, vein: q > 0.7 ? 1 : 0, expr: { eye: 0.46 - 0.2 * tw, brow: 0.9 + 0.12 * tw, smile: -0.42, asym: 0.5 * tw } });
+      Beerus.head(ctx, { x: 850, y: 480, s: 6.2, t, talk: talk(t) * 0.45, turn: -0.12, look: [0.2, 0.05], tilt: -2 + tw * 0.5, blink: false, vein: q > 0.7 ? 1 : 0, expr: { eye: 0.46 - 0.2 * tw, brow: 0.9 + 0.12 * tw, smile: -0.42, asym: 0.5 * tw } });
     });
     if (t > g0) B.vision(ctx, { x: 1560, y: 400, w: 390, h: 330, rot: 0.06, t, pop: (t - g0) / 0.28, label: 'ARTIST’S IMPRESSION' }, (c, w, h) => lampPanel(c, w, h, t));
     FX.vignette(ctx, 0.5, '#000000');
@@ -363,12 +366,12 @@
       groundCracks(ctx, 960, 1010, (1 - calm) * ez.out(rp(lt, 0, 0.3)));
       if (calm < 0.7) FX.speed(ctx, 960, 520, t, { n: 40, col: '#e9a0ff', inner: 560, a: 0.3 * (1 - calm / 0.7) });
       const a = god(ctx, t, { x: 960, y: 1010, s: 0.88, pose: ['power', 'regal', calm], expr: calm > 0.5 ? ['serene', 'cold', rp(calm, 0.93, 1)] : ['rage', 'serene', rp(calm, 0.3, 0.5)], pow, aw: 780, ah: 1250, talk: lt < 0.85 ? Math.max(talk(t), 0.85 * (1 - lt / 0.85)) : 0 });
-      if (calm < 0.45) FX.storm(ctx, 960, 520, 720, t, { n: 7, pow: 1.1 * (1 - calm * 2), w: 4 });
+      if (calm < 0.45) FX.storm(ctx, 960, 520, 720, t, { n: 7, pow: 1.1 * (1 - calm * 2), w: 4, avoid: face(a, 0.88) });
       const ex = rp(lt, 1.35, 2.2);                                                           // the exhale
       if (ex > 0 && ex < 1) for (let i = 0; i < 4; i++) { const e2 = cl(ex * 1.25 - i * 0.08); if (e2 > 0 && e2 < 1) FX.glow(ctx, a.mouth[0] - 16 - e2 * (70 + i * 22), a.mouth[1] + 12 + e2 * 26 + i * 4, 16 + e2 * 34, '#efe0ff', 0.2 * Math.sin(e2 * Math.PI)); }
     });
     shards(ctx, 1560, 400, lt, 7);
-    B.slam(ctx, 'LAMPSHADE?!', 960, 236, 150, lt, { col: 'red', hold: 0.8, rot: -0.03 });
+    B.slam(ctx, 'LAMPSHADE?!', 480, 300, 116, lt, { col: 'red', hold: 0.8, rot: -0.05 });   // beside his head, not across his ears
     FX.impact(ctx, lt, { x: 960, y: 520 });
   });
 
@@ -396,11 +399,11 @@
       FX.space(ctx, t, { hue: 'red', px: lt * 60, seed: 8 }); FX.streaks(ctx, t, { n: 24, col: '#ffb060', dir: 1, a: 0.22 });
       const b = ang ? 1 + 0.1 * Math.exp(-(t - phys) * 5) * Math.cos((t - phys) * 24) : 1;
       FX.aura(ctx, 1430 + (1 - k) * 400, 1050, 640, 840, t, { pow: 0.6, col: '#e0382e', col2: '#ffb347' });
-      ctx.save(); ctx.translate(1430 + (1 - k) * 400, 1040); ctx.scale(b, 2 - b); DB.champa(ctx, { x: 0, y: 0, s: 1.2, t, eat: true, expr: 'smirk' }); ctx.restore();
+      ctx.save(); ctx.translate(1430 + (1 - k) * 400, 1078); ctx.scale(b, 2 - b); DB.champa(ctx, { x: 0, y: 0, s: 1.04, t, eat: true, expr: 'smirk' }); ctx.restore();   // ears end below the name plate
       if (ang) for (let i = 0; i < 2; i++) { const ph = ((t - phys) * 1.8 + i * 0.5) % 1; FX.ring(ctx, 1430, 760, 120 + ph * 220, (1 - ph) * 0.8, { col: '#ffd24a', w: 14 }); }
     });
     ctx.save(); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(mid + sl, 0); ctx.lineTo(mid - sl, H); ctx.strokeStyle = '#12061f'; ctx.lineWidth = 30; ctx.stroke(); ctx.strokeStyle = '#f2cc5a'; ctx.lineWidth = 9; ctx.stroke(); ctx.restore();
-    plate(ctx, 1500, 196, 'CHAMPA', 'GOD OF DESTRUCTION · UNIVERSE 6', rp(t, ch - 0.1, ch + 0.15));
+    plate(ctx, 1500, 152, 'CHAMPA', 'GOD OF DESTRUCTION · UNIVERSE 6', rp(t, ch - 0.1, ch + 0.15));
     FX.flash(ctx, 0.5 * Math.max(0, 1 - lt / 0.14), '#f0c8ff');
   });
 
@@ -769,7 +772,7 @@
     B.cosmos(ctx, t, { hue: 'purple', dim: 0.5, px: lt * 12, seed: 52, planets: false });
     B.cam(ctx, { x: 960, y: 540, z: 1 + 0.1 * ez.inOut(p), r: -0.012 }, () => {
       FX.glow(ctx, 960, 520, 900, '#7a2bd6', 0.24 + 0.06 * B.pulse(t));
-      Beerus.head(ctx, { x: 980, y: 610, s: 3.5, t, talk: talk(t), tilt: lerp(7, -3, sm(t, td - 0.3, td + 0.2)), look: [0.1, 0.15], expr: q > 0 ? ['smirk', 'cold', rp(q, 0.3, 0.62)] : ['curious', 'smirk', rp(lt, 0.9, 1.5)] });
+      Beerus.head(ctx, { x: 980, y: 545, s: 3.5, t, talk: talk(t), tilt: lerp(7, -3, sm(t, td - 0.3, td + 0.2)), look: [0.1, 0.15], expr: q > 0 ? ['smirk', 'cold', rp(q, 0.3, 0.62)] : ['curious', 'smirk', rp(lt, 0.9, 1.5)] });
     });
     FX.vignette(ctx, 0.35, '#000000');
   });
@@ -781,8 +784,8 @@
       B.waste(ctx, t, { pow: 0.3 + 1.4 * e, rocks: 6 });
       groundCracks(ctx, 960, 1020, e);
       FX.rocks(ctx, t, { n: 26, area: [240, 40, 1440, 980], rise: 30 + 420 * e, size: 46, seed: 7, a: cl(e * 2.5) });
-      god(ctx, t, { x: 960, y: 1020, s: 0.8, pose: ['regal', 'power', sm(p, 0.1, 0.6)], expr: ['cold', 'rage', sm(p, 0.4, 0.95)], pow: 0.15 + 1.5 * e + 0.2 * kick, aw: 620 + 520 * e, ah: 1060 + 700 * e, talk: 0.8 * sm(p, 0.62, 1) });
-      FX.storm(ctx, 960, 560, 320 + 620 * e, t, { n: 3 + Math.round(6 * e), pow: 0.2 + e, w: 3 + 2 * e });
+      const ga = god(ctx, t, { x: 960, y: 1020, s: 0.8, pose: ['regal', 'power', sm(p, 0.1, 0.6)], expr: ['cold', 'rage', sm(p, 0.4, 0.95)], pow: 0.15 + 1.5 * e + 0.2 * kick, aw: 620 + 520 * e, ah: 1060 + 700 * e, talk: 0.8 * sm(p, 0.62, 1) });
+      FX.storm(ctx, 960, 560, 320 + 620 * e, t, { n: 3 + Math.round(6 * e), pow: 0.2 + e, w: 3 + 2 * e, avoid: face(ga, 0.8) });
       FX.embers(ctx, t, { n: 90, area: [200, 80, 1520, 920], speed: 60 + 260 * e, a: 0.3 + 0.7 * e });
     });
     FX.flash(ctx, 0.85 * rp(p, 0.9, 1) ** 2, '#f4d8ff');
@@ -798,8 +801,8 @@
       FX.rocks(ctx, t, { n: 22, area: [100, 40, 1720, 920], rise: 420, size: 50, seed: 9 });   // debris behind him, never across his face
       const a = god(ctx, t, { x: 1000, y: 1070, s: 0.96, pose: 'orb', expr: 'rage', pow: 1.7 + 0.2 * B.pulse(t), aw: 900, ah: 1400, n: 30 });
       const r = 70 + 60 * ez.out(rp(lt, 0, 1.2)) + 10 * B.pulse(t);
-      FX.orb(ctx, a.handL[0] - 8, a.handL[1] - r - 40, r, t, { bolts: 5 });
-      FX.storm(ctx, 960, 520, 900, t, { n: 8, pow: 1.2, w: 4 });
+      FX.orb(ctx, a.handL[0] - 8, a.handL[1] - r - 40, r, t, { bolts: 5, avoid: face(a, 0.96) });
+      FX.storm(ctx, 960, 520, 900, t, { n: 8, pow: 1.2, w: 4, avoid: face(a, 0.96) });
     });
     FX.impact(ctx, lt, { x: 960, y: 520 });
     if (q > 0) B.slam(ctx, 'PURPOSE!', 1330, 330, 150, q, { col: 'gold', hold: 1 });
@@ -810,9 +813,9 @@
     const q = t - wd('r3_31', /gut/i), j = q > 0 ? FX.shake(t, 28 * Math.max(0, 1 - q / 0.3), 2) : [0, 0];
     B.cam(ctx, { x: 960, y: 540, z: 1.06 + 0.14 * Math.max(0, 1 - lt / 0.2), shake: 10 + 18 * U.hit(t, t - q, 0.4), t, seed: 31 }, () => {
       B.waste(ctx, t, { pow: 1.3 });
-      god(ctx, t, { x: 1440, y: 1060, s: 0.95, pose: 'point', expr: 'angry', pow: 1.4, aw: 760, ah: 1200 });
+      const ga = god(ctx, t, { x: 1440, y: 1060, s: 0.95, pose: 'point', expr: 'angry', pow: 1.4, aw: 760, ah: 1200 });
       B.vision(ctx, { x: 600 + j[0], y: 480 + j[1], w: 650, h: 470, rot: -0.05, t, pop: lt / 0.16, label: 'EARTH · LIVE' }, (c, w, h) => gutPanel(c, w, h, t, q));
-      FX.storm(ctx, 1440, 520, 620, t, { n: 5 });
+      FX.storm(ctx, 1440, 520, 620, t, { n: 5, avoid: face(ga, 0.95) });
     });
     FX.flash(ctx, 0.5 * Math.max(0, 1 - lt / 0.12), '#f0c8ff');
     if (q > 0) { FX.flash(ctx, 0.5 * Math.max(0, 1 - q / 0.1), '#ffffff'); B.slam(ctx, 'GUT!', 600, 236, 170, q, { col: 'red', hold: 1, rot: -0.05 }); }
@@ -826,7 +829,7 @@
       FX.speed(ctx, 680, 560, t, { n: 50, col: '#b060ff', inner: 760, a: 0.3 });
       FX.aura(ctx, 680, 1300, 1300, 1500, t, { pow: 1.3 });
       FX.storm(ctx, 680, 520, 820, t, { n: 6, w: 4 });
-      Beerus.head(ctx, { x: 680, y: 660, s: 3.6, t, talk: talk(t), expr: 'angry', tilt: 4, look: [0.6, 0.1], flip: true });
+      Beerus.head(ctx, { x: 680, y: 560, s: 3.6, t, talk: talk(t), expr: 'angry', tilt: 4, look: [0.6, 0.1], flip: true });
       B.vision(ctx, { x: 1450, y: 440, w: 500, h: 400, rot: 0.05, t, pop: lt / 0.2, label: 'EARTH · LIVE' }, (c, w, h) => stagPanel(c, w, h, t, ts, tc));
     });
   });
@@ -840,8 +843,8 @@
       const r = 30 + 46 * rp(lt, 0, 2.0) + 8 * B.pulse(t), hx = a.handL[0] + r + 34, hy = a.handL[1];
       B.vision(ctx, { x: 1440, y: 450, w: 520, h: 420, rot: 0.04, t, pop: lt / 0.2, glow: g > 0.5 ? '#30183a' : undefined, label: 'EARTH · LIVE' }, (c, w, h) => grinPanel(c, w, h, t, tsl, g));
       if (g > 0 && g < 0.4) FX.bolt(ctx, hx, hy, 1260, 470, Math.floor(t * 24), { a: 1 - g / 0.4, w: 5 });
-      FX.orb(ctx, hx, hy, r, t, { bolts: 4 });
-      FX.storm(ctx, 540, 520, 620, t, { n: 5 });
+      FX.orb(ctx, hx, hy, r, t, { bolts: 4, avoid: face(a, 0.95) });
+      FX.storm(ctx, 540, 520, 620, t, { n: 5, avoid: face(a, 0.95) });
     });
     if (q > 0) FX.flash(ctx, 0.45 * Math.max(0, 1 - q / 0.15), '#f0c8ff');
   });
@@ -856,9 +859,9 @@
       FX.planet(ctx, 1540, 740, 100, { col: '#3a8ad6', col2: '#2e8a4a', seed: 5 });                                     // Earth: very small, very breakable
       ctx.save(); ctx.font = '700 22px "Cinzel", serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,230,255,0.75)'; ctx.fillText('EARTH', 1540, 878); ctx.restore();
       const a = god(ctx, t, { x: 780, y: 880, s: 0.46, pose: 'orb', expr: ['cold', 'smirk', snuff * 0.7], pow: 1.3 * (1 - 0.75 * snuff), aw: 760, ah: 1150 });
-      const ox = a.handL[0] - 4, oy = a.handL[1] - r - 22;
-      if (snuff < 0.7) { FX.rays(ctx, ox, oy, t, { n: 14, col: '#e9a0ff', a: 0.2 * (1 - snuff / 0.7), spin: 0.2 }); FX.storm(ctx, ox, oy, r * 2.3, t, { n: 7, pow: 1 - snuff, w: 4 }); }
-      FX.orb(ctx, ox, oy, r, t, { bolts: snuff < 0.5 ? 6 : 2 });
+      const ox = a.handL[0] - 4, oy = Math.min(a.handL[1] - r - 22, a.head[1] - 118 - r);   // levitates above the palm, always clear of his ears
+      if (snuff < 0.7) { FX.rays(ctx, ox, oy, t, { n: 14, col: '#e9a0ff', a: 0.2 * (1 - snuff / 0.7), spin: 0.2 }); FX.storm(ctx, ox, oy, r * 2.3, t, { n: 7, pow: 1 - snuff, w: 4, avoid: face(a, 0.46) }); }
+      FX.orb(ctx, ox, oy, r, t, { bolts: snuff < 0.5 ? 6 : 2, avoid: face(a, 0.46) });
       FX.embers(ctx, t, { n: 60, area: [200, 100, 1500, 900], speed: 120, a: 0.8 * (1 - snuff) });
     });
     FX.flash(ctx, 0.6 * Math.max(0, 1 - lt / 0.15), '#ffffff');

@@ -51,9 +51,9 @@
     diamonds(ctx, c, 0, -410, 46, ['#fff', '#fff', '#f08020']);
     U.rrect(ctx, -84, -500, 168, 40, 14); FS(ctx, c, '#27408f');
     // arms: left tucked behind back, right holds staff (or raised to mouth for a chuckle)
-    U.curve(ctx, [[-70, -630], [-118, -560], [-106, -440], [-60, -450], [-62, -560]], true, 0.4); FS(ctx, c, robe);
-    if (pose === 'chuckle') { U.curve(ctx, [[60, -630], [116, -560], [70, -520], [24, -640], [40, -690], [72, -670]], true, 0.4); FS(ctx, c, robe); hand(ctx, c, 46, -650, -2.05, 'relax', skin, 19, true); }
-    else { U.curve(ctx, [[62, -632], [120, -590], [168, -500], [150, -440], [104, -470], [70, -540]], true, 0.4); FS(ctx, c, robe); hand(ctx, c, sx - 24, -466, 0.1, 'grip', skin, 21, false); }
+    // (chuckle: the staff stays in his right hand; the left hand comes up in front of the mouth, drawn after the head)
+    if (pose !== 'chuckle') { U.curve(ctx, [[-70, -630], [-118, -560], [-106, -440], [-60, -450], [-62, -560]], true, 0.4); FS(ctx, c, robe); }
+    U.curve(ctx, [[62, -632], [120, -590], [168, -500], [150, -440], [104, -470], [70, -540]], true, 0.4); FS(ctx, c, robe); hand(ctx, c, sx - 24, -466, 0.1, 'grip', skin, 21, false);
     // neck + head
     ctx.beginPath(); ctx.moveTo(-18, -640); ctx.lineTo(-15, -700); ctx.lineTo(15, -700); ctx.lineTo(18, -640); ctx.closePath(); FS(ctx, c, skin);
     U.curve(ctx, [[0, -820], [44, -806], [56, -760], [44, -712], [0, -676], [-44, -712], [-56, -760], [-44, -806]], true); FS(ctx, c, skin);
@@ -63,6 +63,7 @@
       eyes(ctx, c, 0, -752, 22, pose === 'chuckle' ? 'calm' : 'stern');
       ctx.strokeStyle = c.line; ctx.lineWidth = c.lw * 0.8; ctx.beginPath(); ctx.arc(0, -716, 16, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
     }
+    if (pose === 'chuckle') { limb(ctx, c, [[-84, -616], [-124, -528], [-46, -662]], [34, 30, 24], robe); hand(ctx, c, -40, -670, -0.95, 'relax', skin, 19, false); }
     // halo ring around the shoulders
     ctx.strokeStyle = c.line; ctx.lineWidth = 20 + c.lw; ctx.beginPath(); ctx.ellipse(0, -640, 128, 40, 0, -0.15 * Math.PI, 1.15 * Math.PI); ctx.stroke();
     ctx.strokeStyle = c.col('#8fdcff'); ctx.lineWidth = 20 - c.lw; ctx.beginPath(); ctx.ellipse(0, -640, 128, 40, 0, -0.15 * Math.PI, 1.15 * Math.PI); ctx.stroke();
@@ -96,7 +97,7 @@
     ctx.restore();
     // head: Beerus's head, widened
     const s = o.s === undefined ? 1 : o.s, hx = (o.x || 0), hy = (o.y || 0) - 560 * s;
-    ctx.save(); ctx.translate(hx, hy); ctx.scale(1.28, 1); Beerus.head(ctx, { x: 0, y: 0, s: s * 0.95, flip: o.flip, expr: o.expr || 'grin', talk: o.talk, t, style: o.style, sil: o.sil, neck: false, turn: -0.15, lw: o.lw }); ctx.restore();
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(1.28, 1); Beerus.head(ctx, { x: 0, y: 0, s: s * 0.95, flip: o.flip, expr: o.expr || 'grin', talk: o.talk, tongueOut: o.tongueOut, t, style: o.style, sil: o.sil, neck: false, turn: -0.15, lw: o.lw }); ctx.restore();
     if (o.eat) {   // drumstick held up beside the face, gripped in a paw that is in front of everything (it used to sit behind his head)
       const c2 = setup(ctx, o), wr = [-236, -540], bx = wr[0] + 24, wob = Math.sin(t * 3) * 0.05;
       ctx.save(); ctx.translate(bx, wr[1]); ctx.rotate(-0.22 + wob);
@@ -160,7 +161,7 @@
       stand: [[[-40, -335], [-56, -190], [-60, -70]], [[40, -335], [56, -190], [60, -70]]],
       power: [[[-44, -313], [-124, -180], [-120, -70]], [[44, -313], [124, -180], [120, -70]]],
       hit: [[[-40, -335], [-86, -196], [-44, -84]], [[40, -335], [96, -204], [152, -114]]],
-      kneel: [[[-40, -185], [-56, -40], [-60, -40]], [[40, -185], [94, -150], [100, -70]]],
+      kneel: [[[-40, -185], [-56, -32], [-60, -30]], [[40, -185], [100, -196], [104, -70]]],   // left knee on the ground, right knee up at hip height
     }[pose] || null;
     const legs = LEG || [[[-40, -335], [-56, -190], [-60, -70]], [[40, -335], [56, -190], [60, -70]]];
     const boot = (ax, ay, sg, tilt) => {
@@ -184,7 +185,7 @@
       stand: [[[-104, -570], [-138, -452], [-144, -356], 'fist', 1.62], [[104, -570], [138, -452], [144, -356], 'fist', 1.52]],
       power: [[[-106, -566], [-184, -474], [-128, -396], 'fist', 2.3], [[106, -566], [184, -474], [128, -396], 'fist', 0.84]],
       hit: [[[-104, -570], [-180, -652], [-226, -744], 'open', -2.0], [[104, -570], [176, -664], [244, -716], 'open', -0.6]],
-      kneel: [[[-104, -570], [-152, -430], [-150, -232], 'fist', 1.57], [[104, -570], [182, -430], [118, -330], 'relax', 1.75]],
+      kneel: [[[-104, -570], [-138, -452], [-142, -356], 'fist', 1.62], [[104, -570], [150, -462], [102, -362], 'relax', 1.9]],   // same arm lengths as standing; right paw rests on the raised knee
     }[pose] || null;
     const arms = ARM || [[[-104, -570], [-138, -452], [-144, -356], 'fist', 1.62], [[104, -570], [138, -452], [144, -356], 'fist', 1.52]];
     const AR = veg ? [30, 25, 20] : [31, 25, 19];
@@ -239,12 +240,12 @@
     U.ell(ctx, 0, -300, 180 + br, 160); FS(ctx, c, pink);
     U.curve(ctx, [[-150, -400], [-60, -330], [-70, -190], [-170, -230]], true, 0.4); FS(ctx, c, '#20202c'); U.curve(ctx, [[150, -400], [60, -330], [70, -190], [170, -230]], true, 0.4); FS(ctx, c, '#20202c');
     U.rrect(ctx, -150, -216, 300, 40, 14); FS(ctx, c, '#20202c'); U.circ(ctx, 0, -196, 30); FS(ctx, c, '#f0c82e');
-    for (const sg of [-1, 1]) {   // chubby arms, white gloves with gold cuffs
-      const sh = [sg * 150, -404], el = n ? [sg * 240, -380] : [sg * 238, -364], wr = n ? [sg * 112, -366] : [sg * 222, -278];
-      limb(ctx, c, [sh, el, wr], [40, 36, 31], pink); band(ctx, c, el, wr, 0.74, 0.99, 34, '#f0c82e');
-      hand(ctx, c, wr[0], wr[1], n ? (sg < 0 ? -0.2 : Math.PI + 0.2) : (sg < 0 ? 1.95 : 1.19), n ? 'relax' : 'fist', '#f4f4f8', 32, n ? sg < 0 : sg > 0);
-    }
-    for (let i = 0; i < n; i++) window.DB.pudding(ctx, { x: (i % 2 ? 26 : -26) + Math.sin(t * 3 + i) * 3, y: -396 - Math.floor(i / 2) * 62, s: 0.9, style: o.style, sil: o.sil });
+    // chubby arms, white gloves with gold cuffs. Elbows drop to his sides (never a straight-out coat-hanger arm);
+    // with puddings the forearms come in to grip the bottom plate of a stack held in front of the belly, below the chin
+    const AR = (sg) => { const sh = [sg * 146, -404], el = n ? [sg * 216, -268] : [sg * 212, -326], wr = n ? [sg * 104, -300] : [sg * 204, -238]; return { sh, el, wr }; };
+    for (const sg of [-1, 1]) { const a = AR(sg); limb(ctx, c, [a.sh, a.el, a.wr], [40, 36, 31], pink); band(ctx, c, a.el, a.wr, 0.74, 0.99, 34, '#f0c82e'); if (!n) hand(ctx, c, a.wr[0], a.wr[1], sg < 0 ? 1.95 : 1.19, 'fist', '#f4f4f8', 32, sg > 0); }
+    for (let i = 0; i < n; i++) window.DB.pudding(ctx, { x: ((i % 3) - 1) * 54 + Math.sin(t * 3 + i) * 2, y: -300 - Math.floor(i / 3) * 58, s: 0.9, style: o.style, sil: o.sil });
+    if (n) for (const sg of [-1, 1]) { const a = AR(sg); hand(ctx, c, a.wr[0], a.wr[1], sg < 0 ? -0.35 : Math.PI + 0.35, 'grip', '#f4f4f8', 30, sg < 0); }
     // head + antenna
     ctx.strokeStyle = c.line; ctx.lineWidth = 44; ctx.beginPath(); ctx.moveTo(0, -590); ctx.quadraticCurveTo(-10, -690, -80 + Math.sin(t * 2) * 10, -650); ctx.stroke(); ctx.strokeStyle = c.col(pink); ctx.lineWidth = 44 - c.lw * 2; ctx.stroke();
     U.ell(ctx, 0, -520, 104, 92); FS(ctx, c, pink);
@@ -254,7 +255,7 @@
       if (shock) { U.ell(ctx, 0, -470, 40, 46 + (o.jaw || 0)); ctx.fillStyle = '#5a1030'; ctx.fill(); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(0, -500, 50, 0.15 * Math.PI, 0.85 * Math.PI); ctx.closePath(); ctx.fillStyle = '#5a1030'; ctx.fill(); ctx.stroke(); }
       for (const sg of [-1, 1]) for (let k = 0; k < 3; k++) { U.circ(ctx, sg * (62 + k * 12), -590 + k * 14, 4); ctx.fillStyle = c.line; ctx.fill(); }
     }
-    ctx.restore(); return { head: W2(o, [0, -520]), hands: W2(o, [0, -380]) };
+    ctx.restore(); return { head: W2(o, [0, -520]), hands: W2(o, [0, -300]) };
   }
   /* a caramel pudding (flan) on a little plate; o.bite 0..1 eaten */
   function pudding(ctx, o) {
@@ -273,7 +274,8 @@
     U.rrect(ctx, -100, -390, 200, 44, 12); FS(ctx, c, '#3a8ad6');
     for (const sg of [-1, 1]) { const sh = [sg * 92, -584], el = [sg * 138, -440], wr = [sg * 114, -334]; limb(ctx, c, [sh, el, wr], [32, 29, 27], '#3a3450'); band(ctx, c, el, wr, 0.8, 1.0, 31, '#8a86a0'); hand(ctx, c, wr[0], wr[1] + 4, Math.PI / 2 + sg * 0.12, 'relax', skin, 20, sg > 0); }
     ctx.beginPath(); ctx.moveTo(-18, -620); ctx.lineTo(-16, -650); ctx.lineTo(16, -650); ctx.lineTo(18, -620); ctx.closePath(); FS(ctx, c, skin);
-    for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sg * 44, -700); ctx.lineTo(sg * 96, -730); ctx.lineTo(sg * 50, -670); ctx.closePath(); FS(ctx, c, skin); U.circ(ctx, sg * 62, -660, 9); FS(ctx, c, '#3ad69a'); }
+    for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sg * 44, -704); ctx.lineTo(sg * 98, -732); ctx.lineTo(sg * 56, -676); ctx.quadraticCurveTo(sg * 54, -664, sg * 46, -668); ctx.closePath(); FS(ctx, c, skin);   /* pointed ear with a lobe; the potara hangs from it */
+      ctx.strokeStyle = c.line; ctx.lineWidth = c.lw * 0.9; ctx.beginPath(); ctx.moveTo(sg * 51, -668); ctx.lineTo(sg * 52, -658); ctx.stroke(); U.circ(ctx, sg * 52, -650, 8.5); FS(ctx, c, '#3ad69a'); }
     U.curve(ctx, [[0, -750], [44, -738], [52, -694], [36, -654], [0, -634], [-36, -654], [-52, -694], [-44, -738]], true); FS(ctx, c, skin);
     ctx.beginPath(); ctx.moveTo(-30, -738); ctx.quadraticCurveTo(-10, -850, 40, -820); ctx.quadraticCurveTo(20, -790, 34, -742); ctx.quadraticCurveTo(0, -760, -30, -738); ctx.closePath(); FS(ctx, c, '#f4f4f8');
     if (!c.flat) { eyes(ctx, c, 0, -690, 15, o.expr === 'shock' ? 'wide' : 'stern'); ctx.strokeStyle = c.line; ctx.lineWidth = c.lw * 0.8; ctx.beginPath(); if (o.expr === 'shock') { U.ell(ctx, 0, -654, 10, 9); ctx.fillStyle = '#3a1030'; ctx.fill(); } else ctx.arc(0, -640, 16, 1.2 * Math.PI, 1.8 * Math.PI); ctx.stroke(); }
@@ -288,7 +290,7 @@
     U.curve(ctx, [[-44, -130], [44, -130], [56, -20], [-56, -20]], true, 0.3); FS(ctx, c, '#e8508a');
     U.rrect(ctx, -20, -118, 40, 86, 6); FS(ctx, c, '#f0c82e');
     if (!c.flat) { ctx.fillStyle = c.line; ctx.font = '700 34px "Cinzel", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('全', 0, -74); }
-    for (const sg of [-1, 1]) { ctx.strokeStyle = c.line; ctx.lineWidth = 24; ctx.beginPath(); ctx.moveTo(sg * 44, -116); ctx.lineTo(sg * 78, o.expr === 'happy' ? -150 : -70); ctx.stroke(); ctx.strokeStyle = c.col('#e8508a'); ctx.lineWidth = 24 - c.lw * 2; ctx.stroke(); U.circ(ctx, sg * 80, o.expr === 'happy' ? -156 : -64, 13); FS(ctx, c, '#bfe8f4'); }
+    for (const sg of [-1, 1]) { ctx.strokeStyle = c.line; ctx.lineWidth = 24; ctx.beginPath(); const up = o.expr === 'happy', hp = sg > 0 ? o.hR : o.hL, hx = hp ? hp[0] : sg * (up ? 112 : 78), hy = hp ? hp[1] : up ? -136 : -70; ctx.moveTo(sg * 44, -116); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = c.col('#e8508a'); ctx.lineWidth = 24 - c.lw * 2; ctx.stroke(); U.circ(ctx, hx + sg * 3, hy - 4, 13);   /* happy: little arms out beside the head, not hidden behind it */ FS(ctx, c, '#bfe8f4'); }
     // wide striped head
     U.ell(ctx, 0, -210, 124, 88); FS(ctx, c, '#bfe8f4');
     if (!c.flat) { ctx.save(); U.ell(ctx, 0, -210, 124, 88); ctx.clip(); for (const sg of [-1, 1]) { U.ell(ctx, sg * 126, -214, 74, 104); ctx.fillStyle = '#6a96e4'; ctx.fill(); U.ell(ctx, sg * 128, -214, 48, 80); ctx.fillStyle = '#9a4ac8'; ctx.fill(); }
@@ -307,7 +309,11 @@
     U.rrect(ctx, -62, -116, 124, 26, 10); FS(ctx, c, '#27408f');
     U.poly(ctx, [[-20, -92], [20, -92], [22, -40], [0, -24], [-22, -40]]); FS(ctx, c, P.tabard);
     const ag = o.arm ? (Array.isArray(o.arm) ? o.arm : [-104, -150]) : null;   // o.arm: raise the near paw (true) or reach it to a local point [x, y]
-    for (const sg of [-1, 1]) { const hx = ag && sg < 0 ? ag[0] : sg * 84, hy = ag && sg < 0 ? ag[1] : -126; limb(ctx, c, [[sg * 58, -182], [hx, hy]], [13, 11], fur); hand(ctx, c, hx, hy, Math.atan2(hy + 182, hx - sg * 58), ag && sg < 0 ? 'fist' : 'relax', fur, 12, sg > 0); }
+    for (const sg of [-1, 1]) {
+      const hx = ag && sg < 0 ? ag[0] : sg * 84, hy = ag && sg < 0 ? ag[1] : -126, el = ag && sg < 0 && o.elbow;   // o.elbow: a bent near arm (local elbow point)
+      limb(ctx, c, el ? [[sg * 58, -182], el, [hx, hy]] : [[sg * 58, -182], [hx, hy]], el ? [13, 12, 11] : [13, 11], fur);
+      hand(ctx, c, hx, hy, el ? Math.atan2(hy - el[1], hx - el[0]) : Math.atan2(hy + 182, hx - sg * 58), ag && sg < 0 ? 'fist' : 'relax', fur, 12, sg > 0);
+    }
     ctx.beginPath(); ctx.ellipse(0, -200, 78, 34, 0, 0, TAU); FS(ctx, c, P.collar);
     if (!c.flat) { ctx.strokeStyle = '#f4f4f8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, -200, 72, 28, 0, 0, TAU); ctx.stroke(); U.poly(ctx, [[0, -186], [8, -176], [0, -166], [-8, -176]]); ctx.fillStyle = '#f08020'; ctx.fill(); }
     for (const sg of [-1, 1]) { U.circ(ctx, sg * 70, -330, 50); FS(ctx, c, fur); U.circ(ctx, sg * 70, -330, 30); FS(ctx, c, '#e8a8b8'); }

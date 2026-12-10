@@ -30,7 +30,7 @@
    GF.dog / GF.kitten / GF.teddy / GF.mouse return {head, top}.
    GF.kitten(ctx, o)  natural height 210.  o.pose: cute | sit
    GF.teddy(ctx, o)   natural height 150 (sitting teddy bear).
-   GF.mouse(ctx, o)   natural height 90.   o.pose: stand | wave
+   GF.mouse(ctx, o)   natural height 90.   o.pose: stand | wave | carry (cheese)
    GF.spider(ctx, o)  natural size 60; o.thread = length of the web thread above it.
 
    GF.prop.<name>(ctx, o) — o.x,o.y = base centre, o.s scale. Natural sizes (w x h):
@@ -69,15 +69,20 @@
   const outer = (o) => (px, py) => [(o.x || 0) + (o.flip ? -1 : 1) * (o.s || 1) * px, (o.y || 0) + (o.s || 1) * py];
   const rot2 = (x, y, a, cx = 0, cy = 0) => { const c = Math.cos(a), s = Math.sin(a); x -= cx; y -= cy; return [cx + x * c - y * s, cy + x * s + y * c]; };
   /* limb: quadratic tube from a to b bulging through elbow offset; returns end tangent angle */
-  function limb(ctx, a, b, bend, w, col, ext) {
+  function limb(ctx, a, b, bend, w, col, ext, clipFn) {
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
     const c = [mx - dy / L * bend, my + dx / L * bend];
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = w + 9;
     ctx.shadowColor = INK; ctx.shadowBlur = 0; ctx.shadowOffsetX = 1 * K; ctx.shadowOffsetY = 1.6 * K; ctx.stroke(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
     const e = ext || 0, ux = (c[0] - a[0]), uy = (c[1] - a[1]), ul = Math.hypot(ux, uy) || 1;
-    ctx.beginPath(); ctx.moveTo(a[0] - ux / ul * e, a[1] - uy / ul * e); ctx.lineTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+    if (e && clipFn) {
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+      ctx.save(); clipFn(); ctx.clip(); ctx.beginPath(); ctx.moveTo(a[0] - ux / ul * e, a[1] - uy / ul * e); ctx.lineTo(a[0] + ux / ul * 4, a[1] + uy / ul * 4); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.restore();
+    } else {
+      ctx.beginPath(); ctx.moveTo(a[0] - ux / ul * e, a[1] - uy / ul * e); ctx.lineTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+    }
     return { ang: Math.atan2(b[1] - c[1], b[0] - c[0]), c };
   }
   /* point + normal on a quadratic at u */
@@ -139,7 +144,8 @@
     tuft([[126, 26], [158, 38], [132, 48], [148, 70], [108, 74]], 25);
     if (hair) { for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.18 + i * 0.105), r1 = 96, r2 = 130 + (i % 2) * 14; U.poly(ctx, [[Math.cos(a - 0.09) * r1 * 1.36, Math.sin(a - 0.09) * r1 - 8], [Math.cos(a) * r2 * 1.36, Math.sin(a) * r2 - 8], [Math.cos(a + 0.09) * r1 * 1.36, Math.sin(a + 0.09) * r1 - 8]]); ink(ctx, P.fur, 7); } }
     // skull: wide, jowly oval
-    const hp = bo([[-136, 14], [-126, -40], [-88, -84], [-16, -100], [54, -96], [110, -62], [138, -8], [134, 44], [96, 88], [18, 106], [-76, 94], [-126, 58]], 31, 1.2);
+    const jd = { grin: 18, open: 10, drool: 10, gasp: 12, yawn: 58 }[e.mouth] || 0;      // jaw drop
+    const hp = bo([[-136, 14], [-126, -40], [-88, -84], [-16, -100], [54, -96], [110, -62], [138, -8], [134, 44 + jd * 0.35], [96, 88 + jd * 0.9], [18, 106 + jd], [-76, 94 + jd * 0.9], [-126, 58 + jd * 0.35]], 31, 1.2);
     U.curve(ctx, hp, true); ink(ctx, P.fur, 10);
     // black cheek stripes
     ctx.save(); U.curve(ctx, hp, true); ctx.clip(); ctx.fillStyle = INK;
@@ -149,34 +155,38 @@
     // ---- muzzle + mouth block (authored at 1x around x=32, drawn enlarged) ----
     ctx.save(); ctx.translate(-21.6, -3.2); ctx.scale(1.3, 1.3);
     const mx = 32;
+    // the mouth is clipped to the skull: nothing of it may hang below the jowls (that read as a second mouth on the chest)
+    ctx.save(); U.curve(ctx, hp.map((q) => [(q[0] + 21.6) / 1.3, (q[1] + 3.2) / 1.3]), true); ctx.clip();
     if (e.mouth === 'yawn') {
-      U.ell(ctx, mx + 2, 84, 44, 50); ink(ctx, P.mouth, 8);
-      ctx.save(); U.ell(ctx, mx + 2, 84, 44, 50); ctx.clip(); U.ell(ctx, mx + 4, 122, 30, 24); ctx.fillStyle = P.pink; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+      U.ell(ctx, mx + 2, 80, 42, 46); ink(ctx, P.mouth, 8);
+      ctx.save(); U.ell(ctx, mx + 2, 80, 42, 46); ctx.clip(); U.ell(ctx, mx + 4, 122, 30, 24); ctx.fillStyle = P.pink; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
       U.poly(ctx, [[mx - 22, 48], [mx - 15, 66], [mx - 8, 48]]); ink(ctx, P.white, 4); U.poly(ctx, [[mx + 12, 48], [mx + 19, 66], [mx + 26, 48]]); ink(ctx, P.white, 4);
     } else if (e.mouth === 'grin') {
-      ctx.beginPath(); ctx.moveTo(-44, 44); ctx.quadraticCurveTo(mx, 54, 100, 40); ctx.quadraticCurveTo(84, 86, mx, 88); ctx.quadraticCurveTo(-22, 86, -44, 44); ctx.closePath(); ink(ctx, P.white, 6);
-      for (let i = -2; i <= 3; i++) seg(ctx, mx - 6 + i * 20, 56, mx - 6 + i * 19, 84, 2.6);
-      ctx.beginPath(); ctx.moveTo(-34, 66); ctx.quadraticCurveTo(mx, 74, 92, 62); line(ctx, 2.6);
+      // the toothy grin: a crescent tucked up under the muzzle puffs, wholly inside the face
+      const gp = () => { ctx.beginPath(); ctx.moveTo(-30, 46); ctx.quadraticCurveTo(mx, 58, 94, 42); ctx.quadraticCurveTo(84, 92, mx, 94); ctx.quadraticCurveTo(-18, 92, -30, 46); ctx.closePath(); };
+      gp(); ink(ctx, P.white, 6);
+      ctx.save(); gp(); ctx.clip(); for (let i = -2; i <= 3; i++) seg(ctx, mx - 4 + i * 18, 50, mx - 4 + i * 17, 96, 2.6); ctx.beginPath(); ctx.moveTo(-26, 70); ctx.quadraticCurveTo(mx, 80, 90, 66); line(ctx, 2.6); ctx.restore();
     } else if (e.mouth === 'gasp' || e.mouth === 'open' || e.mouth === 'drool') {
       /* ONE open mouth hanging straight from the muzzle: its top is tucked under the puffs, so the puffs' lower lines are its upper lip
          (no chin patch in between — that gap made the opening read as a second mouth under the chin) */
-      const g = e.mouth === 'gasp', mp = () => { if (g) U.ell(ctx, mx + 2, 62, 18, 26); else { ctx.beginPath(); ctx.moveTo(mx - 34, 48); ctx.quadraticCurveTo(mx, 118, mx + 38, 46); ctx.closePath(); } };
+      const g = e.mouth === 'gasp', mp = () => { if (g) U.ell(ctx, mx + 2, 66, 15, 29); else { ctx.beginPath(); ctx.moveTo(mx - 34, 48); ctx.quadraticCurveTo(mx, 118, mx + 38, 46); ctx.closePath(); } };
       mp(); ink(ctx, P.mouth, 6);
-      ctx.save(); mp(); ctx.clip(); U.ell(ctx, mx + 2, g ? 88 : 86, g ? 12 : 18, g ? 7 : 10); ctx.fillStyle = P.pink; ctx.fill(); ctx.restore();
+      ctx.save(); mp(); ctx.clip(); U.ell(ctx, mx + 2, g ? 90 : 86, g ? 10 : 18, g ? 6 : 10); ctx.fillStyle = P.pink; ctx.fill(); ctx.restore();
     }
+    ctx.restore();
     // chin (closed mouths only) + muzzle puffs
-    if (e.mouth !== 'yawn' && e.mouth !== 'gasp' && e.mouth !== 'open' && e.mouth !== 'drool') { U.ell(ctx, mx, 62, 30, 17); ctx.fillStyle = P.muz; ctx.fill(); if (e.mouth === 'smirk' || e.mouth === 'flat' || e.mouth === 'frown' || e.mouth === 'sadm') arc(ctx, mx, 62, 30, 17, 0.2 * Math.PI, 0.8 * Math.PI, 3.4); }
+    if (e.mouth !== 'yawn' && e.mouth !== 'gasp' && e.mouth !== 'open' && e.mouth !== 'drool' && e.mouth !== 'grin') { U.ell(ctx, mx, 62, 30, 17); ctx.fillStyle = P.muz; ctx.fill(); if (e.mouth === 'smirk' || e.mouth === 'flat' || e.mouth === 'frown' || e.mouth === 'sadm') arc(ctx, mx, 62, 30, 17, 0.2 * Math.PI, 0.8 * Math.PI, 3.4); }
     const lift = e.mouth === 'yawn' ? -8 : 0;
     U.ell(ctx, 4, 44 + lift, 42, 28); ctx.fillStyle = P.muz; ctx.fill(); U.ell(ctx, 60, 42 + lift, 34, 25); ctx.fillStyle = P.muz; ctx.fill();
-    const a0 = e.mouth === 'frown' || e.mouth === 'sadm' ? 0.12 : 0.0, a1 = e.mouth === 'smirk' || e.mouth === 'grin' || e.mouth === 'open' || e.mouth === 'drool' || e.mouth === 'gasp' ? 1.12 : 0.95;
+    const a0 = e.mouth === 'frown' || e.mouth === 'sadm' || e.mouth === 'gasp' ? 0.12 : 0.0, a1 = e.mouth === 'smirk' || e.mouth === 'grin' || e.mouth === 'open' || e.mouth === 'drool' ? 1.12 : e.mouth === 'gasp' ? 0.88 : 0.95;   /* gasp: the puff lines droop at both ends, so the open O reads as shock, not a grin */
     arc(ctx, 4, 44 + lift, 42, 28, a0 * Math.PI, a1 * Math.PI, 4.6); arc(ctx, 60, 42 + lift, 34, 25, (1 - a1 + 0.1) * Math.PI, (1 - a0) * Math.PI, 4.6);
     if (e.mouth === 'frown') { ctx.beginPath(); ctx.moveTo(mx - 20, 84); ctx.quadraticCurveTo(mx, 72, mx + 22, 84); line(ctx, 3.6); }
     // whisker dots + whiskers
     ctx.fillStyle = INK; [[-12, 40], [2, 50], [-6, 56], [62, 38], [74, 48], [64, 54]].forEach((d) => { U.circ(ctx, d[0], d[1] + lift, 2.2); ctx.fill(); });
     [[-34, 40, -96, 30], [-36, 49, -100, 52], [-32, 58, -92, 74]].forEach((w, i) => seg(ctx, w[0], w[1] + lift, w[2] + jit(40 + i, 2), w[3] + lift + jit(44 + i, 2), 2.5));
     [[92, 38, 134, 26], [94, 46, 138, 46], [90, 54, 130, 66]].forEach((w, i) => seg(ctx, w[0], w[1] + lift, w[2] + jit(50 + i, 2), w[3] + lift + jit(54 + i, 2), 2.5));
-    if (e.mouth === 'drool') { ctx.beginPath(); ctx.moveTo(mx + 26, 66); ctx.quadraticCurveTo(mx + 36, 92 + 6 * Math.sin((t || 0) * 5), mx + 28, 100); ctx.quadraticCurveTo(mx + 18, 90, mx + 26, 66); ctx.closePath(); ctx.fillStyle = '#bfe6ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke(); }
     ctx.restore();
+    if (e.mouth === 'drool') { ctx.save(); ctx.translate(-21.6, -3.2); ctx.scale(1.3, 1.3); ctx.beginPath(); ctx.moveTo(mx + 26, 66); ctx.quadraticCurveTo(mx + 36, 92 + 6 * Math.sin((t || 0) * 5), mx + 28, 100); ctx.quadraticCurveTo(mx + 18, 90, mx + 26, 66); ctx.closePath(); ctx.fillStyle = '#bfe6ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); }
     // eyes: two huge joined ovals, far then near, sharing one heavy lid line
     const NE = [-26, -38, 43, 55], FE = [51, -40, 36, 50], lift2 = e.mouth === 'yawn' ? -6 : 0;
     const yl = NE[1] - NE[3] + e.lid * 2 * NE[3];
@@ -186,29 +196,30 @@
     U.ell(ctx, 19, 22 + lift2 * 0.5, 15, 11.5); ink(ctx, P.nose, 5.5);
   }
 
-  /* pose table — torso space: origin = ground centre, y up is negative. Shoulders near (-56,-176) far (64,-172). */
+  /* pose table — torso space: origin = ground centre, y up is negative. Shoulders near (-70,-150) far (80,-148), under the jowls. */
   const BASE = { rot: 0, dx: 0, dy: 0, lean: 0, sq: 1, head: [12, -282, 0], aN: [-104, -92], aF: [108, -100], bN: 26, bF: -26, hN: 'mitt', hF: 'mitt', legs: 'stand', tail: 'up', front: 0, holdAt: [70, -138] };
   const POSES = {
     stand: {},
     smug: { lean: -0.05, head: [10, -284, -0.06], aN: [50, -142], aF: [-30, -150], bN: 34, bF: 30, hF: 'none', front: 1, tail: 'curl' },
-    table: { aN: [-44, -128], aF: [112, -132], bN: 16, bF: -14, front: 1, legs: 'none', tail: 'none', holdAt: [40, -150] },
+    table: { aN: [-34, -124], aF: [126, -126], bN: 16, bF: -14, front: 1, legs: 'none', tail: 'none', holdAt: [40, -150] },
     sit: { legs: 'sit', aN: [-70, -58], aF: [112, -84], bN: 24, bF: -20, tail: 'down' },
     lieback: { lie: 'sleep' },   // stretched out on the floor, head resting low, front paws tucked under the chin (drawn by catLie)
     lieside: { lie: 'side' },    // stretched out on his side, cheek propped up on the near paw (drawn by catLie)
     sleep: { sq: 0.6, head: [70, -148, 0.22], hN: 'none', hF: 'none', aN: [-40, -40], aF: [60, -40], legs: 'tuck', tail: 'wrap' },
     walk: { lean: 0.06, legs: 'walk', aN: [-96, -116], aF: [124, -112], bN: 22, bF: -20 },
-    kick: { lean: -0.3, legs: 'kick', head: [-4, -284, -0.12], aN: [-140, -150], aF: [60, -90], bN: 18, bF: -30, tail: 'straight', dy: 0 },
+    kick: { lean: -0.3, legs: 'kick', head: [-4, -284, -0.12], aN: [-174, -204], aF: [60, -90], bN: 22, bF: -30, hN: 'open', tail: 'straight', dy: 0 },
     point: { aN: [-104, -92], aF: [206, -196], bF: -8, hF: 'point', front: 1 },
-    shrug: { aN: [-178, -150], aF: [196, -156], bN: -46, bF: 46, hN: 'open', hF: 'open', head: [12, -272, 0.04], front: 1 },
-    eat: { aN: [16, -150], aF: [110, -128], bN: 30, bF: -20, front: 1, holdAt: [16, -150], holdOne: 1, tail: 'none' },
+    shrug: { aN: [-178, -150], aF: [196, -156], bN: -46, bF: 46, hN: 'open', hF: 'open', head: [12, -272, 0.04], front: 1, tail: 'down' },   // tail down: raised, its tip sat behind the near paw like a thumbs-up
+    eat: { aN: [16, -150], aF: [120, -124], bN: 30, bF: -12, front: 1, holdAt: [16, -150], holdOne: 1, holdRot: 0.45, tail: 'none' },   // the fork tilts into the mouth
     hold: { aN: [30, -128], aF: [112, -138], bN: 34, bF: -18, front: 1, holdAt: [72, -140] },
-    cling: { sq: 1.12, head: [8, -300, 0], aN: [-128, -446], aF: [150, -446], bN: -14, bF: 14, hN: 'claw', hF: 'claw', legs: 'hang', tail: 'puff', back: 1 },   // arms up beside the head, not across the face
-    yawn: { lean: -0.08, head: [6, -286, -0.2], aN: [-168, -352], aF: [192, -340], bN: 24, bF: -24, hN: 'fist', hF: 'fist', tail: 'straight', back: 1 },
-    wave: { aN: [-104, -92], aF: [190, -316], bF: -34, hF: 'open' },
-    hug: { aN: [70, -120], aF: [20, -150], bN: 40, bF: 30, front: 1, holdAt: [40, -150], hF: 'none', head: [6, -282, 0.1] },
+    cling: { sq: 1.12, head: [8, -300, 0], aN: [-176, -440], aF: [196, -440], bN: -60, bF: 60, hN: 'claw', hF: 'claw', legs: 'hang', tail: 'puff', back: 1 },   // arms up beside the head, not across the face
+    // raised arms leave the body under the jowls and bow outward past the cheeks (straight up they'd sprout from behind the head)
+    yawn: { lean: -0.08, head: [6, -286, -0.2], aN: [-230, -280], aF: [230, -280], bN: -80, bF: 80, hN: 'fist', hF: 'fist', tail: 'straight' },
+    wave: { aN: [-104, -92], aF: [232, -300], bF: 70, hF: 'open' },
+    hug: { aN: [72, -72], aF: [20, -104], bN: 40, bF: 30, front: 1, holdAt: [36, -96], hF: 'none', head: [6, -282, 0.1] },
     mic: { aN: [-150, -160], aF: [118, -214], bN: 30, bF: -40, hN: 'open', front: 1, holdAt: [118, -214], holdOne: 2, lean: 0.04 },
     facepalm: { aN: [-104, -92], aF: [40, -290], bF: 60, hF: 'palm', front: 1, head: [12, -278, 0.14] },
-    slump: { lean: 0.16, head: [34, -262, 0.26], aN: [-86, -70], aF: [112, -66], bN: 10, bF: -10, tail: 'down' },
+    slump: { lean: 0.12, head: [24, -270, 0.18], aN: [-86, -70], aF: [112, -66], bN: 10, bF: -10, tail: 'down' },
   };
   /* paws: wrist at the origin, pointing +x. A mitten that widens out of the arm and ends in three rounded toes
      (toe centres on a fan, k = how far the toes reach). Outline is left open at the wrist so it flows into the arm. */
@@ -272,9 +283,10 @@
     for (let i = N; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]); ctx.closePath(); ink(ctx, P.fur, 9);
     for (const u of [0.3, 0.48, 0.66, 0.84]) { const q = qpt(a, c, b, u), hw = wAt(u) / 2; ctx.beginPath(); ctx.moveTo(q.x + q.nx * hw, q.y + q.ny * hw); ctx.lineTo(q.x - q.nx * hw * 0.1, q.y - q.ny * hw * 0.1); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = hw * 0.62; ctx.stroke(); }
   }
+  const bodyPts = (sq) => { const mp = (p) => [p[0] * (1 + (1 - sq) * 0.45), -22 + (p[1] + 22) * sq]; return bo([[-50, -212], [44, -214], [86, -160], [110, -96], [96, -44], [36, -22], [-46, -22], [-100, -42], [-114, -96], [-88, -160]], 61, 1.2).map(mp); };
   function catBody(ctx, sq) {
     const mp = (p) => [p[0] * (1 + (1 - sq) * 0.45), -22 + (p[1] + 22) * sq];
-    const pts = bo([[-50, -212], [44, -214], [86, -160], [110, -96], [96, -44], [36, -22], [-46, -22], [-100, -42], [-114, -96], [-88, -160]], 61, 1.2).map(mp);
+    const pts = bodyPts(sq);
     U.curve(ctx, pts, true); ink(ctx, P.fur, 10);
     ctx.save(); U.curve(ctx, pts, true); ctx.clip(); ctx.fillStyle = INK;
     [[[-134, -172], [-60, -154], [-134, -146]], [[-146, -128], [-64, -112], [-146, -102]], [[-146, -84], [-66, -72], [-142, -58]]].forEach((m) => { U.poly(ctx, m.map(mp)); ctx.fill(); });
@@ -334,14 +346,16 @@
     if (p.lie) return catLie(ctx, o, p.lie, ex, t, hair);
     open(ctx, o);
     ctx.translate(p.dx, p.dy); ctx.rotate(p.rot);
-    const S_N = [-56, -22 + (-176 + 22) * p.sq], S_F = [64, -22 + (-172 + 22) * p.sq];
+    // shoulders sit on the sides of the pear body just under the jowls — never inside the face (arms rooted at the chin looked like they grew out of his cheeks)
+    const S_N = [-70, -22 + (-150 + 22) * p.sq], S_F = [72, -22 + (-148 + 22) * p.sq];
+    const inBody = () => U.curve(ctx, bodyPts(p.sq), true);
     const torso = () => { ctx.save(); ctx.translate(0, -40); ctx.rotate(p.lean); ctx.translate(0, 40); };
     const drawHold = () => {
       if (!o.hold) return; ctx.save(); ctx.translate(p.holdAt[0], p.holdAt[1]);
-      if (typeof o.hold === 'function') o.hold(ctx); else if (GF.prop[o.hold]) { const save = [K, BS]; GF.prop[o.hold](ctx, Object.assign({ x: 0, y: o.hold === 'fork' || o.hold === 'mic' ? 20 : 34, s: o.holdS || HOLD_S[o.hold] || 1, t }, o.holdO || {})); K = save[0]; BS = save[1]; }
+      if (typeof o.hold === 'function') o.hold(ctx); else if (GF.prop[o.hold]) { const save = [K, BS]; GF.prop[o.hold](ctx, Object.assign({ x: 0, y: o.hold === 'fork' || o.hold === 'mic' ? 20 : 34, s: o.holdS || HOLD_S[o.hold] || 1, t, rot: p.holdRot || 0 }, o.holdO || {})); K = save[0]; BS = save[1]; }
       ctx.restore();
     };
-    const arm = (S, H, bend, kind) => { if (kind === 'none' && !bend) return; const r = limb(ctx, S, H, bend, 30, P.fur, 16); hand(ctx, H[0], H[1], r.ang, kind, P.fur); };
+    const arm = (S, H, bend, kind) => { if (kind === 'none' && !bend) return; const r = limb(ctx, S, H, bend, 30, P.fur, 22, inBody); hand(ctx, H[0], H[1], r.ang, kind, P.fur); };
     if (part !== 'arms') {
       legs(ctx, p.legs === 'kick' || p.legs === 'walk' || p.legs === 'hang' || p.legs === 'lie' ? 'none' : p.legs, t);
       torso();
@@ -632,7 +646,8 @@
       // shaggy hair
       ctx.beginPath(); ctx.moveTo(-86, 8); ctx.quadraticCurveTo(-118, -36, -98, -70); ctx.quadraticCurveTo(-104, -114, -54, -112); ctx.quadraticCurveTo(-30, -142, 10, -120); ctx.quadraticCurveTo(52, -140, 72, -102); ctx.quadraticCurveTo(108, -84, 94, -50);
       ctx.quadraticCurveTo(96, -28, 82, -22); ctx.quadraticCurveTo(64, -50, 40, -42); ctx.quadraticCurveTo(14, -58, -12, -42); ctx.quadraticCurveTo(-40, -50, -52, -26); ctx.quadraticCurveTo(-70, -22, -70, -2); ctx.closePath(); ink(ctx, HR, 9);
-      arc(ctx, -40, -84, 22, 16, Math.PI * 1.1, Math.PI * 1.8, 3.5); arc(ctx, 26, -90, 24, 16, Math.PI * 1.1, Math.PI * 1.8, 3.5);
+      // hair strands run with the shag (the old floating arcs read as eyebrows painted on the hair)
+      [[-58, -96, -40, -76, -44, -56], [-14, -112, 4, -92, 0, -66], [34, -114, 54, -94, 52, -70]].forEach((q) => { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.quadraticCurveTo(q[2], q[3], q[4], q[5]); line(ctx, 3.5); });
       // big round strip eyes (touching), small pupils
       U.ell(ctx, 50, -2, 22, 29); ink(ctx, P.white, 6); U.ell(ctx, 4, 0, 26, 32); ink(ctx, P.white, 6);
       const py = ex === 'worried' ? 2 : 8; U.ell(ctx, 12, py, 5.5, 7.5); ctx.fillStyle = INK; ctx.fill(); U.ell(ctx, 54, py - 1, 5, 7); ctx.fill();
@@ -693,7 +708,16 @@
     ctx.beginPath(); ctx.moveTo(-18, -8); ctx.bezierCurveTo(-60, -4, -40, -40, -74, -30); line(ctx, 4);
     U.ell(ctx, -8, -3, 12, 6); ink(ctx, P.pink, 4); U.ell(ctx, 12, -3, 12, 6); ink(ctx, P.pink, 4);
     U.ell(ctx, 0, -28, 22, 26); ink(ctx, G, 6); U.ell(ctx, 4, -24, 11, 15); ctx.fillStyle = P.white; ctx.fill();
-    seg(ctx, -16, -36, -30, -22, 6); if (wave) { const a = Math.floor(t * 6) % 2 ? -1.0 : -0.5; seg(ctx, 16, -40, 16 + Math.cos(a) * 26, -40 + Math.sin(a) * 26, 6); U.circ(ctx, 16 + Math.cos(a) * 28, -40 + Math.sin(a) * 28, 6); ink(ctx, P.pink, 3); } else seg(ctx, 16, -36, 28, -22, 6);
+    // little furry arms (grey, outlined, pink paw pads) rooted at the shoulders, not ink sticks
+    const mArm = (S, H, bend) => { limb(ctx, S, H, bend, 8, G); U.circ(ctx, H[0], H[1], 5.5); ink(ctx, P.pink, 3); };
+    const carry = o.pose === 'carry';
+    if (carry) {   // far paw under the wedge, cheese, near paw on its heel
+      mArm([16, -38], [44, -20], -4);
+      ctx.save(); ctx.translate(34, -26); U.poly(ctx, [[-16, 10], [24, 2], [-8, -14]]); ink(ctx, '#ffd23f', 4); U.circ(ctx, -1, 1, 2.8); ctx.fillStyle = '#e0a800'; ctx.fill(); U.circ(ctx, 9, 3, 2.2); ctx.fill(); ctx.restore();
+      mArm([-12, -40], [16, -20], 6);
+    }
+    else if (wave) { const a = Math.floor(t * 6) % 2 ? -2.4 : -2.8; mArm([-14, -42], [-14 + Math.cos(a) * 30, -42 + Math.sin(a) * 30], 4); mArm([14, -40], [24, -18], -4); }   // waves with the back paw so it never crosses the snout
+    else { mArm([-14, -40], [-22, -18], 4); mArm([14, -40], [24, -18], -4); }
     U.circ(ctx, -20, -82, 15); ink(ctx, G, 5); U.circ(ctx, -20, -82, 8); ctx.fillStyle = P.pink; ctx.fill(); U.circ(ctx, 14, -86, 15); ink(ctx, G, 5); U.circ(ctx, 14, -86, 8); ctx.fillStyle = P.pink; ctx.fill();
     ctx.beginPath(); ctx.moveTo(-26, -64); ctx.quadraticCurveTo(-24, -84, 0, -82); ctx.quadraticCurveTo(24, -80, 40, -58); ctx.quadraticCurveTo(20, -44, -4, -46); ctx.quadraticCurveTo(-24, -48, -26, -64); ctx.closePath(); ink(ctx, G, 6);
     U.circ(ctx, 40, -58, 5); ctx.fillStyle = INK; ctx.fill(); U.circ(ctx, 6, -66, 3.5); ctx.fill(); U.circ(ctx, 20, -66, 3.5); ctx.fill();

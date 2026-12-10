@@ -10,6 +10,7 @@
   const bz = (ctx, t, o) => Beerus.draw(ctx, Object.assign({ t, talk: mouth(t) }, o));
   const bh = (ctx, t, o) => Beerus.head(ctx, Object.assign({ t, talk: mouth(t) }, o));
   const INK = '#1c130b';
+  const WAVE = Object.assign({}, Beerus.POSES.wave, { L: Object.assign({}, Beerus.POSES.wave.L, { hand: 'open' }) });   /* dismissive wave with an open hand (the stock limp hand read as a raised clawed fist) */
 
   function label(ctx, text, x, y, px, a, o = {}) {
     if (a <= 0.004) return;
@@ -63,7 +64,7 @@
     ctx.save(); U.poly(ctx, [[0, 0], [1090, 0], [830, H], [0, H]]); ctx.clip(); ctx.translate((sl - 1) * 600, 0);
     FX.space(ctx, t, { hue: 'purple', px: lt * 18 }); FX.rays(ctx, 440, 520, t, { a: 0.16, col: '#c080ff' });
     FX.aura(ctx, 450, 1250, 900, 1350, t, { pow: 0.85 });
-    Beerus.head(ctx, { x: 430, y: 690, s: 2.6, flip: true, expr: 'smirk', t, look: [0.7, 0] });
+    Beerus.head(ctx, { x: 430, y: 610, s: 2.6, flip: true, expr: 'smirk', t, look: [0.7, 0] });   // high enough that the name plate sits under his chin, not over his mouth
     ctx.restore();
     ctx.save(); U.poly(ctx, [[1090, 0], [W, 0], [W, H], [830, H]]); ctx.clip(); ctx.translate((1 - sl) * 600, 0);
     ctx.fillStyle = '#fbe58c'; ctx.fillRect(700, 0, 1300, H); Comic.dots(ctx, 780, 0, 1200, H, { color: '#f08a1c', size: 24, alpha: 0.32 });
@@ -71,7 +72,7 @@
     ctx.restore();
     ctx.lineCap = 'butt'; ctx.strokeStyle = '#0c0812'; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(1094, -20); ctx.lineTo(826, H + 20); ctx.stroke();
     FX.bolt(ctx, 1094, -20, 826, H + 20, Math.floor(t * 10), { w: 7, col: '#ffffff' });
-    B.slam(ctx, 'BEERUS', 330, 880, 124, lt - 0.25, { hold: 99 });
+    B.slam(ctx, 'BEERUS', 330, 950, 116, lt - 0.25, { hold: 99 });
     B.slam(ctx, 'VS', 962, 540, 170, lt - 1.05, { col: 'white', font: 'Anton', hold: 99 });
     Comic.sfx(ctx, 'GARFIELD', 1500, 880, { size: 180, rot: -0.04, fill: '#f7941d', at: 1.8, t: lt });
     label(ctx, 'THE RAP BATTLE', 960, 150, 58, U.clamp((lt - 2.7) / 0.4), { font: 'Anton', weight: 400, ls: 10, col: '#ffffff' });
@@ -111,13 +112,13 @@
   B.shot('r1_02', (ctx, lt, p, t) => {
     const k = U.smooth(U.inv(1.0, 1.5, lt));
     B.cosmos(ctx, t, { px: lt * 40 });
-    [[400, 300], [1520, 250], [290, 740], [1640, 720], [960, 150]].forEach(([x, y], i) => {
+    [[400, 300], [1520, 250], [290, 740], [1640, 720], [700, 150]].forEach(([x, y], i) => {   // none of them between his ears
       const d = lt - (0.1 + i * 0.26);
       if (d < 0) B.hourglass(ctx, x, y, 1.5, t); else if (d < 0.55) { FX.glow(ctx, x, y, 300 * (1 - d * 0.8), '#ffb0ff', 1 - d); FX.ring(ctx, x, y, d * 520, 1 - d * 1.8, {}); }
     });
     FX.aura(ctx, 960, 1020, 540, 880, t, { pow: 0.25 + 0.95 * k });
     bz(ctx, t, { x: 960, y: 1010, s: 0.86, pose: ['yawn', 'power', k], expr: ['yawn', 'annoyed', k] });
-    B.slam(ctx, '39 YEARS', 400, 520, 124, lt - 0.05, { hold: 1.5, rot: -0.06 });
+    B.slam(ctx, '39 YEARS', 420, 520, 98, lt - 0.05, { hold: 1.5, rot: -0.06 });
     B.slam(ctx, 'OF SLUMBER', 1520, 520, 82, lt - 0.75, { hold: 1.2, rot: 0.05, col: 'white' });
   });
   // "Now I'm standing face-to-face with an overweight facade."
@@ -125,7 +126,7 @@
     const sl = U.ease.out(U.clamp(lt / 0.3));
     ctx.save(); U.poly(ctx, [[0, 0], [1060, 0], [860, H], [0, H]]); ctx.clip(); ctx.translate((sl - 1) * 500, 0);
     FX.space(ctx, t, { hue: 'purple', px: lt * 30 }); FX.aura(ctx, 500, 1250, 1000, 1400, t, { pow: 0.8 });
-    bh(ctx, t, { x: 470, y: 660, s: 2.8, flip: true, expr: 'cold', look: [0.8, 0.1] });
+    bh(ctx, t, { x: 470, y: 610, s: 2.8, flip: true, expr: 'cold', look: [0.8, 0.1] });
     ctx.restore();
     ctx.save(); U.poly(ctx, [[1060, 0], [W, 0], [W, H], [860, H]]); ctx.clip(); ctx.translate((1 - sl) * 500, 0);
     ctx.fillStyle = '#bfe3f2'; ctx.fillRect(700, 0, 1300, H); Comic.dots(ctx, 780, 0, 1200, H, { color: '#3a7fb0', size: 22, alpha: 0.2 });
@@ -154,16 +155,17 @@
       room(c, w, h, '#d6cbf2', 0.82, '#b98a5a');
       GF.prop.stairs(c, { x: w * 0.68, y: h * 0.82, w: 540, h: 400, steps: 6 });
       GF.cat(c, { x: w * 0.2, y: h * 0.9, s: 0.86, pose: 'slump', expr: 'sad', t });
-      GF.prop.sweat(c, { x: w * 0.2 + 110, y: h * 0.9 - 330, t, s: 1.3 });
+      GF.prop.sweat(c, { x: w * 0.2 + 240, y: h * 0.9 - 240, t, s: 1.3 });   /* off his brow on the stairs side, clear of the ears and of the thought bubble's trail */
       if (lt > 1.1) Comic.bubble(c, { kind: 'thought', text: 'Maybe tomorrow.', x: w * 0.3, y: 40, w: 300, size: 36, tail: [w * 0.26, h * 0.4], grow: U.ease.outBack(U.clamp((lt - 1.1) / 0.25)) });
     });
-    bz(ctx, t, { x: 1570, y: 1060, s: 0.8, pose: of ? 'wave' : 'cross', expr: of ? 'bored' : 'annoyed', look: [-0.8, 0.2] });
+    bz(ctx, t, { x: 1570, y: 1060, s: 0.8, pose: of ? WAVE : 'cross', expr: of ? 'bored' : 'annoyed', look: [-0.8, 0.2] });
     if (of) B.slam(ctx, 'OF STAIRS.', 1480, 230, 92, t - s('r1_06'), { col: 'white', hold: 0.9, rot: 0.04 });
   });
   // "With a flick of my finger, a Super Saiyan fell,"
   B.shot('r1_07', (ctx, lt, p, t) => {
     const tf = wS('r1_07', 5) - s('r1_07'), d = lt - tf;
-    B.cam(ctx, { x: 960 + (d > 0 ? Math.min(d, 1) * 140 : 0), y: 560, z: 1.03, shake: d > 0 ? Math.max(0, 28 * (1 - d / 0.6)) : 0, t }, () => {
+    const px = d > 0 ? Math.min(d, 1) * 140 : 0, sh = d > 0 ? Math.max(0, 28 * (1 - d / 0.6)) : 0;
+    B.cam(ctx, { x: 960 + px, y: 560, z: Math.max(1.03, (966 + sh) / (960 - px)), shake: sh, t }, () => {   // zoom in as the camera pans so the backdrop always fills the right edge
       B.waste(ctx, t, { pow: 0.7 });
       if (d > 0) FX.streaks(ctx, t, { col: '#ffe9a0', n: 26 });
       bz(ctx, t, { x: 520, y: 990, s: 0.84, flip: true, pose: ['stand', 'flick', U.ease.out(U.clamp((d + 0.24) / 0.2))], expr: 'bored' });
@@ -180,25 +182,25 @@
     B.cosmos(ctx, t, { px: 420 + lt * 20 });
     B.vision(ctx, { x: 1190, y: 490, w: 900, h: 600, rot: 0.02, t, pop: lt / 0.3, label: 'EARTH · THE VET' }, (c, w, h) => {
       room(c, w, h, '#bfeedd', 0.84, '#9fb8c8');
-      GF.prop.table(c, { x: w * 0.36, y: h * 0.72, w: 420, h: 26, color: '#dfe6ea', legs: h * 0.12 - 22 });
-      GF.cat(c, { x: w * 0.36, y: 14 + 445 * 0.88, s: 0.88, pose: 'cling', expr: 'shock', t });
+      GF.prop.table(c, { x: w * 0.36, y: h * 0.73, w: 420, h: 26, color: '#dfe6ea', legs: h * 0.11 - 22 });
+      GF.cat(c, { x: w * 0.36, y: -8 + 445 * 0.8, s: 0.8, pose: 'cling', expr: 'shock', t });   /* claws hooked just above the panel's top edge, so his dangling feet hang clear of the table instead of sinking into it */
       const jab = Math.sin(t * 9) * 8;
       U.rrect(c, w * 0.74 + jab, h * 0.47, w * 0.4, 84, 30); GF.ink(c, '#ffffff', 9);
-      U.ell(c, w * 0.74 + jab, h * 0.47 + 42, 46, 40); GF.ink(c, '#9fd0e8', 9);
-      GF.prop.syringe(c, { x: w * 0.64 + jab, y: h * 0.47 + 62, s: 1.5, rot: Math.PI, t });
+      GF.prop.syringe(c, { x: w * 0.74 - 80 + jab, y: h * 0.47 + 12, s: 1.5, rot: Math.PI, t });
+      U.ell(c, w * 0.74 + jab, h * 0.47 + 42, 46, 40); GF.ink(c, '#9fd0e8', 9);   /* the gloved fist closes over the barrel's back end (drawn after the syringe) */
       Comic.sfx(c, 'YEEOW!', w * 0.74, 120, { size: 92, rot: 0.07, fill: '#ff5a3c', at: s('r1_08') + 0.45, t });
     });
-    bh(ctx, t, { x: 300, y: 660, s: 2.8, flip: true, expr: 'smirk', look: [0.8, -0.2] });
+    bh(ctx, t, { x: 300, y: 610, s: 2.8, flip: true, expr: 'smirk', look: [0.8, -0.2] });
   });
   // "I've brought monarchs to their knees, made their kingdoms disappear,"
   B.shot('r1_09', (ctx, lt, p, t) => {
     const k2 = U.smooth(U.inv(1.35, 2.6, lt));
-    B.cam(ctx, { x: 960, y: U.lerp(610, 530, p), z: 1.06 }, () => {
+    B.cam(ctx, { x: 960, y: U.lerp(556, 530, p), z: 1.04 }, () => {   // framed so his ear tips stay under the letterbox
       FX.sky(ctx, t, { y: 800, c1: '#1a0612', c2: '#6a1c2a', c3: '#e08a4a', speed: 1 }); FX.glow(ctx, 960, 760, 900, '#ffb060', 0.3);
       [[250, 1], [1670, 2]].forEach(([cx, sd]) => { ctx.save(); ctx.globalAlpha = 1 - k2; castle(ctx, cx, 804, 1.25); ctx.restore(); FX.dustAway(ctx, cx - 210, 400, 420, 400, k2, { seed: sd, col: '#ffc890', n: 160 }); });
       FX.ground(ctx, t, { y: 800, glow: 0.5 });
       FX.aura(ctx, 960, 850, 520, 880, t, { pow: 0.85 });
-      bz(ctx, t, { x: 960, y: 840, s: 0.8, pose: 'regal', expr: 'cold', rim: '#ffb060' });
+      bz(ctx, t, { x: 960, y: 850, s: 0.74, pose: 'regal', expr: 'cold', rim: '#ffb060' });
       [[400, 0], [730, 0], [1200, 1], [1520, 1]].forEach(([x, f], i) => {
         const a = DB.saiyan(ctx, { x, y: 1090, s: 0.74, who: i % 2 ? 'vegeta' : 'goku', hair: 'black', pose: 'kneel', sil: '#0b0512', flip: !!f, t: 0 });
         ctx.save(); ctx.translate(a.head[0], a.head[1] - 86); ctx.rotate((f ? 1 : -1) * 0.25); B.crown(ctx, 0, 0, 0.95, '#e8b83a'); ctx.restore();
@@ -214,7 +216,7 @@
       GF.prop.scale(c, { x: w * 0.42, y: h * 0.93, s: 1.7, needle: (lt * 1.9) % 1 });
       GF.cat(c, { x: w * 0.42, y: h * 0.93 - 92, s: 0.92, pose: 'stand', expr: 'shock', hair: 1, t });
       Comic.sfx(c, 'CREEEAK', w * 0.8, h * 0.72, { size: 70, rot: -0.1, fill: '#ffd23f', at: s('r1_10') + 0.5, t });
-      if (lt > 1.2) Comic.bubble(c, { kind: 'speech', text: 'One at a time, please!', x: w * 0.62, y: 50, w: 300, size: 34, tail: [w * 0.5, h * 0.86], grow: U.ease.outBack(U.clamp((lt - 1.2) / 0.25)) });
+      if (lt > 1.2) Comic.bubble(c, { kind: 'speech', text: 'One at a time, please!', x: w * 0.62, y: 50, w: 300, size: 34, tail: [w * 0.555, h * 0.86], grow: U.ease.outBack(U.clamp((lt - 1.2) / 0.25)) });   /* the scale talks: tail lands on its right end, clear of his arm */
     });
     bz(ctx, t, { x: 1560, y: 1060, s: 0.8, pose: 'shrug', expr: 'smirk', look: [-0.8, 0.1] });
   });
@@ -239,10 +241,10 @@
       room(c, w, h, '#c3e6b6', 0.8, '#d9a066');
       GF.cat(c, { x: w * 0.3, y: h * 0.93, s: 0.92, pose: 'lieside', expr: 'smug', t });
       GF.mouse(c, { x: w * 0.82, y: h * 0.93, s: 1.6, flip: true, pose: 'wave', t });
-      if (lt > 0.6) Comic.bubble(c, { kind: 'speech', text: 'Morning, Garfield!', x: w * 0.56, y: h * 0.36, w: 300, size: 32, tail: [w * 0.8, h * 0.68], grow: U.ease.outBack(U.clamp((lt - 0.6) / 0.25)) });
+      if (lt > 0.6) Comic.bubble(c, { kind: 'speech', text: 'Morning, Garfield!', x: w * 0.56, y: h * 0.36, w: 300, size: 32, tail: [w * 0.8, h * 0.635], grow: U.ease.outBack(U.clamp((lt - 0.6) / 0.25)) });   /* stops just above the mouse's head instead of stabbing its ear */
       if (lt > 1.5) Comic.bubble(c, { kind: 'thought', text: 'Chasing is cardio.', x: w * 0.05, y: 34, w: 330, size: 34, tail: [w * 0.3, h * 0.5], grow: U.ease.outBack(U.clamp((lt - 1.5) / 0.25)) });
     });
-    bh(ctx, t, { x: 300, y: 660, s: 2.8, flip: true, expr: 'annoyed', look: [0.8, -0.1] });
+    bh(ctx, t, { x: 300, y: 610, s: 2.8, flip: true, expr: 'annoyed', look: [0.8, -0.1] });
   });
   // "You're a failure as a feline, an embarrassment in fur,"
   B.shot('r1_13', (ctx, lt, p, t) => {
@@ -260,9 +262,10 @@
     B.cosmos(ctx, t, { hue: 'gold', px: lt * 30, planets: false });
     FX.glow(ctx, 620, 600, 700, '#ffb040', 0.25);
     DB.champa(ctx, { x: 640, y: 1010, s: 1.25, eat: true, expr: 'grin', t, talk: 0.5 + 0.5 * Math.sin(t * 14) });
+    ctx.fillStyle = '#2e1a10'; for (const lx of [150, 470]) ctx.fillRect(lx, 900, 26, 200);   // a little banquet table under the puddings, not a floating tray
     ctx.fillStyle = '#4a2a1a'; U.rrect(ctx, 120, 880, 400, 46, 10); ctx.fill(); ctx.fillStyle = '#e8b83a'; ctx.fillRect(120, 880, 400, 8);
     [0, 1, 2, 3, 4].forEach((i) => DB.pudding(ctx, { x: 190 + (i % 3) * 110 + (i > 2 ? 55 : 0), y: i > 2 ? 792 : 880, s: 1.25 }));
-    bz(ctx, t, { x: 1500, y: 1050, s: 0.82, pose: 'wave', expr: 'annoyed', look: [-0.9, 0.1] });
+    bz(ctx, t, { x: 1500, y: 1050, s: 0.82, pose: WAVE, expr: 'annoyed', look: [-0.9, 0.1] });
     const a = U.clamp((lt - 0.3) / 0.3);
     const nx = 862;   // name plate sits in the clear sky between Champa and Beerus (it used to cover Champa's ear and drumstick)
     if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,6,24,0.8)'; U.rrect(ctx, nx, 150, 560, 104, 10); ctx.fill(); ctx.fillStyle = '#e8b83a'; ctx.fillRect(nx, 150, 10, 104); ctx.restore(); }
@@ -342,9 +345,9 @@
     const b = Show.beat(t), clap = Math.sin(Math.min(1, b.ph * 2.4) * Math.PI);
     B.cam(ctx, { x: 960, y: 430, z: 1.42 + 0.05 * p }, () => {
       B.hall(ctx, t, { px: 60, dim: 0.2 });
+      B.slam(ctx, 'HOW IMPRESSIVE!', 960, 150, 66, lt - 0.05, { col: 'white', hold: 1.1 });   // behind him: the ears stand in front of the title
       bz(ctx, t, { x: 960, y: 1070, s: 0.9, pose: ['clap', 'stand', 0.26 * (1 - clap)], expr: 'smirk' });
     });
-    B.slam(ctx, 'HOW IMPRESSIVE!', 960, 190, 92, lt - 0.05, { col: 'white', hold: 1.1 });
   });
   // "Your teddy bear, your television, your pathetic little throne,"
   B.shot('r1_21', (ctx, lt, p, t) => {
@@ -379,11 +382,12 @@
       B.waste(ctx, t, { pow: 1.3 });
       FX.rays(ctx, 960, 420, t, { a: 0.14, col: '#e0a0ff' });
       FX.aura(ctx, 960, 1020, 620, 960, t, { pow: 1.25 });
+      B.slam(ctx, 'LORD OF DESTRUCTION', 960, 210, 108, lt - tl, { hold: 2.2 });   // poster-style: the title sits behind his ears instead of slicing across them
       const a = bz(ctx, t, { x: 960, y: 1000, s: 0.9, pose: 'orb', expr: 'smirk', rim: '#e9a0ff' });
-      FX.orb(ctx, a.handL[0], a.handL[1] - 90, 80 + 10 * B.pulse(t), t, {});
-      FX.storm(ctx, 960, 500, 620, t, { n: 5 }); FX.embers(ctx, t, { n: 70 });
+      const fc = [a.head[0], a.head[1] - 36, 136];   // lightning keeps off his face
+      FX.orb(ctx, a.handL[0], a.handL[1] - 90, 80 + 10 * B.pulse(t), t, { avoid: fc });
+      FX.storm(ctx, 960, 500, 620, t, { n: 5, avoid: fc }); FX.embers(ctx, t, { n: 70 });
     });
-    B.slam(ctx, 'LORD OF DESTRUCTION', 960, 200, 108, lt - tl, { hold: 2.2 });
     FX.flash(ctx, 0.8 * (1 - lt / 0.3), '#f0c8ff');
   });
   // "You declare yourself exhausted after being up for days?" / "Hours?" / "Minutes?" / "Oh, forget it."
@@ -391,12 +395,13 @@
     const fg = t >= s('r1_27') - 0.05, w24 = Show.L('r1_24').words;
     B.cam(ctx, { x: 960, y: 500, z: 1.1 }, () => {
       B.hall(ctx, t, { px: -80, dim: 0.3 });
-      bz(ctx, t, { x: 540, y: 1130, s: 1.0, flip: true, pose: fg ? ['chin', 'facepalm', U.ease.out(U.clamp((t - s('r1_27') + 0.05) / 0.25))] : 'chin', expr: fg ? 'annoyed' : 'curious', look: [0.7, -0.1] });
+      const chin = Object.assign({}, Beerus.POSES.chin, { L: Object.assign({}, Beerus.POSES.chin.L, { ikHead: [-28, 142] }) });   /* fist under the chin, not over the mouth he is talking with */
+      bz(ctx, t, { x: 540, y: 1130, s: 1.0, flip: true, pose: fg ? [chin, 'facepalm', U.ease.out(U.clamp((t - s('r1_27') + 0.05) / 0.25))] : chin, expr: fg ? 'annoyed' : 'curious', look: [0.7, -0.1] });
       B.vision(ctx, { x: 1370, y: 400, w: 640, h: 430, rot: 0.03, t, pop: lt / 0.3, label: 'EARTH · LIVE' }, (c, w, h) => {
         room(c, w, h, '#d6cbf2', 0.76, '#d9a066');
         const up = t < s('r1_25');
         GF.prop.bed(c, { x: w * 0.42, y: h - 30, s: 1.25, layer: 'back' });
-        GF.cat(c, { x: w * 0.4, y: h - 76, s: up ? 0.6 : 0.8, pose: up ? 'yawn' : 'sleep', expr: up ? 'yawn' : 'asleep', t });
+        GF.cat(c, { x: w * 0.4, y: h - 76, s: up ? 0.62 : 0.7, pose: up ? Object.assign({}, GF.POSES.yawn, { tail: 'none' }) : 'sleep', expr: up ? 'yawn' : 'asleep', t });   /* tail stays under the blanket (it poked out as a stray stub); near-equal scales so he doesn't grow when he drops off */
         GF.prop.bed(c, { x: w * 0.42, y: h - 30, s: 1.25, layer: 'front' });
         GF.prop.clock(c, { x: w * 0.86, y: h - 36, s: 1.15, t });
       });
@@ -436,8 +441,9 @@
       FX.aura(ctx, 1080, 1020, 620, 960, t, { pow: 0.9 + 0.6 * g });
       const a = bz(ctx, t, { x: 1080, y: 1000, s: 0.9, pose: ['stand', 'hakai', U.ease.out(U.clamp(lt / 0.5))], expr: g > 0.45 ? 'grin' : 'smirk', rim: '#e9a0ff' });
       const r = 26 + 240 * g * g;
-      FX.orb(ctx, a.handL[0] - r * 0.95, a.handL[1], r, t, { pow: 1 });
-      FX.storm(ctx, a.handL[0] - r, a.handL[1], 200 + r * 1.6, t, { n: 4 + Math.floor(g * 5), rate: 10 });
+      const fc = [a.head[0], a.head[1] - 36, 136];
+      FX.orb(ctx, a.handL[0] - r * 0.95, a.handL[1], r, t, { pow: 1, avoid: fc });
+      FX.storm(ctx, a.handL[0] - r, a.handL[1], 200 + r * 1.6, t, { n: 4 + Math.floor(g * 5), rate: 10, avoid: fc });
       FX.embers(ctx, t, { n: 90, speed: 140 });
     });
   });

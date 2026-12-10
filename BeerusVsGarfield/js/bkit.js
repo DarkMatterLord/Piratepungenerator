@@ -78,7 +78,7 @@
     U.poly(ctx, [[0, -700], [34, -640], [0, -580], [-34, -640]]); U.fs(ctx, '#f08020', dk, 4);
     // seat + armrests
     U.rrect(ctx, -200, -330, 400, 70, 18); U.fs(ctx, '#6a2ab8', dk, 5); U.rrect(ctx, -210, -270, 420, 240, 14); U.fs(ctx, '#3a2466', dk, 5);
-    for (const sg of [-1, 1]) { U.rrect(ctx, sg * 230 - 44, -430, 88, 400, 20); U.fs(ctx, '#4a2f86', dk, 5); U.rrect(ctx, sg * 230 - 54, -456, 108, 44, 18); U.fs(ctx, gold, dk, 5); }
+    for (const sg of [-1, 1]) { U.rrect(ctx, sg * 230 - 44, -380, 88, 350, 20); U.fs(ctx, '#4a2f86', dk, 5); U.rrect(ctx, sg * 230 - 54, -404, 108, 42, 18); U.fs(ctx, gold, dk, 5); }   // armrests at a seated elbow's height
     ctx.restore();
   };
   B.waste = (ctx, t, o = {}) => {

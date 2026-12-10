@@ -9,7 +9,7 @@
    FX.glow(ctx, x, y, r, col, a)  additive radial glow
    FX.orb(ctx, x, y, r, t, o)     sphere of destruction, o.col, o.pow
    FX.bolt(ctx, x1,y1,x2,y2, seed, o)   one lightning bolt (o.w width, o.col, o.a, o.fork)
-   FX.storm(ctx, cx, cy, r, t, o) crackling bolts around a point (o.n, o.rate, o.col)
+   FX.storm(ctx, cx, cy, r, t, o) crackling bolts around a point (o.n, o.rate, o.col, o.avoid: [x,y,r] keep-out circle(s) e.g. a face)
    FX.rocks(ctx, t, o)            floating debris (o.n, o.rise, o.area [x,y,w,h], o.col)
    FX.embers(ctx, t, o)           rising sparks/dust motes (o.n, o.col, o.area, o.speed)
    FX.speed(ctx, cx, cy, t, o)    radial speed lines (o.n, o.col, o.inner, o.a)
@@ -197,13 +197,24 @@
     }
     ctx.restore();
   };
+  /* o.avoid: [x, y, r] or a list of them — a bolt whose straight run passes within r (+ jag margin) of the point is skipped */
+  function hits(av, x1, y1, x2, y2) {
+    const list = Array.isArray(av[0]) ? av : [av];
+    for (const c of list) {
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((c[0] - x1) * dx + (c[1] - y1) * dy) / L2));
+      if (Math.hypot(x1 + dx * u - c[0], y1 + dy * u - c[1]) < c[2] + Math.sqrt(L2) * 0.08) return true;
+    }
+    return false;
+  }
   FX.storm = (ctx, cx, cy, r, t, o = {}) => {
     const n = o.n || 4, rate = o.rate || 9, col = o.col || '#d070ff', pow = o.pow === undefined ? 1 : o.pow;
     for (let i = 0; i < n; i++) {
       const tt = t * rate + i * 0.37, fr = Math.floor(tt), life = tt - fr, seed = fr * 17.3 + i * 101.7;
       if (U.hash(seed) > 0.62 * pow + 0.1) continue;
       const a1 = U.hash(seed + 1) * TAU, a2 = a1 + (U.hash(seed + 2) - 0.5) * 2.4, r1 = r * (o.inner === undefined ? 0.15 : o.inner) * (0.5 + U.hash(seed + 3)), r2 = r * (0.6 + 0.5 * U.hash(seed + 4));
-      FX.bolt(ctx, cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1 * (o.sy || 1), cx + Math.cos(a2) * r2, cy + Math.sin(a2) * r2 * (o.sy || 1), seed, { w: (o.w || 3) * (0.6 + U.hash(seed + 5)), col, a: (1 - life) * (o.a === undefined ? 1 : o.a), fork: o.fork === undefined ? 1 : o.fork });
+      const x1 = cx + Math.cos(a1) * r1, y1 = cy + Math.sin(a1) * r1 * (o.sy || 1), x2 = cx + Math.cos(a2) * r2, y2 = cy + Math.sin(a2) * r2 * (o.sy || 1);
+      if (o.avoid && hits(o.avoid, x1, y1, x2, y2)) continue;   // never crackle across a face
+      FX.bolt(ctx, x1, y1, x2, y2, seed, { w: (o.w || 3) * (0.6 + U.hash(seed + 5)), col, a: (1 - life) * (o.a === undefined ? 1 : o.a), fork: o.fork === undefined ? 1 : o.fork });
     }
   };
 
@@ -225,7 +236,7 @@
     }
     ctx.strokeStyle = U.rgba('#ffffff', 0.5); ctx.lineWidth = Math.max(1.5, r * 0.035); U.circ(ctx, x, y, r * pulse); ctx.stroke();
     ctx.restore();
-    if (o.bolts !== 0) FX.storm(ctx, x, y, r * 2.4, t, { n: o.bolts || 3, rate: 12, col: '#e9a0ff', w: Math.max(1.2, r * 0.035), inner: 0.38, pow, fork: 1 });
+    if (o.bolts !== 0) FX.storm(ctx, x, y, r * 2.4, t, { n: o.bolts || 3, rate: 12, col: '#e9a0ff', w: Math.max(1.2, r * 0.035), inner: 0.38, pow, fork: 1, avoid: o.avoid });
   };
 
   function rockPath(ctx, r, seed) {

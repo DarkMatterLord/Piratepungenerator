@@ -65,20 +65,20 @@
   const P = (x) => blend(BASE, Object.assign({}, BASE, x), 1);
   const POSES = {
     stand: P({}),
-    regal: P({ L: A(10, -22, 'none', 0, { back: 1 }), R: A(10, -22, 'none', 0, { back: 1 }), legL: { a1: 9, a2: 4, f1: 1, f2: 1 }, legR: { a1: 10, a2: 4, f1: 1, f2: 1 }, tilt: -3 }),
+    regal: P({ L: A(14, -80, 'none', 0, { back: 1 }), R: A(14, -80, 'none', 0, { back: 1 }), legL: { a1: 9, a2: 4, f1: 1, f2: 1 }, legR: { a1: 10, a2: 4, f1: 1, f2: 1 }, tilt: -3 }),
     orb: P({ lean: -2, L: A(62, 172, 'open', -6, { up: 1 }), R: A(24, -52, 'fist', 0), legL: { a1: 20, a2: 10, f1: 1, f2: 1 }, legR: { a1: 22, a2: 8, f1: 1, f2: 1 }, tilt: 3 }),
     point: P({ lean: -4, L: A(78, 96, 'point', 0), R: A(20, -40, 'fist', 0), tilt: -4, turn: 0.45 }),
     flick: P({ lean: -3, L: A(70, 104, 'flick', 0), R: A(14, 8, 'relaxed', 0), tilt: 2, turn: 0.4 }),
     hakai: P({ lean: -5, L: A(80, 92, 'palm', 84, { fs: 0.9, up: 1 }), R: A(22, -30, 'fist', 0), legL: { a1: 22, a2: 12, f1: 1, f2: 1 }, legR: { a1: 20, a2: 4, f1: 1, f2: 1 }, turn: 0.5 }),
-    cross: P({ L: A(26, -96, 'none', 0, { f1: 0.72, f2: 1.02 }), R: A(28, -100, 'tuck', 0, { f1: 0.78, f2: 1.02 }), tilt: -5, legL: { a1: 10, a2: 4, f1: 1, f2: 1 }, legR: { a1: 12, a2: 4, f1: 1, f2: 1 } }),
-    power: P({ L: A(38, -40, 'fist', 0), R: A(40, -44, 'fist', 0), legL: { a1: 26, a2: 6, f1: 1, f2: 1 }, legR: { a1: 26, a2: 6, f1: 1, f2: 1 }, nod: 6, turn: 0.1 }),
+    cross: P({ L: A(24, -94, 'none', 0, { f1: 0.74, f2: 1.22, under: 1 }), R: A(26, -101, 'fist', 0, { f1: 0.8, f2: 1.2, under: 1 }), tilt: -5, legL: { a1: 10, a2: 4, f1: 1, f2: 1 }, legR: { a1: 12, a2: 4, f1: 1, f2: 1 } }),
+    power: P({ L: A(46, -56, 'fist', 0, { f2: 0.84 }), R: A(46, -56, 'fist', 0, { f2: 0.84 }), legL: { a1: 26, a2: 6, f1: 1, f2: 1 }, legR: { a1: 26, a2: 6, f1: 1, f2: 1 }, nod: 6, turn: 0.1 }),
     shrug: P({ L: A(40, 118, 'open', -18, { up: 1 }), R: A(40, 118, 'open', -18, { up: 1 }), tilt: 7 }),
-    clap: P({ L: A(20, -112, 'palm', 30, { fs: 0.9 }), R: A(22, -108, 'palm', 30, { fs: 0.9 }), tilt: 6, turn: 0.3 }),
+    clap: P({ L: A(20, -108, 'fist', 0, { fs: 0.92 }), R: A(22, -104, 'palm', 24, { fs: 0.92, f2: 0.96 }), tilt: 6, turn: 0.3 }),
     yawn: P({ L: A(0, 0, 'palm', -30, { ikHead: [-52, 128], f1: 0.6, up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: 10, nod: -8 }),
     facepalm: P({ L: A(0, 0, 'palm', -20, { ikHead: [-40, 92], f1: 0.6, up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: -8, nod: 12, turn: 0.1 }),
-    chin: P({ L: A(0, 0, 'fist', -10, { ikHead: [-26, 116], f1: 0.55, up: 1 }), R: A(30, -98, 'none', 0, { f1: 0.74, f2: 1.02 }), tilt: 6 }),
-    sit: P({ lean: 5, L: A(34, 60, 'relaxed', 0, { f1: 0.8 }), R: A(0, 0, 'fist', 0, { ikHead: [78, 128], f1: 0.6 }), tilt: 12, legL: { a1: 42, a2: 6, f1: 0.5, f2: 1 }, legR: { a1: 36, a2: 2, f1: 0.5, f2: 1 }, turn: 0.2 }),
-    float: P({ lift: 150, L: A(26, -30, 'relaxed', 0, { f2: 0.9 }), R: A(26, -30, 'relaxed', 0, { f2: 0.9 }), legL: { a1: 78, a2: -66, f1: 0.62, f2: 0.6 }, legR: { a1: 78, a2: -66, f1: 0.62, f2: 0.6 }, turn: 0.05, tailCurl: 1.6 }),
+    chin: P({ L: A(0, 0, 'fist', -10, { ikHead: [-26, 116], f1: 0.85, f2: 1.07, up: 1 }), R: A(4, -85, 'relaxed', 0, { f1: 0.8, f2: 1.2 }), tilt: 6 }),
+    sit: P({ lean: 5, L: A(0, 0, 'relaxed', -110, { ik: [-214, -98], f1: 0.9, bend: -1 }), R: A(0, 0, 'fist', 0, { ikHead: [78, 128], f1: 0.6 }), tilt: 12, legL: { a1: 42, a2: 6, f1: 0.5, f2: 1 }, legR: { a1: 36, a2: 2, f1: 0.5, f2: 1 }, turn: 0.2 }),
+    float: P({ lift: 150, lotus: 1, L: A(0, 0, 'relaxed', 10, { ik: [-150, 4] }), R: A(0, 0, 'relaxed', 10, { ik: [150, 4] }), legL: { a1: 64, a2: -74, f1: 0.52, f2: 1.12 }, legR: { a1: 64, a2: -77, f1: 0.52, f2: 1.12 }, turn: 0.05, tailCurl: 0.5 }),
     wave: P({ L: A(40, 150, 'relaxed', -30, { up: 1 }), R: A(12, 6, 'relaxed', 0), tilt: 8, turn: 0.35 }),
     fistup: P({ L: A(50, 176, 'fist', 0), R: A(22, -44, 'fist', 0), tilt: -2, legL: { a1: 20, a2: 8, f1: 1, f2: 1 }, legR: { a1: 20, a2: 8, f1: 1, f2: 1 } }),
   };
@@ -117,31 +117,29 @@
       U.rrect(ctx, 12, -27, 26, 15, 7); U.fs(ctx, c.skin, c.line, c.lw);
       return;
     }
-    if (kind === 'open') {            // clawed, fingers splayed (holding an orb / gesturing)
-      finger(ctx, c, 10, -12, -78, 34, 7.5, 28);
-      [[30, -15, -42, 40, 7, 30], [36, -5, -14, 44, 7, 26], [35, 7, 12, 42, 6.8, 26], [28, 16, 38, 34, 6.2, 28]].forEach((f) => finger(ctx, c, f[0], f[1], f[2], f[3], f[4], f[5]));
-      U.ell(ctx, 20, 0, 22, 21, 0); U.fs(ctx, c.skin, c.line, c.lw);
-      ctx.strokeStyle = c.skinSh; ctx.lineWidth = c.lw * 0.7; ctx.beginPath(); ctx.arc(18, 2, 11, 0.3, 2.4); ctx.stroke();
-      return;
-    }
-    if (kind === 'palm') {            // flat hand, fingers together
-      [[34, -14, -6, 40, 6.6, 0], [37, -4.5, -2, 46, 6.8, 0], [36, 5.5, 2, 43, 6.6, 0], [32, 15, 7, 34, 6, 0]].forEach((f) => finger(ctx, c, f[0], f[1], f[2], f[3], f[4], f[5]));
-      finger(ctx, c, 12, -14, -62, 30, 7.4, 22);
-      U.rrect(ctx, 0, -21, 42, 42, 14); U.fs(ctx, c.skin, c.line, c.lw);
-      ctx.strokeStyle = c.skinSh; ctx.lineWidth = c.lw * 0.7; ctx.beginPath(); ctx.arc(18, 4, 12, 0.2, 2.2); ctx.stroke();
-      return;
-    }
-    if (kind === 'relaxed') {
-      [[30, -10, 6, 30, 6.4, 34], [32, -1, 12, 32, 6.4, 36], [30, 8, 18, 30, 6.2, 38], [25, 15, 26, 24, 5.6, 40]].forEach((f) => finger(ctx, c, f[0], f[1], f[2], f[3], f[4], f[5]));
-      finger(ctx, c, 12, -13, -40, 26, 7, 40);
-      U.rrect(ctx, 0, -19, 38, 38, 14); U.fs(ctx, c.skin, c.line, c.lw);
+    /* open / palm / relaxed: a broad palm (wrist at x=0, knuckle line at x≈40) with four thick fingers rooted ON the knuckle line,
+       fanned no wider than a real hand, and a thumb from the side of the palm — never a ball with spikes radiating out of it */
+    const palmShape = () => { ctx.beginPath(); ctx.moveTo(-2, -16); ctx.quadraticCurveTo(16, -25, 41, -21); ctx.quadraticCurveTo(47, 0, 41, 21); ctx.quadraticCurveTo(16, 25, -2, 16); ctx.closePath(); };
+    const F = {
+      open:    { f: [[38, -15, -20, 38, 9.2, 16], [41, -5, -7, 42, 9.6, 14], [41, 5, 6, 40, 9.4, 14], [38, 14, 19, 32, 8.6, 16]], th: [14, -17, -64, 32, 10, 24] },
+      palm:    { f: [[38, -14, -4, 38, 9.2, 0], [41, -4.5, -1, 43, 9.6, 0], [41, 5, 2, 41, 9.4, 0], [38, 14, 6, 33, 8.6, 0]], th: [16, -17, -42, 28, 10, 18] },
+      relaxed: { f: [[37, -13, 4, 30, 9, 44], [39, -4, 8, 32, 9.4, 48], [39, 5, 12, 30, 9.2, 50], [36, 13, 18, 24, 8.4, 52]], th: [14, -16, -34, 24, 9.6, 36] },
+    }[kind];
+    if (F) {
+      const heavy = c.lw > 5;   // comic ink: three chunky cartoon fingers read better than four thin ones under a heavy outline
+      const fs = heavy ? [[F.f[0][0], -12, F.f[0][2] * 0.9, F.f[0][3] * 0.92, 12.5, F.f[0][5]], [F.f[1][0], 1, (F.f[1][2] + F.f[2][2]) / 2, F.f[1][3] * 0.95, 13, F.f[1][5]], [F.f[3][0], 13, F.f[3][2], F.f[3][3], 12, F.f[3][5]]] : F.f;
+      fs.slice().reverse().forEach((f) => finger(ctx, c, f[0], f[1], f[2], f[3], f[4], f[5]));
+      finger(ctx, c, F.th[0], F.th[1], F.th[2], F.th[3], heavy ? 12.5 : F.th[4], F.th[5]);
+      palmShape(); U.fs(ctx, c.skin, c.line, c.lw);
+      if (!heavy) { ctx.strokeStyle = c.line; ctx.lineWidth = c.lw * 0.6; ctx.beginPath(); for (const y of [-10, 0, 10]) { ctx.moveTo(41, y); ctx.lineTo(35, y * 0.9); } ctx.stroke(); }   // knuckle creases
+      if (kind !== 'relaxed') { ctx.strokeStyle = c.skinSh; ctx.lineWidth = c.lw * 0.7; ctx.beginPath(); ctx.arc(16, 3, 11, 0.3, 2.3); ctx.stroke(); }
       return;
     }
     if (kind === 'point' || kind === 'flick') {
       U.rrect(ctx, 2, -17, 40, 40, 14); U.fs(ctx, c.skin, c.line, c.lw);
       ctx.strokeStyle = c.line; ctx.lineWidth = c.lw * 0.7; ctx.beginPath(); for (let i = 0; i < 2; i++) { ctx.moveTo(28, 0 + i * 10); ctx.lineTo(42, 0 + i * 10); } ctx.stroke();
-      if (kind === 'point') { finger(ctx, c, 34, -11, -3, 50, 7.2, 0); finger(ctx, c, 14, -16, -30, 24, 7.2, 60); }
-      else { finger(ctx, c, 30, -12, -24, 40, 7.2, 70); finger(ctx, c, 14, -15, -20, 30, 7.4, 30); }   // index cocked against the thumb
+      if (kind === 'point') { finger(ctx, c, 34, -11, -3, 44, 9, 0); finger(ctx, c, 14, -16, -30, 24, 9.4, 60); }
+      else { finger(ctx, c, 30, -12, -24, 36, 9, 70); finger(ctx, c, 14, -15, -20, 28, 9.4, 30); }   // index cocked against the thumb
       return;
     }
   }
@@ -214,7 +212,7 @@
       /* brow ridge */
       const bi = [fx + sg * 6 * kx, -13 + ex.brow * 9 - ex.raise * (sg < 0 || !ex.asym ? 1 : 0.2)], bo = [fx + sg * 58 * kx, -31 - ex.brow * 5 - ex.raise * (sg < 0 || !ex.asym ? 1 : 0.2)];
       ctx.strokeStyle = c.line; ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.moveTo(bi[0], bi[1]); ctx.quadraticCurveTo((bi[0] + bo[0]) / 2, (bi[1] + bo[1]) / 2 - 8 + ex.brow * 3, bo[0], bo[1]); ctx.stroke();
-      if (!c.flat) { ctx.lineWidth = lw * 0.55; ctx.strokeStyle = comic ? c.line : c.skinSh; ctx.beginPath(); ctx.moveTo(fx + sg * 20 * kx, 12); ctx.quadraticCurveTo(fx + sg * 32 * kx, 15, fx + sg * 44 * kx, 8); ctx.stroke(); }   // under-eye line
+      if (!c.flat && op > 0.05) { ctx.lineWidth = lw * 0.55; ctx.strokeStyle = comic ? c.line : c.skinSh; ctx.beginPath(); ctx.moveTo(fx + sg * 20 * kx, 12); ctx.quadraticCurveTo(fx + sg * 32 * kx, 15, fx + sg * 44 * kx, 8); ctx.stroke(); }   // under-eye line (open eyes only: with the lid shut it stacked a third line under brow + lid)
     }
     if (EO) return { mouth: [0, 0] };
     if (ex.brow > 0.6 && !c.flat) { ctx.strokeStyle = c.line; ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(fx - 4, -22); ctx.lineTo(fx - 2, -12); ctx.moveTo(fx + 4, -22); ctx.lineTo(fx + 2, -12); ctx.stroke(); }
@@ -255,6 +253,12 @@
       ctx.beginPath(); ctx.moveTo(nx, ny + 7); ctx.lineTo(nx, mY - 2);
       ctx.moveTo(cL[0], cL[1]); ctx.quadraticCurveTo(nx - 14, mY + 7, nx, mY - 2); ctx.quadraticCurveTo(nx + 14, mY + 7, cR[0], cR[1]); ctx.stroke();
       if (sm > 0.4) { ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(cL[0] - 2, cL[1] - 5); ctx.quadraticCurveTo(cL[0] - 6, cL[1], cL[0] - 1, cL[1] + 4); ctx.stroke(); }
+    }
+    if (o && o.tongueOut) {                                 // raspberry: tongue poked out over the lower lip
+      const wg = Math.sin((o.t || 0) * 40) * 2;
+      ctx.beginPath(); ctx.moveTo(nx - 15, mY + 1); ctx.lineTo(nx - 15 + wg, mY + 20); ctx.quadraticCurveTo(nx - 14 + wg, mY + 38, nx + wg, mY + 38); ctx.quadraticCurveTo(nx + 14 + wg, mY + 38, nx + 15 + wg, mY + 20); ctx.lineTo(nx + 15, mY + 1); ctx.closePath();
+      ctx.fillStyle = c.tongue; ctx.fill(); ctx.strokeStyle = c.line; ctx.lineWidth = lw * 0.8; ctx.stroke();
+      ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.moveTo(nx, mY + 6); ctx.lineTo(nx + wg * 0.6, mY + 24); ctx.stroke();
     }
     if (!c.flat && !comic) { ctx.strokeStyle = c.skinSh; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(nx - 12, 63 + j); ctx.quadraticCurveTo(nx, 67 + j, nx + 12, 63 + j); ctx.stroke(); }
     /* anime marks */
@@ -345,16 +349,19 @@
     /* legs: baggy trousers + boots */
     const hipL = [pel[0] - 46, pel[1] + 6], hipR = [pel[0] + 46, pel[1] + 6];
     const legs = [[gL, hipL, -1], [gR, hipR, 1]].map(([g, h, sg]) => { const kn = [h[0] + g.d1[0] * g.l1, h[1] + g.d1[1] * g.l1], an = [kn[0] + g.d2[0] * g.l2, kn[1] + g.d2[1] * g.l2]; return { h, kn, an, sg, g }; });
-    const folded = pose.legL.f2 < 0.8;
-    for (const Lg of legs) {                                 // boots first (trouser cuff overlaps them)
+    const folded = pose.legL.f2 < 0.8, lotus = (pose.lotus || 0) > 0.5;
+    const boot = (Lg) => {
       ctx.save(); ctx.translate(Lg.an[0], Lg.an[1]);
-      if (folded) ctx.rotate(Lg.sg * -1.9); else if (pose.lift) ctx.rotate(Lg.sg * 0.5);
-      const sg = Lg.sg;
+      /* lotus: the shin crosses in front and the foot rests on the far thigh, toes pointing on across the lap */
+      if (lotus) { ctx.rotate(Math.atan2(Lg.g.d2[1], Lg.g.d2[0]) + (Lg.sg > 0 ? Math.PI : 0) + Lg.sg * 0.18); ctx.translate(Lg.sg * 4, -8); }
+      else if (folded) ctx.rotate(Lg.sg * -1.9); else if (pose.lift) ctx.rotate(Lg.sg * 0.5);
+      const sg = lotus ? -Lg.sg : Lg.sg;
       ctx.beginPath(); ctx.moveTo(-sg * 20, -6); ctx.lineTo(-sg * 24, 30); ctx.quadraticCurveTo(-sg * 24, 40, -sg * 12, 40); ctx.lineTo(sg * 62, 40); ctx.quadraticCurveTo(sg * 86, 38, sg * 92, 26); ctx.quadraticCurveTo(sg * 60, 22, sg * 30, 4); ctx.lineTo(sg * 20, -6); ctx.closePath(); U.fs(ctx, c.boot, c.line, c.lw);
       if (!c.flat && !comic) { ctx.save(); ctx.clip(); ctx.fillStyle = c.bootSh; ctx.fillRect(-100, 26, 200, 20); ctx.restore(); ctx.stroke(); }
       U.rrect(ctx, -27, -12, 54, 17, 7); U.fs(ctx, c.gold, c.line, c.lw);
       ctx.restore();
-    }
+    };
+    if (!lotus) for (const Lg of legs) boot(Lg);             // boots first (trouser cuff overlaps them)
     U.ell(ctx, pel[0], pel[1] + 16, 78, 50, 0); U.fs(ctx, c.pants, c.line, c.lw);
     for (const Lg of legs) {
       const mid = [(Lg.h[0] + Lg.kn[0]) / 2 + Lg.sg * 10, (Lg.h[1] + Lg.kn[1]) / 2], low = [(Lg.kn[0] + Lg.an[0]) / 2 + Lg.sg * 8, (Lg.kn[1] + Lg.an[1]) / 2];
@@ -368,6 +375,7 @@
         ctx.restore(); ribbon(ctx, pts, wf, 26); ctx.strokeStyle = c.line; ctx.lineWidth = c.lw; ctx.stroke();
       }
     }
+    if (lotus) for (const Lg of legs) boot(Lg);
 
     /* torso */
     ctx.save(); ctx.translate(pel[0], pel[1]); ctx.rotate(lean);
@@ -385,6 +393,8 @@
     }
     U.curve(ctx, tor, true, 0.4); ctx.strokeStyle = c.line; ctx.lineWidth = c.lw; ctx.stroke();
     ctx.restore();
+    /* a forearm marked 'under' (the lower arm of a fold) goes over the torso but under both upper arms, so its hand tucks under the other bicep */
+    for (const a of [aL, aR]) if (!a.A.back && a.A.under) drawFore(a);
     /* upper arms in front of the torso, under the collar */
     for (const a of [aL, aR]) if (!a.A.back) drawUpper(a);
     ctx.save(); ctx.translate(pel[0], pel[1]); ctx.rotate(lean);
@@ -430,7 +440,7 @@
     /* out.eyes(ctx, glow, colours?) redraws only the eyes, exactly over the drawn ones (glowing eyes in the dark) */
     out.eyes = (ctx2, glow, cc) => { const c2 = Object.assign({}, cc ? Object.assign({}, PAL, cc) : (o.sil ? PAL : c)); c2.lw = c.lw; c2.comic = comic; ctx2.save(); ctx2.translate(o.x || 0, o.y || 0); ctx2.scale((o.flip ? -1 : 1) * s, s); ctx2.translate(headC[0], headC[1]); ctx2.rotate(hRot); ctx2.scale(1.13, 1.13); head(ctx2, c2, ex, Object.assign({}, hOpt, { eyesOnly: true, glow: glow || 0 })); ctx2.restore(); };
     /* forearms + hands on top */
-    const order = [aL, aR].filter((a) => !a.A.back);
+    const order = [aL, aR].filter((a) => !a.A.back && !a.A.under);
     for (const a of order) drawFore(a);
     ctx.restore();
     const W2 = (p) => [(o.x || 0) + (o.flip ? -1 : 1) * p[0] * s, (o.y || 0) + p[1] * s];
@@ -451,7 +461,7 @@
       if (!c.flat) { ctx.strokeStyle = c.white; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 196, 140, 60, 0, Math.PI, TAU); ctx.stroke(); }
       U.rrect(ctx, -32, 108, 64, 21, 10); U.fs(ctx, c.gold, c.line, c.lw);
     }
-    const hOpt = { turn: o.turn === undefined ? -0.25 : o.turn, talk: o.talk, t: o.t || 0, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink };
+    const hOpt = { turn: o.turn === undefined ? -0.25 : o.turn, talk: o.talk, t: o.t || 0, look: o.look, vein: o.vein, sweat: o.sweat, blink: o.blink, tongueOut: o.tongueOut };
     const r = head(ctx, c, ex, hOpt);
     ctx.restore();
     const eyes = (ctx2, glow, cc) => { const c2 = Object.assign({}, cc ? Object.assign({}, PAL, cc) : (o.sil ? PAL : c)); c2.lw = c.lw; c2.comic = comic; ctx2.save(); ctx2.translate(o.x || 0, o.y || 0); ctx2.rotate((o.tilt || 0) * D); ctx2.scale((o.flip ? -1 : 1) * s, s); head(ctx2, c2, ex, Object.assign({}, hOpt, { eyesOnly: true, glow: glow || 0 })); ctx2.restore(); };
