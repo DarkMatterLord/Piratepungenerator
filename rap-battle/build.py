@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inline src/ (CSS, JS, fonts) into one self-contained HTML file.
+"""Inline src/ (CSS, JS, fonts) into one HTML file. The page plays song.mp3 from its own folder.
 
 Usage:  python3 rap-battle/build.py
 Output: rap-battle/destruction-vs-digestion.html
@@ -19,6 +19,7 @@ JS_ORDER = [
     "panels.js",
     "scenes.js",
     "script.js",
+    "sync.js",
     "main.js",
 ]
 

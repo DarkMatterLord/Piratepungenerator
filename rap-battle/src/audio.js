@@ -27,7 +27,10 @@ const Music = {
     this.noise = nb;
   },
   styleGain: 1,
-  setOn(v) { this.on = v; if (this.mus) { const t = this.ctx.currentTime; this.mus.gain.setTargetAtTime(v ? 0.5 * this.styleGain : 0, t, 0.05); this.sfxBus.gain.setTargetAtTime(v ? 0.6 : 0, t, 0.05); } },
+  fxOn: true, fxLevel: 0.6,
+  // the synthesized score and the sound effects have separate switches
+  setOn(v) { this.on = v; if (this.mus) this.mus.gain.setTargetAtTime(v ? 0.5 * this.styleGain : 0, this.ctx.currentTime, 0.05); },
+  setFx(v, level) { this.fxOn = v; if (level != null) this.fxLevel = level; if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(v ? this.fxLevel : 0, this.ctx.currentTime, 0.05); },
   start() { if (!this.ctx) this.init(); if (!this.ctx) return; this.ctx.resume?.(); this.running = true; if (!this.timer) this.timer = setInterval(() => this.tick(), 25); },
   pause() { this.running = false; if (this.ctx && this.ctx.state === 'running') this.ctx.suspend?.(); },
   resume() { this.running = true; if (this.ctx) this.ctx.resume?.(); },
@@ -114,7 +117,7 @@ const Music = {
   },
   // ---- one-shot sound effects ----
   sfx(name, v = 1) {
-    if (!this.ctx || !this.on || !this.running) return;
+    if (!this.ctx || !this.fxOn || !this.running) return;
     const t = this.ctx.currentTime + 0.01; const B = this.sfxBus;
     const nzf = (type, f, q, a, peak, d, sweepTo) => { const n = this.nz(t, a + d + 0.1); const fl = this.filt(type, f, q); if (sweepTo) fl.frequency.exponentialRampToValueAtTime(sweepTo, t + a + d); const g = this.ctx.createGain(); this.env(g, t, a, peak * v, d); n.connect(fl); fl.connect(g); g.connect(B); const s = this.ctx.createGain(); s.gain.value = 0.4; g.connect(s); s.connect(this.rev); };
     const tone = (type, f1, f2, a, peak, d) => { const o = this.osc(type, f1, t, a + d); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d); const g = this.ctx.createGain(); this.env(g, t, a, peak * v, d); o.connect(g); g.connect(B); };

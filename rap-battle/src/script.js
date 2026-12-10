@@ -119,12 +119,12 @@ const PAGE2 = {
     [
       P('You call picking on poor Odie an unnecessary crime?', { bg: ['kitchen'], art: () => withArt(catAt({ x: 150, y: FLOOR + 74, s: 0.95, pose: 'stand', expr: 'smug', exprO: { px: 1 } }), dog({ x: 340, y: FLOOR + 84, s: 0.85 })) }),
       P("Well, the television's boring, and I've got a lot of time.", { bg: ['kitchen'], art: () => withArt(catAt({ x: 170, y: FLOOR + 70, s: 1, pose: 'stand', expr: 'grin', legR: 80, armL: [40, 50], armR: [70, 50] }), `<g class="fly">${dog({ x: 350, y: FLOOR + 50, s: 0.75, mood: 'flying' })}</g>` + sfx('PUNT!', 390, 170, 70, -12, '#ffd22e')), sfx: 'punt', shake: 10 }),
-      P('', { type: 'dir', dir: 'Brief Pause', d: 1.5, kind: 'none', bg: ['kitchen'], art: () => ({ art: cat({ x: 240, y: FLOOR + 74, s: 1, pose: 'sit', expr: 'content' }) + PROP.window(440, 140, 120, 110) + PROP.sparkle(470, 110, 0.6, '#fff') }) }),
+      P('Now, if being fat offends you,', { bg: ['living', { window: 440 }], art: () => catAt({ x: 290, y: FLOOR + 80, s: 1, pose: 'back', expr: 'bored' }) }),
     ],
     [
-      P('Now, if being fat offends you,', { bg: ['living', { window: 440 }], art: () => catAt({ x: 290, y: FLOOR + 80, s: 1, pose: 'back', expr: 'bored' }) }),
       P('Kindly turn your head away.', { bg: ['plain', '#c9f0c0'], art: () => catAt({ x: 280, y: FLOOR + 90, s: 1.1, pose: 'sit', expr: 'bored', armL: [20, 46], armR: [150, 50] }) }),
       P("I'm conserving all my calories.", { bg: ['living', {}], art: () => catAt({ x: 300, y: FLOOR + 80, s: 1.1, pose: 'flat', expr: 'sleepy' }) }),
+      P('', { type: 'dir', dir: 'Brief Pause', d: 1.5, kind: 'none', bg: ['living', {}], art: () => ({ art: cat({ x: 300, y: FLOOR + 80, s: 1.1, pose: 'flat', expr: 'sleep' }) + PROP.clock(48, FLOOR + 78, 0.6) + sfx('TICK... TICK...', 150, 150, 34, -6, '#fff') }) }),
       P("It's a very busy day.", { bg: ['night'], art: () => catAt({ x: 300, y: FLOOR + 80, s: 1.1, pose: 'curl', expr: 'sleep' }) }),
     ],
   ],
@@ -317,7 +317,8 @@ function buildScript() {
   addPage(T, PAGE4, 4, (slotDef) => {
     if (slotDef.t === 'Destroy Mondays.') return [{ sc: 'arena', sec: 4, who: 'B', type: 'dir', dir: 'Long Pause', d: 8, t: '', label: R4G, bg: 'waste', music: 'cold', side: 'L', cam: 'full', pose: 'idle', expr: 'smug', aura: 1, mood: 'storm', vis: 'mondays',
       at: [[0.07, { pose: 'orb', hakai: 1, expr: 'fierce', aura: 2.2 }], [0.18, { pose: 'throw', hakai: 0, poseDur: 0.15 }], [0.31, { pose: 'idle', expr: 'surprised' }], [0.4, { expr: 'twitch', ears: -10 }],
-        [0.44, { pose: 'orb', hakai: 1, expr: 'angry', aura: 3 }], [0.5, { pose: 'throw', hakai: 0, poseDur: 0.15 }], [0.63, { pose: 'idle', expr: 'surprised' }], [0.73, { expr: 'sweat', ears: -24, aura: 0.3, cam: 'mid', mood: 'calm' }]] }];
+        [0.44, { pose: 'orb', hakai: 1, expr: 'angry', aura: 3 }], [0.5, { pose: 'throw', hakai: 0, poseDur: 0.15 }], [0.63, { pose: 'idle', expr: 'surprised' }], [0.73, { expr: 'sweat', ears: -24, aura: 0.3, cam: 'mid', mood: 'calm' }]],
+      atQuick: [[0, { pose: 'throw', hakai: 0, poseDur: 0.14, expr: 'fierce', aura: 2.4 }], [0.36, { pose: 'idle', expr: 'surprised' }], [0.6, { expr: 'sweat', ears: -24, aura: 0.3 }]] }];
     return null;
   });
   add({ sc: 'end', sec: 5, type: 'dir', dir: 'Comedic Jazz Outro', d: 10, t: '', music: 'outro' });

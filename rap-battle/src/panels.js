@@ -150,8 +150,8 @@ function buildPanel(parent, def, text, x, y) {
   g.innerHTML = inner;
   const ws = Array.from(g.querySelectorAll('.bal.main tspan.w'));
   const bal = g.querySelector('.bal.main');
-  const setProgress = (p) => {
-    const n = ws.length; const shown = Math.ceil(clamp(p / 0.82, 0, 1) * n);
+  const setProgress = (p, k) => {
+    const n = ws.length; const shown = k != null ? k : Math.ceil(clamp(p / 0.82, 0, 1) * n);
     ws.forEach((t, i) => t.setAttribute('opacity', i < shown ? 1 : 0));
   };
   setProgress(0);

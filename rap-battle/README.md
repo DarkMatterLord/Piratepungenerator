@@ -1,7 +1,8 @@
 # Destruction vs Digestion
 
-An animated rap battle in four rounds, built as one self-contained web page:
-`destruction-vs-digestion.html`. Open it in a browser; it needs no server and no network.
+An animated music video for a rap battle in four rounds. It is one web page,
+`destruction-vs-digestion.html`, that plays the song `song.mp3` from the same folder. Keep the two
+files together and open the page in a browser; it needs no server and no network.
 
 - **The god's rounds (1 and 3)** are storm-lit divine scenes: a violet cat god of destruction with an
   aura, a destruction orb, lightning and visions. Floating comic panels show what he is mocking.
@@ -12,22 +13,28 @@ An animated rap battle in four rounds, built as one self-contained web page:
 
 ## Watching
 
-Press play. A procedural soundtrack is built in (orchestral for the god, jazz and funk for the cat).
+Press play. The song is the soundtrack, and every line, comic panel and highlighted word is timed to
+the vocals (the measured times live in `src/sync.js`). If `song.mp3` is missing, the page falls back
+to a synthesized score with estimated timing.
 
 | Key | Action |
 | --- | --- |
-| Space | Play / pause (during tap sync: mark the next line) |
-| ← / → | Previous / next line (during tap sync: undo / tap) |
-| M | Soundtrack on / off |
+| Space | Play / pause |
+| ← / → | Previous / next line |
+| M | Music on / off |
+| X | Sound effects on / off (thunder, pops and so on; off by default over the song) |
 | C | Captions on / off |
 | F | Fullscreen |
 
-## Using your own song
+## Retiming, or using another recording
 
-1. **Load song** and pick an audio file. The lyrics stretch evenly across the song.
-2. For exact timing, open **Tap sync**, press **Start tapping**, then press Space the moment each line
-   begins. The timings are saved in your browser. **Copy timings** and **Paste timings** move them
-   between browsers.
+**Timing** opens a row of tools:
+
+- **Start tapping** restarts the song; press Space the moment each line begins to retime it by hand.
+  Lines you do not reach keep their measured times. **Reset timings** goes back to the built-in ones.
+- **Copy timings** and **Paste timings** move hand-tapped timings between browsers.
+- **Other audio file** plays a different recording instead. Its lines stretch evenly across the
+  audio until you tap them in.
 
 ## Editing
 
@@ -42,12 +49,31 @@ The page is generated from `src/`:
 | `panels.js` | comic panel backgrounds, balloons and the panel builder |
 | `scenes.js` | title, round cards, arena, comic page and ending scenes |
 | `script.js` | the timeline: every lyric line and how it is staged |
-| `main.js` | the player, controls, song loading and tap sync |
+| `sync.js` | when each line and word is sung in `song.mp3` (generated; see below) |
+| `main.js` | the player: clock, controls, song playback and hand timing |
 
 Rebuild after editing:
 
 ```sh
 python3 rap-battle/build.py
 ```
+
+`sync.js` holds one start time per timeline cue and one per lyric word, in seconds. The times were
+measured by aligning the lyrics to the vocals with a speech-recognition model, then checked by eye
+and ear. If the song changes, regenerate them or use the Timing tools in the page.
+
+## About `song.mp3`
+
+`song.mp3` is a constant-bitrate (256 kbps) copy of the supplied song, the same length to the
+sample. The supplied file was variable-bitrate, and browsers jump to the wrong place in such files
+(up to 1.7 seconds off in Chromium), which put the lyrics out of step after skipping around. To use
+another recording as the built-in song, encode it the same way:
+
+```sh
+ffmpeg -i original.mp3 -map 0:a -c:a libmp3lame -b:a 256k song.mp3
+```
+
+A browser can only jump around in the song if the host can send any part of the file on request.
+Where a host cannot, the page fetches the whole file into memory once and plays it from there.
 
 Fonts: Cinzel, Comic Neue and Bangers, under the SIL Open Font License 1.1 (see `src/fonts/`).

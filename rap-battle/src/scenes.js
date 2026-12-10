@@ -64,10 +64,12 @@ const HUD = {
     this.capText.style.display = this.showCaps ? '' : 'none';
     this.progress(0);
   },
-  progress(p) {
+  // p: 0..1 through the cue; k (optional): how many words have been sung so far, from the song's word timings
+  progress(p, k) {
     const n = this.words.length; if (!n) return;
-    const k = clamp(p / 0.8, 0, 1) * n;
-    this.words.forEach((w, i) => { const a = clamp(k - i + 0.6, 0.18, 1); w.setAttribute('opacity', a.toFixed(2)); });
+    if (k != null) { this.words.forEach((w, i) => w.setAttribute('opacity', i < k ? 1 : 0.24)); return; }
+    const kk = clamp(p / 0.8, 0, 1) * n;
+    this.words.forEach((w, i) => { const a = clamp(kk - i + 0.6, 0.18, 1); w.setAttribute('opacity', a.toFixed(2)); });
   },
   setDir(text, style = 'god') {
     if (!text) { this.dir.setAttribute('opacity', 0); return; }
@@ -125,6 +127,8 @@ Scenes.title = {
     Tweens.add(0.5, (p) => st.vs.setAttribute('transform', `scale(${p}) rotate(${(1 - p) * -40})`), { ease: ease.pop, delay: 1.0, done: () => { Cam.kick(18); flash('#fff', 0.8, 0.4); Music.sfx('stinger'); } });
     Tweens.add(0.8, (p) => st.titles.setAttribute('opacity', p), { delay: 1.3 });
     later(0.2, () => Music.sfx('whoosh'));
+    Cam.to(800, 450, 1.05, Math.max(4, o.dur), ease.io);
+    if (o.dur > 8) later(o.dur * 0.49, () => { Cam.kick(14); flash('#c68cff', 0.45, 0.5); st.boltT = 0; Music.sfx('thunder'); });
   },
   update(st, dt, o) {
     st.god.update(dt);
@@ -156,11 +160,12 @@ Scenes.godCard = {
   cue(st, cue, o) {
     HUD.setLabel(''); HUD.setCaption(''); HUD.setDir('');
     if (o.seek) { st.txt.setAttribute('opacity', 1); return; }
+    const q = clamp(o.dur / 6, 0.22, 1);   // a short gap in the song gets a quick stinger version
     st.sig.setAttribute('transform', 'translate(800,400) scale(0.2)');
-    Tweens.add(1.6, (p) => st.sig.setAttribute('transform', `translate(800,400) scale(${0.2 + p * 1.1}) rotate(${p * 90})`), { ease: ease.out });
-    Tweens.add(0.9, (p) => st.txt.setAttribute('opacity', p), { delay: 0.9 });
-    later(0.9, () => { Cam.kick(st.angry ? 16 : 8); flash(st.angry ? '#ff3d6e' : '#c68cff', 0.5, 0.6); Music.sfx('stinger'); });
-    if (st.angry) for (let i = 0; i < 4; i++) later(1.4 + i * 0.75, () => { Cam.kick(10); Music.sfx('boom', 0.6); });
+    Tweens.add(1.6 * q, (p) => st.sig.setAttribute('transform', `translate(800,400) scale(${0.2 + p * 1.1}) rotate(${p * 90})`), { ease: ease.out });
+    Tweens.add(0.9 * q, (p) => st.txt.setAttribute('opacity', p), { delay: 0.9 * q });
+    later(0.9 * q, () => { Cam.kick(st.angry ? 16 : 8); flash(st.angry ? '#ff3d6e' : '#c68cff', 0.5, 0.6 * Math.max(q, 0.5)); Music.sfx('stinger'); });
+    if (st.angry) for (let i = 0; i < 4; i++) { const at = (1.4 + i * 0.75) * Math.max(q, 0.45); if (at < o.dur - 0.15) later(at, () => { Cam.kick(10); Music.sfx('boom', 0.6); }); }
   },
   update(st, dt, o) {
     st.sig.firstChild && (st.sig.style.opacity = 0.7 + Math.sin(o.t * 5) * 0.3);
@@ -335,7 +340,8 @@ Scenes.arena = {
     st.vis = [];
     if (c.vis) for (const name of [].concat(c.vis)) { const V = VIS[name]; if (V) st.vis.push(V(st, c, o)); }
     const el = o.elapsed || 0;
-    if (c.at) for (const [f, params] of c.at) {
+    const beats = (o.dur < 3.2 && c.atQuick) || c.at;   // a short gap in the song plays the quick version of a gag
+    if (beats) for (const [f, params] of beats) {
       const when = f * o.dur - el;
       if (when > 0) later(when, () => this.apply(st, params, {}));
       else this.apply(st, { ...params, fx: null, sfx: null }, { seek: true });
@@ -388,7 +394,7 @@ Scenes.arena = {
     }
     for (const v of st.vis) v.update && v.update(dt, o.p);
     if (st.win) { if (st.win.dyn) st.win.dyn.update(dt); if (st.win.def.text) st.win.pg.setProgress(1); }
-    HUD.progress(o.p);
+    HUD.progress(o.p, o.k);
   },
 };
 
@@ -588,7 +594,9 @@ const VIS = {
     const page = (n) => `<g transform="translate(1180,320) rotate(4) scale(1.7)">${PROP.calendar(0, 0, 1, 'MONDAY', n)}</g>`;
     let stage = 0; let cur = grp(g); cur.innerHTML = page('7');
     const proj = grp(L.inserts); proj.innerHTML = '<circle r="44" fill="url(#gGlowV)"/><circle r="20" fill="url(#gHakai)"/>'; proj.setAttribute('opacity', 0);
-    const throwAt = [0.18, 0.5], hitAt = [0.28, 0.6], dropAt = [0.38, 0.7];
+    // with a long pause both pages get erased; in a short one there is only time for one shot
+    const quick = o.dur < 3.2;
+    const throwAt = quick ? [0.05, 9] : [0.18, 0.5], hitAt = quick ? [0.3, 9] : [0.28, 0.6], dropAt = quick ? [0.42, 9] : [0.38, 0.7];
     return { kill: () => { g.remove(); proj.remove(); }, update: (dt, p) => {
       for (let k = 0; k < 2; k++) {
         if (p >= throwAt[k] && p < hitAt[k]) {
@@ -654,10 +662,11 @@ Scenes.comic = {
     HUD.setLabel(st.page.label, 'comic'); HUD.setCaption(''); HUD.setDir(cue.dir || '', 'comic');
     if (cue.slot == null || cue.slot < 0) {
       // masthead / round stamp
-      Cam.to(PAGE_W / 2, PAGE_TOP + 60, 0.62, o.seek ? 0 : 1.2);
+      const q = clamp(o.dur / 5.4, 0.3, 1);   // quicker when the song leaves little room
+      Cam.to(PAGE_W / 2, PAGE_TOP + 60, 0.62, o.seek ? 0 : 1.2 * q);
       if (o.seek) st.stamp.setAttribute('opacity', 1);
       else {
-        Tweens.add(0.6, (p) => { st.stamp.setAttribute('opacity', p); st.stamp.firstChild.setAttribute('transform', `scale(${(0.3 + 0.7 * p).toFixed(3)}) rotate(${((1 - p) * -12).toFixed(1)})`); }, { ease: ease.pop, delay: 0.6, done: () => { Cam.kick(10); Music.sfx('boing'); } });
+        Tweens.add(0.6 * Math.max(q, 0.6), (p) => { st.stamp.setAttribute('opacity', p); st.stamp.firstChild.setAttribute('transform', `scale(${(0.3 + 0.7 * p).toFixed(3)}) rotate(${((1 - p) * -12).toFixed(1)})`); }, { ease: ease.pop, delay: 0.6 * q, done: () => { Cam.kick(10); Music.sfx('boing'); } });
         Music.sfx('page');
       }
       return;
@@ -669,7 +678,7 @@ Scenes.comic = {
     const s = this.ensure(st, cue.slot, !o.seek);
     st.cur = cue.slot;
     const z = Math.min(1.48, 1480 / (s.w + 120)); const cx = clamp(s.x + s.w / 2, 800 / z - 10, PAGE_W - 800 / z + 10), cy = s.y + PH / 2 + 6;
-    Cam.to(cx, cy, z, o.seek ? 0 : (cue.camDur ?? 0.75), ease.io);
+    Cam.to(cx, cy, z, (o.seek || o.fresh) ? 0 : Math.min(cue.camDur ?? 0.75, Math.max(0.28, o.dur * 0.42)), ease.io);   // a page just cut to starts on its panel
     if (!o.seek) {
       if (s.def.sfx) for (const n of [].concat(s.def.sfx)) later(s.def.sfxAt ? s.def.sfxAt * o.dur : 0.25, () => Music.sfx(n));
       if (s.def.shake) later(0.3, () => Cam.kick(s.def.shake));
@@ -678,7 +687,7 @@ Scenes.comic = {
   },
   update(st, dt, o) {
     const s = st.slots[st.cur];
-    if (s && s.built) s.built.setProgress(o.p);
+    if (s && s.built) s.built.setProgress(o.p, o.k);
     for (const d of st.dyn) d.update && d.update(dt);
   },
 };
@@ -710,7 +719,7 @@ Scenes.end = {
   cue(st, cue, o) {
     HUD.setLabel(''); HUD.setCaption(''); HUD.setDir(cue.dir || '', 'comic');
     if (o.seek) { st.endTitle.setAttribute('opacity', 1); return; }
-    Tweens.add(0.6, (p) => { st.endTitle.setAttribute('opacity', p); st.endTitle.firstChild.setAttribute('transform', `translate(800,610) scale(${(0.5 + p * 0.5).toFixed(3)})`); }, { ease: ease.pop, delay: o.dur * 0.55, done: () => Music.sfx('boing') });
+    Tweens.add(0.6, (p) => { st.endTitle.setAttribute('opacity', p); st.endTitle.firstChild.setAttribute('transform', `translate(800,610) scale(${(0.5 + p * 0.5).toFixed(3)})`); }, { ease: ease.pop, delay: o.dur * 0.36, done: () => Music.sfx('boing') });
   },
   update(st, dt) { st.dyn.update(dt); },
 };
