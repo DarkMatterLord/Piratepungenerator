@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beerus vs Garfield rap battle</title>
+<meta name="claude:search" content="An animated music video for a rap battle between Beerus, the God of Destruction, and Garfield the cat. Press play to watch the full six and a half minute song with synced lyrics: the Beerus rounds are cosmic anime scenes with purple energy and lightning, the Garfield rounds are three-panel newspaper comic strips. Includes a seek bar, round jump buttons and fullscreen.">
+<style>
+  @font-face { font-family: "Cinzel"; font-weight: 700; src: url("fonts/cinzel-latin-700-normal.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Cinzel"; font-weight: 900; src: url("fonts/cinzel-latin-900-normal.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Cinzel Decorative"; font-weight: 900; src: url("fonts/cinzel-decorative-latin-900-normal.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Bangers"; font-weight: 400; src: url("fonts/bangers-latin-400-normal.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Comic Neue"; font-weight: 700; src: url("fonts/comic-neue-latin-700-normal.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Comic Neue"; font-weight: 700; font-style: italic; src: url("fonts/comic-neue-latin-700-italic.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Anton"; font-weight: 400; src: url("fonts/anton-latin-400-normal.woff2") format("woff2"); font-display: block; }
+
+  /* One visual world, single dark theme: a cinema frame. Gold for the god, orange for the cat. */
+  :root {
+    color-scheme: dark;
+    --void: #07060d;        /* page background */
+    --frame: #14111f;       /* control bar */
+    --line: #2c2740;        /* hairlines */
+    --ink: #efe9ff;         /* text */
+    --dim: #9b93b8;         /* secondary text */
+    --gold: #e9b949;        /* Beerus accent */
+    --orange: #f7941d;      /* Garfield accent */
+    --font-display: "Cinzel", Georgia, serif;
+    --font-ui: "Comic Neue", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--void); color: var(--ink); font-family: var(--font-ui); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  #app { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+  #stage { position: relative; width: min(100vw, calc((100vh - 58px) * 16 / 9)); width: min(100vw, calc((100dvh - 58px) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cover { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7%; background: linear-gradient(to top, rgba(7,6,13,.72), rgba(7,6,13,0) 45%); border: 0; cursor: pointer; color: var(--ink); font: inherit; }
+  #cover[hidden] { display: none; }
+  #cover .go { display: flex; align-items: center; gap: 14px; padding: 14px 30px 14px 22px; border-radius: 999px; background: var(--gold); color: #1a1203; font-family: var(--font-display); font-weight: 900; font-size: clamp(15px, 2.2vw, 26px); letter-spacing: .06em; box-shadow: 0 6px 30px rgba(180, 90, 255, .55); transition: transform .15s; }
+  #cover:hover .go, #cover:focus-visible .go { transform: scale(1.05); }
+  #cover .tri { width: 0; height: 0; border-left: 1em solid #1a1203; border-top: .6em solid transparent; border-bottom: .6em solid transparent; }
+  #bar { width: min(100vw, calc((100vh - 58px) * 16 / 9)); width: min(100vw, calc((100dvh - 58px) * 16 / 9)); min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--frame); border-top: 1px solid var(--line); flex-wrap: nowrap; }
+  button.ctl { appearance: none; border: 1px solid var(--line); background: #1d1930; color: var(--ink); font: 700 14px/1 var(--font-ui); height: 38px; min-width: 38px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+  button.ctl:hover { border-color: var(--gold); }
+  button.ctl:focus-visible, #seek:focus-visible, #cover:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button.ctl.r2, button.ctl.r4 { color: var(--orange); }
+  button.ctl.r1, button.ctl.r3 { color: #c9a2ff; }
+  #play { min-width: 74px; background: var(--gold); color: #1a1203; border-color: var(--gold); }
+  #time { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--dim); min-width: 92px; text-align: center; white-space: nowrap; }
+  #seek { flex: 1; min-width: 60px; accent-color: var(--gold); height: 24px; }
+  #msg { position: absolute; left: 16px; top: 12px; font-size: 14px; color: var(--ink); background: rgba(7,6,13,.8); padding: 6px 10px; border-radius: 6px; }
+  #msg:empty { display: none; }
+  .rounds { display: flex; gap: 6px; }
+  @media (max-width: 640px) { .rounds { display: none; } #time { min-width: 0; } #bar { gap: 8px; padding: 8px 10px; } }
+  :fullscreen #stage, :fullscreen #bar { width: min(100vw, calc((100vh - 58px) * 16 / 9)); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" width="1920" height="1080" aria-label="Animated rap battle: Beerus versus Garfield"></canvas>
+    <button id="cover" type="button" aria-label="Play the rap battle"><span class="go"><span class="tri"></span>PLAY THE BATTLE</span></button>
+    <div id="msg" role="status"></div>
+  </div>
+  <div id="bar">
+    <button class="ctl" id="play" type="button">Play</button>
+    <span id="time">0:00 / 6:31</span>
+    <input id="seek" type="range" min="0" max="391.2" step="0.05" value="0" aria-label="Seek">
+    <span class="rounds">
+      <button class="ctl r1" type="button" data-t="0" title="Round 1: Beerus">R1</button>
+      <button class="ctl r2" type="button" data-t="93.2" title="Round 2: Garfield">R2</button>
+      <button class="ctl r3" type="button" data-t="174.4" title="Round 3: Beerus">R3</button>
+      <button class="ctl r4" type="button" data-t="275.4" title="Final round: Garfield">R4</button>
+    </span>
+    <button class="ctl" id="full" type="button" title="Fullscreen">Full screen</button>
+  </div>
+</div>
+<audio id="aud" src="audio/battle.mp3" preload="auto"></audio>
+
+<script src="js/util.js"></script>
+<script src="js/timing.js"></script>
+<script src="js/show.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/beerus.js"></script>
+<script src="js/dbcast.js"></script>
+<script src="js/garfield.js"></script>
+<script src="js/comic.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/bkit.js"></script>
+<script src="js/scenes_r1.js"></script>
+<script src="js/scenes_r2.js"></script>
+<script src="js/scenes_r3.js"></script>
+<script src="js/scenes_r4.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
